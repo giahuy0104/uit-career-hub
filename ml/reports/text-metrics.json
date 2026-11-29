@@ -54,23 +54,23 @@
   },
   "search": {
     "keyword_only": {
-      "recall@1": 0.3103448275862069,
-      "recall@5": 0.7241379310344828,
-      "mrr": 0.524561262492297
+      "recall@1": 0.4,
+      "recall@5": 0.78,
+      "mrr": 0.5567108524430505
     },
     "embedding_only": {
-      "recall@1": 0.4482758620689655,
-      "recall@5": 1.0,
-      "mrr": 0.6706896551724137
+      "recall@1": 0.5,
+      "recall@5": 0.94,
+      "mrr": 0.6608571428571429
     },
     "hybrid": {
-      "recall@1": 0.4482758620689655,
-      "recall@5": 1.0,
-      "mrr": 0.6706896551724137
+      "recall@1": 0.5,
+      "recall@5": 0.94,
+      "mrr": 0.6608571428571429
     },
     "hybrid_alpha": 1.0,
-    "candidates": 29,
-    "valid_queries": 33,
-    "complete": false
+    "candidates": 50,
+    "valid_queries": 51,
+    "complete": true
   }
 }

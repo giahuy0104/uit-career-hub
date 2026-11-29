@@ -137,14 +137,14 @@ Regression (0,71), nên giữ mô hình đơn giản hơn.
 | **Độ giống embedding (validation chọn, đang dùng)** | **0,78** |
 | Logistic Regression | 0,72 |
 
-| Tìm theo nghĩa (29 câu, mỗi câu tìm đúng 1 tin trong 29) | Recall@1 | Recall@5 | MRR |
+| Tìm theo nghĩa (50 câu, mỗi câu tìm đúng 1 tin trong 50) | Recall@1 | Recall@5 | MRR |
 |---|---|---|---|
-| Từ khóa (tỉ lệ từ của câu có trong tin) | 0,310 | 0,724 | 0,525 |
-| **Embedding (validation chọn tỉ lệ pha = 1,0, đang dùng)** | **0,448** | **1,000** | **0,671** |
+| Từ khóa (tỉ lệ từ của câu có trong tin) | 0,400 | 0,780 | 0,557 |
+| **Embedding (validation chọn tỉ lệ pha = 1,0, đang dùng)** | **0,500** | **0,940** | **0,661** |
 
-Đánh giá tìm kiếm mới chạy trên 29/50 tin test có câu tìm kiếm đã embedding: gói miễn phí giới hạn **1.000 lượt
-embedding mỗi ngày** và đã dùng hết khi chuẩn bị dữ liệu. Chạy lại `python ml/train_text.py --env-file .env` hôm sau để
-có đủ 50 tin; script tiếp tục từ bộ nhớ đệm `ml/data/text-embeddings.json`.
+Lần chạy đầu chỉ đánh giá được 29/50 câu (MRR embedding 0,671, từ khóa 0,525) vì gói miễn phí giới hạn **1.000 lượt
+embedding mỗi ngày** và đã dùng hết khi chuẩn bị dữ liệu. Bảng trên là lần chạy lại đủ 50 câu; mô hình đang dùng không
+đổi. `ml/train_text.py` tiếp tục từ bộ nhớ đệm `ml/data/text-embeddings.json` nên chạy lại chỉ embedding phần còn thiếu.
 
 ### Giới hạn
 - Dữ liệu do AI sinh, đa dạng hơn mẫu câu nhưng chưa phải tin thật.
