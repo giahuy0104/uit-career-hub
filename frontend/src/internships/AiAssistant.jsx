@@ -35,6 +35,7 @@ const featureLabel = {
   SKILL_SUGGEST: "Gợi ý kỹ năng khi viết tin",
   SEMANTIC_SEARCH: "Tìm việc theo nghĩa",
   APPLICANT_RANKER: "Xếp hạng ứng viên (học máy)",
+  JOB_MODERATION: "Hỗ trợ duyệt tin tuyển dụng",
 };
 
 const roleBase = {

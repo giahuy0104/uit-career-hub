@@ -45,6 +45,15 @@ public class JobRepository {
     public JobRepository(JdbcClient database, JsonSupport json) { this.database=database; this.json=json; }
 
     public Optional<Map<String,Object>> findById(UUID id) { return one(JOB_SELECT+" WHERE j.id=:id", "id", id); }
+
+    /** The company's other submitted posts (id, title, description + requirements), newest first, to spot copies. */
+    public List<String[]> otherCompanyPosts(UUID companyId, UUID excludeId) {
+        return database.sql("""
+            SELECT id,title,coalesce(description,'')||' '||coalesce(requirements,'') body FROM job_posts
+            WHERE company_id=:company AND id<>:exclude AND status<>'DRAFT' ORDER BY created_at DESC LIMIT 50
+            """).param("company",companyId).param("exclude",excludeId)
+            .query((row,n)->new String[]{row.getString("id"),row.getString("title"),row.getString("body")}).list();
+    }
     public Optional<Map<String,Object>> findRecruiting(UUID id) {
         return one(JOB_SELECT+" WHERE j.id=:id AND j.status='RECRUITING' AND j.deadline>=current_date AND c.partner_status='ACTIVE'", "id", id);
     }

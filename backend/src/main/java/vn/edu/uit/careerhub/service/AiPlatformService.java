@@ -98,6 +98,7 @@ public class AiPlatformService {
                             || principal.role() == UserRole.COMPANY && p.companyId().equals(principal.companyId())).isPresent();
             case JOB_RANKER -> principal.role() == UserRole.STUDENT && jobs.findById(subject).isPresent();
             case INTERNSHIP_RISK -> principal.role() == UserRole.UIT_ADMIN && repository.placement(subject).isPresent();
+            case JOB_MODERATION -> principal.role() == UserRole.UIT_ADMIN && suggestion(subject, feature).isPresent();
             case APPLICANT_RANKER -> principal.role() == UserRole.COMPANY && principal.companyId() != null
                     && repository.applicationCompany(subject).filter(principal.companyId()::equals).isPresent();
             case SKILL_SUGGEST, SEMANTIC_SEARCH -> false;   // judged by use (accepted tags, clicks), not by votes
