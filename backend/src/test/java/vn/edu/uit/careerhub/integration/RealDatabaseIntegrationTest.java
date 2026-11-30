@@ -682,6 +682,63 @@ class RealDatabaseIntegrationTest {
         call("PUT", "/uit/ai/features/JOB_MODERATION", admin, Map.of("enabled", true), 200, false);
     }
 
+    @Test
+    void uitChecksAnApplicationAgainstTheCvReadOnTheServer() throws Exception {
+        String admin = login(ADMIN, ADMIN_PASSWORD), vng = login(VNG, COMPANY_PASSWORD);
+        String email = studentEmail();
+        String student = login(email, STUDENT_PASSWORD);
+        String[] profile = db.sql("SELECT sp.full_name,sp.student_code FROM student_profiles sp JOIN users u ON u.id=sp.user_id WHERE u.email=:e")
+                .param("e", email).query((row, n) -> new String[]{row.getString(1), row.getString(2)}).single();
+        String asciiName = java.text.Normalizer.normalize(profile[0].replace('Đ', 'D').replace('đ', 'd'), java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "");
+        JsonNode options = call("GET", "/taxonomy/options", student, null, 200, false).at("/data");
+        String java = id(options.at("/skills"), "Java");
+        String react = id(options.at("/skills"), "React");
+        call("PUT", "/students/me/job-preferences", student, Map.of("skillIds", List.of(java, react), "categoryIds", List.of(), "opportunityTypes", List.of()), 200, false);
+
+        // Every CV read in this test (more than a header) returns this real PDF: right name and code, Java and Python but no React.
+        byte[] pdf = vn.edu.uit.careerhub.service.TestPdfs.withLines(asciiName.toUpperCase(), "MSSV " + profile[1],
+                "Ky nang: Java, Python. Du an: xay dung REST API cho he thong dat ve va viet kiem thu tu dong.");
+        when(storage.readObjectPrefix(anyString(), org.mockito.ArgumentMatchers.intThat(n -> n >= 1000))).thenReturn(pdf);
+
+        String job = recruitingJob(vng, admin, "Tin duyệt hồ sơ " + System.nanoTime());
+        String cv = verifiedDocument(student, admin, "CV");
+        String app = call("POST", "/applications", student, Map.of("jobId", job, "documents", List.of(Map.of("documentId", cv)), "consentToShare", true), 201, true).at("/data/id").asText();
+
+        JsonNode review = call("GET", "/uit/applications/" + app + "/profile-review", admin, null, 200, false).at("/data");
+        assertThat(review.at("/available").asBoolean()).isTrue();
+        assertThat(review.at("/cv/read").asBoolean()).isTrue();
+        assertThat(review.at("/cv/declaredFound").toString()).contains("Java");
+        assertThat(review.at("/cv/declaredMissing").toString()).contains("React");
+        assertThat(review.at("/cv/undeclared").toString()).contains("Python");
+        List<String> codes = new java.util.ArrayList<>();
+        review.at("/checks").forEach(check -> codes.add(check.at("/code").asText()));
+        assertThat(codes).contains("SKILLS_NOT_IN_CV", "UNDECLARED_SKILLS", "NO_TRANSCRIPT")
+                .doesNotContain("CV_NAME_MISMATCH", "CV_CODE_MISSING", "NO_CV", "CV_UNREADABLE");
+        org.mockito.Mockito.verify(aiClient, org.mockito.Mockito.never()).generate(org.mockito.ArgumentMatchers.<AiPrompt>argThat(
+                prompt -> prompt.user().contains(profile[1]))); // the CV never goes to Gemini
+
+        call("GET", "/uit/applications/" + app + "/profile-review", vng, null, 403, false);
+        call("GET", "/uit/applications/" + app + "/profile-review", student, null, 403, false);
+        call("GET", "/uit/applications/" + UUID.randomUUID() + "/profile-review", admin, null, 404, false);
+        call("POST", "/ai/feedback", admin, Map.of("feature", "PROFILE_REVIEW", "subjectId", app, "helpful", true), 204, false);
+        call("POST", "/ai/feedback", vng, Map.of("feature", "PROFILE_REVIEW", "subjectId", app, "helpful", true), 404, false);
+
+        // A CV with no text layer is a finding, not an error.
+        when(storage.readObjectPrefix(anyString(), org.mockito.ArgumentMatchers.intThat(n -> n >= 1000)))
+                .thenReturn(vn.edu.uit.careerhub.service.TestPdfs.blank());
+        JsonNode scanned = call("GET", "/uit/applications/" + app + "/profile-review", admin, null, 200, false).at("/data");
+        assertThat(scanned.at("/checks").toString()).contains("CV_UNREADABLE");
+
+        call("PUT", "/uit/ai/features/PROFILE_REVIEW", admin, Map.of("enabled", false, "dailyLimitPerUser", 5), 200, false);
+        assertThat(call("GET", "/uit/applications/" + app + "/profile-review", admin, null, 200, false).at("/data/available").asBoolean()).isFalse();
+        JsonNode dashboard = call("PUT", "/uit/ai/features/PROFILE_REVIEW", admin, Map.of("enabled", true), 200, false).at("/data");
+        for (JsonNode row : dashboard.at("/features")) if (row.at("/feature").asText().equals("PROFILE_REVIEW")) {
+            assertThat(row.at("/kind").asText()).isEqualTo("RULES");
+            assertThat(row.at("/dailyLimitPerUser").isNull()).as("no Gemini call, so no daily limit").isTrue();
+        }
+    }
+
     private String id(JsonNode options, String name) {
         for (JsonNode option : options) if (name.equals(option.at("/name").asText())) return option.at("/id").asText();
         throw new AssertionError("Không có " + name);

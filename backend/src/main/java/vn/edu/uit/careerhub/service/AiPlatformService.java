@@ -79,7 +79,7 @@ public class AiPlatformService {
 
     @Transactional
     public void updateFeature(AuthPrincipal principal, AiFeature feature, AiFeatureSettingRequest input, RequestMetadata request) {
-        Integer limit = feature.kind() == AiFeature.Kind.MODEL ? null : input.dailyLimitPerUser();
+        Integer limit = feature.callsProvider() ? input.dailyLimitPerUser() : null;
         repository.updateFeature(feature, input.enabled(), limit, principal.userId(), request);
     }
 
@@ -99,6 +99,7 @@ public class AiPlatformService {
             case JOB_RANKER -> principal.role() == UserRole.STUDENT && jobs.findById(subject).isPresent();
             case INTERNSHIP_RISK -> principal.role() == UserRole.UIT_ADMIN && repository.placement(subject).isPresent();
             case JOB_MODERATION -> principal.role() == UserRole.UIT_ADMIN && suggestion(subject, feature).isPresent();
+            case PROFILE_REVIEW -> principal.role() == UserRole.UIT_ADMIN && repository.applicationCompany(subject).isPresent();
             case APPLICANT_RANKER -> principal.role() == UserRole.COMPANY && principal.companyId() != null
                     && repository.applicationCompany(subject).filter(principal.companyId()::equals).isPresent();
             case SKILL_SUGGEST, SEMANTIC_SEARCH -> false;   // judged by use (accepted tags, clicks), not by votes

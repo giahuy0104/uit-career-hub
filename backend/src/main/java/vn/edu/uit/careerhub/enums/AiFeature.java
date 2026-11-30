@@ -19,10 +19,15 @@ public enum AiFeature {
     /** Applicants of a job ordered for the company by the job ranker read the other way round. */
     APPLICANT_RANKER(Kind.MODEL),
     /** Rule checks plus a Gemini reading of a job post, for UIT reviewers. */
-    JOB_MODERATION(Kind.LLM);
+    JOB_MODERATION(Kind.LLM),
+    /** Profile and CV checks before UIT forwards an application; the CV is read on the server only. */
+    PROFILE_REVIEW(Kind.RULES);
 
-    /** LLM and EMBEDDING call Gemini and can have a per-user daily limit; MODEL runs only in the backend. */
-    public enum Kind { LLM, MODEL, EMBEDDING }
+    /** LLM and EMBEDDING call Gemini and can have a per-user daily limit; MODEL and RULES run only in the backend. */
+    public enum Kind { LLM, MODEL, EMBEDDING, RULES }
+
+    /** Whether a call reaches Gemini, so a per-user daily limit makes sense. */
+    public boolean callsProvider() { return kind == Kind.LLM || kind == Kind.EMBEDDING; }
 
     private final Kind kind;
 

@@ -47,6 +47,7 @@ import { AdminReports } from "./reports/AdminReports.jsx";
 import { AiSettingsPanel } from "./internships/AiAssistant.jsx";
 import { ApplicantFitBadge, ApplicantFitNote, ApplicantFitToggle, useApplicantRanking } from "./company/ApplicantFit.jsx";
 import { JobReviewAssist } from "./uit/JobReviewAssist.jsx";
+import { ProfileReviewAssist } from "./uit/ProfileReviewAssist.jsx";
 import { AdminPlacementLifecycle } from "./placements/AdminPlacementLifecycle.jsx";
 import { InternshipEvaluationPanel } from "./placements/InternshipEvaluationPanel.jsx";
 import { AdminTaxonomyManagement } from "./taxonomy/TaxonomyManagement.jsx";
@@ -995,6 +996,7 @@ function LiveAdminApplicationReview({ targetApplicationId = null }) {
               <strong>{selected.student.email}</strong>
             </article>
           </div>
+          <ProfileReviewAssist key={`${selected.id}:${selected.version}`} applicationId={selected.id} />
           <section className="document-verification">
             <h3>Kiểm tra tài liệu đã nộp ({selected.documents.length})</h3>
             {selected.documents.map((document) => (
