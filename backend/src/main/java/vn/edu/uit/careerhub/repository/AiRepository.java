@@ -177,15 +177,27 @@ public class AiRepository {
                         row.getObject("created_at", OffsetDateTime.class))).single();
     }
 
+    /** Company that owns the job an application was sent to (applicant ranking feedback). */
+    public Optional<UUID> applicationCompany(UUID applicationId) {
+        return database.sql("SELECT j.company_id FROM applications a JOIN job_posts j ON j.id=a.job_post_id WHERE a.id=:id")
+                .param("id", applicationId).query(UUID.class).optional();
+    }
+
     // ---- per-feature settings, quota and feedback ----------------------------------------------
 
     public List<AiFeatureSetting> featureSettings() {
         return database.sql("""
           SELECT s.feature,s.enabled,s.daily_limit_per_user,s.updated_at,COALESCE(st.full_name,u.email) updated_by
           FROM ai_feature_settings s LEFT JOIN users u ON u.id=s.updated_by_user_id LEFT JOIN uit_staff st ON st.user_id=u.id
-          """).query((row, n) -> new AiFeatureSetting(AiFeature.valueOf(row.getString("feature")), row.getBoolean("enabled"),
-                row.getObject("daily_limit_per_user", Integer.class), row.getObject("updated_at", OffsetDateTime.class),
-                row.getString("updated_by"))).list();
+          """).query((row, n) -> {
+                // A row for a feature this build does not know yet (added by a newer migration) is skipped, not fatal.
+                String name = row.getString("feature");
+                AiFeature feature = java.util.Arrays.stream(AiFeature.values())
+                        .filter(f -> f.name().equals(name)).findFirst().orElse(null);
+                return feature == null ? null : new AiFeatureSetting(feature, row.getBoolean("enabled"),
+                        row.getObject("daily_limit_per_user", Integer.class), row.getObject("updated_at", OffsetDateTime.class),
+                        row.getString("updated_by"));
+            }).list().stream().filter(java.util.Objects::nonNull).toList();
     }
 
     /** The master switch and the feature's own switch must both be on. */

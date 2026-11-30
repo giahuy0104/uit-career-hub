@@ -57,6 +57,8 @@ Migration `0025` thêm cài đặt riêng từng chức năng AI (`ai_feature_se
 
 Migration `0026` thêm `text_embeddings` (vector embedding của tin, kỹ năng, nhóm ngành; tính lại khi nội dung đổi) và hai chức năng AI `SKILL_SUGGEST`, `SEMANTIC_SEARCH`.
 
+Migration `0027` gom danh mục tên chức năng AI cho mọi bảng AI (thêm `APPLICANT_RANKER`, `JOB_MODERATION`, `PROFILE_REVIEW`, `PROFILE_TIPS`, `EVALUATION_SUMMARY` của Đợt C) để các PR sau không phải sửa lại cùng ràng buộc; `ai_suggestions` nay dùng chung danh sách. Chỉ thêm dòng cài đặt cho `APPLICANT_RANKER`.
+
 ## Lệnh
 
 ```powershell

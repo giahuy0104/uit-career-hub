@@ -12,6 +12,7 @@ export const featureNames = {
   INTERNSHIP_RISK: "Cảnh báo sớm thực tập",
   SKILL_SUGGEST: "Gợi ý kỹ năng khi viết tin",
   SEMANTIC_SEARCH: "Tìm việc theo nghĩa",
+  APPLICANT_RANKER: "Xếp hạng ứng viên",
 };
 
 const kindLabel = { LLM: "Gemini", MODEL: "Học máy", EMBEDDING: "Embedding + học máy" };

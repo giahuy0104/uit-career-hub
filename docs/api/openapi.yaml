@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: UIT Career Hub API
-  version: 1.11.0
+  version: 1.12.0
   description: Contract cho happy flow tuyển dụng, kế hoạch và nhật ký thực tập hằng tuần của một trường UIT.
 servers:
   - url: http://localhost:3000/api/v1
@@ -285,7 +285,7 @@ paths:
     post:
       tags: [Students]
       operationId: rateAiOutput
-      description: "Đánh giá hữu ích / không hữu ích một kết quả AI mà người gọi đã được xem. subjectId là suggestionId (chức năng Gemini), id tin (JOB_RANKER, sinh viên) hoặc id kỳ thực tập (INTERNSHIP_RISK, UIT). Đánh giá lại thì ghi đè."
+      description: "Đánh giá hữu ích / không hữu ích một kết quả AI mà người gọi đã được xem. subjectId là suggestionId (chức năng Gemini), id tin (JOB_RANKER, sinh viên), id hồ sơ ứng tuyển (APPLICANT_RANKER, doanh nghiệp sở hữu tin) hoặc id kỳ thực tập (INTERNSHIP_RISK, UIT). Đánh giá lại thì ghi đè."
       requestBody:
         required: true
         content:
@@ -294,7 +294,7 @@ paths:
               type: object
               required: [feature, subjectId, helpful]
               properties:
-                feature: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK] }
+                feature: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, APPLICANT_RANKER] }
                 subjectId: { type: string, format: uuid }
                 helpful: { type: boolean }
                 modelVersion: { type: string, maxLength: 80 }
@@ -311,7 +311,7 @@ paths:
       operationId: updateAiFeature
       description: Bật/tắt từng chức năng AI và hạn mức riêng mỗi người/ngày (chỉ chức năng Gemini). Trả về trang thống kê.
       parameters:
-        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH] } }
+        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER] } }
       requestBody:
         required: true
         content:
@@ -329,6 +329,44 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '403':
           $ref: '#/components/responses/Forbidden'
+  /companies/me/jobs/{jobId}/applicant-ranking:
+    get:
+      tags: [Companies]
+      operationId: rankApplicants
+      description: Các hồ sơ UIT đã chuyển cho doanh nghiệp ở một tin của chính doanh nghiệp, xếp theo mức phù hợp giữa kỹ năng, nhóm ngành, loại cơ hội sinh viên khai và tin. Dùng mô hình xếp hạng việc làm (APPLICANT_RANKER); khi UIT tắt thì xếp theo công thức (ranking=RULE). Chỉ đọc, không đổi trạng thái hồ sơ.
+      parameters:
+        - { name: jobId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Danh sách đã xếp, phù hợp nhất ở đầu
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      jobId: { type: string, format: uuid }
+                      ranking: { type: string, enum: [MODEL, RULE] }
+                      model: { type: object, nullable: true }
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            applicationId: { type: string, format: uuid }
+                            studentProfileId: { type: string, format: uuid }
+                            score: { type: integer, minimum: 0, maximum: 100 }
+                            probability: { type: number, nullable: true }
+                            ruleScore: { type: integer }
+                            needsSkills: { type: boolean }
+                            matchedSkills: { type: array, items: { type: string } }
+                            missingSkills: { type: array, items: { type: string } }
+                            optionalSkills: { type: array, items: { type: string } }
+                            factors: { type: array, items: { type: object, properties: { feature: { type: string }, value: { type: number } } } }
+        '403': { description: Không phải doanh nghiệp }
+        '404': { description: Tin không tồn tại hoặc không thuộc doanh nghiệp }
   /companies/me/jobs/tag-suggestions:
     post:
       tags: [Companies]

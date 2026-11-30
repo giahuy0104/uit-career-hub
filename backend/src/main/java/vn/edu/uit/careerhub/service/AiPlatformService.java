@@ -61,7 +61,7 @@ public class AiPlatformService {
             long[] votes = feedback.getOrDefault(feature.name(), new long[2]);
             item.put("feedback", Map.of("helpful", votes[0], "notHelpful", votes[1]));
             MlModel model = switch (feature) {
-                case JOB_RANKER -> models.jobRanker().orElse(null);
+                case JOB_RANKER, APPLICANT_RANKER -> models.jobRanker().orElse(null);
                 case INTERNSHIP_RISK -> models.internshipRisk().orElse(null);
                 default -> null;
             };
@@ -83,7 +83,7 @@ public class AiPlatformService {
         repository.updateFeature(feature, input.enabled(), limit, principal.userId(), request);
     }
 
-    /** A user rates only something they were shown: their own suggestion, a job, or (UIT) a placement. */
+    /** A user rates only something they were shown: their own suggestion, a job, an applicant of their job, or (UIT) a placement. */
     public void feedback(AuthPrincipal principal, AiFeedbackRequest input) {
         AiFeature feature = input.feature();
         UUID subject = input.subjectId();
@@ -98,6 +98,8 @@ public class AiPlatformService {
                             || principal.role() == UserRole.COMPANY && p.companyId().equals(principal.companyId())).isPresent();
             case JOB_RANKER -> principal.role() == UserRole.STUDENT && jobs.findById(subject).isPresent();
             case INTERNSHIP_RISK -> principal.role() == UserRole.UIT_ADMIN && repository.placement(subject).isPresent();
+            case APPLICANT_RANKER -> principal.role() == UserRole.COMPANY && principal.companyId() != null
+                    && repository.applicationCompany(subject).filter(principal.companyId()::equals).isPresent();
             case SKILL_SUGGEST, SEMANTIC_SEARCH -> false;   // judged by use (accepted tags, clicks), not by votes
         };
         if (!allowed) throw new AppException(ErrorType.NOT_FOUND, "AI_FEEDBACK_SUBJECT_NOT_FOUND", "Không tìm thấy gợi ý cần đánh giá.");

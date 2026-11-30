@@ -34,6 +34,7 @@ const featureLabel = {
   INTERNSHIP_RISK: "Cảnh báo sớm thực tập (học máy)",
   SKILL_SUGGEST: "Gợi ý kỹ năng khi viết tin",
   SEMANTIC_SEARCH: "Tìm việc theo nghĩa",
+  APPLICANT_RANKER: "Xếp hạng ứng viên (học máy)",
 };
 
 const roleBase = {
