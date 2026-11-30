@@ -38,6 +38,7 @@ const featureLabel = {
   JOB_MODERATION: "Hỗ trợ duyệt tin tuyển dụng",
   PROFILE_REVIEW: "Hỗ trợ duyệt hồ sơ",
   PROFILE_TIPS: "Gợi ý hoàn thiện hồ sơ (học máy)",
+  EVALUATION_SUMMARY: "Tóm tắt đánh giá cuối kỳ",
 };
 
 const roleBase = {

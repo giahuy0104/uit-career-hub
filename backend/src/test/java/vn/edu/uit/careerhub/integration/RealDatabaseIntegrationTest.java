@@ -143,6 +143,8 @@ class RealDatabaseIntegrationTest {
             String text = prompt.user().contains("<tin so=") ? "{\"items\":[{\"index\":1,\"why\":\"Cùng dùng Java\",\"prepare\":\"Ôn kiểm thử\"}]}"
                     : prompt.user().contains("<tin_tuyen_dung>")
                     ? "{\"riskLevel\":\"HIGH\",\"summary\":\"Có dấu hiệu thu tiền\",\"issues\":[{\"type\":\"SCAM_SIGNAL\",\"detail\":\"Yêu cầu đặt cọc\",\"quote\":\"đặt cọc\"}],\"questions\":[\"Vì sao cần đặt cọc?\"]}"
+                    : prompt.user().contains("<phieu_danh_gia")
+                    ? "{\"overview\":\"Hoàn thành tốt kỳ thực tập\",\"strengths\":[\"Chủ động\"],\"improvements\":[\"Viết tài liệu\"],\"consistency\":{\"level\":\"MIXED\",\"detail\":\"Nhật ký ngắn hơn nhận xét\"},\"followUps\":[\"Hỏi thêm mentor\"]}"
                     : prompt.user().contains("<ke_hoach_sinh_vien>")
                     ? "{\"overall\":\"Kế hoạch khá rõ\",\"strengths\":[],\"issues\":[]}"
                     : "{\"overview\":\"Tiến độ ổn\",\"keyPoints\":[\"API\"],\"flags\":[{\"weekNumber\":1,\"type\":\"TOO_SHORT\",\"detail\":\"Ngắn\"}]}";
@@ -326,6 +328,7 @@ class RealDatabaseIntegrationTest {
         logVersion = db.sql("SELECT version FROM internship_weekly_logs WHERE id=:id").param("id", UUID.fromString(logId)).query(Integer.class).single();
         call("POST", "/company/internships/" + placement + "/weekly-logs/" + logId + "/confirm", vng, Map.of("expectedVersion", logVersion), 200, true);
         aiLogSummaryAgainstRealSql(placement, student, vng, admin);
+        evaluationSummaryAgainstRealSql(placement, student, vng, admin);
 
         // Early warning: one submitted week is not enough to score, and only UIT can see it.
         JsonNode risk = call("GET", "/uit/internship-supervision/risk", admin, null, 200, false).at("/data");
@@ -409,6 +412,41 @@ class RealDatabaseIntegrationTest {
         assertThat(call("POST", path, student, Map.of("objectives", "Mục tiêu số hai"), 200, false).at("/data/status").asText()).isEqualTo("RATE_LIMITED");
         call("PUT", "/uit/ai/features/PLAN_REVIEW", admin, Map.of("enabled", true), 200, false);
         db.sql("DELETE FROM ai_feature_daily_usage").update();
+    }
+
+    /** End-of-term summary: only UIT, only once a questionnaire exists, and personal data never reaches the prompt. */
+    private void evaluationSummaryAgainstRealSql(String placement, String student, String vng, String admin) throws Exception {
+        String path = "/uit/placements/" + placement + "/evaluation-summary";
+        assertThat(call("POST", path, admin, null, 200, false).at("/data/status").asText()).isEqualTo("NO_DATA");
+        UUID companyUser = db.sql("SELECT id FROM users WHERE email=:e").param("e", VNG).query(UUID.class).single();
+        String[] profile = db.sql("""
+                SELECT sp.full_name,sp.student_code FROM internship_placements ip JOIN applications a ON a.id=ip.application_id
+                JOIN student_profiles sp ON sp.id=a.student_profile_id WHERE ip.id=:id""")
+                .param("id", UUID.fromString(placement)).query((row, n) -> new String[]{row.getString(1), row.getString(2)}).single();
+        // Inserted directly: completing a placement needs weeks of logs, and the questionnaire rules are tested elsewhere.
+        db.sql("""
+                INSERT INTO internship_evaluations(placement_id,respondent_role,submitted_by_user_id,command_id,work_quality_rating,
+                  collaboration_rating,professionalism_rating,overall_rating,recommendation,strengths,improvements)
+                VALUES(:p,'COMPANY',:u,gen_random_uuid(),5,4,5,5,true,:s,'Cần viết tài liệu kỹ hơn')""")
+                .param("p", UUID.fromString(placement)).param("u", companyUser)
+                .param("s", "Bạn " + profile[0] + " (" + profile[1] + ") chủ động và học nhanh.").update();
+
+        JsonNode summary = call("POST", path, admin, null, 200, false).at("/data");
+        assertThat(summary.at("/status").asText()).isEqualTo("SUCCESS");
+        assertThat(summary.at("/result/consistency/level").asText()).isEqualTo("MIXED");
+        assertThat(summary.at("/result/strengths/0").asText()).isEqualTo("Chủ động");
+        org.mockito.ArgumentCaptor<AiPrompt> sent = org.mockito.ArgumentCaptor.forClass(AiPrompt.class);
+        org.mockito.Mockito.verify(aiClient, org.mockito.Mockito.atLeastOnce()).generate(sent.capture());
+        AiPrompt last = sent.getAllValues().stream().filter(p -> p.user().contains("<phieu_danh_gia")).reduce((a, b) -> b).orElseThrow();
+        assertThat(last.user()).contains("5/5").doesNotContain(profile[0]).doesNotContain(profile[1]);
+        assertThat(call("POST", path, admin, null, 200, false).at("/data/status").asText()).isEqualTo("CACHED");
+        call("POST", path, vng, null, 403, false);
+        call("POST", path, student, null, 403, false);
+        call("POST", "/uit/placements/" + UUID.randomUUID() + "/evaluation-summary", admin, null, 404, false);
+        String suggestion = summary.at("/suggestionId").asText();
+        call("POST", "/ai/feedback", admin, Map.of("feature", "EVALUATION_SUMMARY", "subjectId", suggestion, "helpful", true), 204, false);
+        call("POST", "/ai/feedback", vng, Map.of("feature", "EVALUATION_SUMMARY", "subjectId", suggestion, "helpful", true), 404, false);
+        db.sql("DELETE FROM internship_evaluations WHERE placement_id=:p").param("p", UUID.fromString(placement)).update();
     }
 
     /** AI2 on the submitted log, for the host company and UIT; other companies cannot see it. */

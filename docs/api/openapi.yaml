@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: UIT Career Hub API
-  version: 1.15.0
+  version: 1.16.0
   description: Contract cho happy flow tuyển dụng, kế hoạch và nhật ký thực tập hằng tuần của một trường UIT.
 servers:
   - url: http://localhost:3000/api/v1
@@ -294,7 +294,7 @@ paths:
               type: object
               required: [feature, subjectId, helpful]
               properties:
-                feature: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS] }
+                feature: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY] }
                 subjectId: { type: string, format: uuid }
                 helpful: { type: boolean }
                 modelVersion: { type: string, maxLength: 80 }
@@ -311,7 +311,7 @@ paths:
       operationId: updateAiFeature
       description: Bật/tắt từng chức năng AI và hạn mức riêng mỗi người/ngày (chỉ chức năng Gemini). Trả về trang thống kê.
       parameters:
-        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS] } }
+        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY] } }
       requestBody:
         required: true
         content:
@@ -367,6 +367,17 @@ paths:
                             factors: { type: array, items: { type: object, properties: { feature: { type: string }, value: { type: number } } } }
         '403': { description: Không phải doanh nghiệp }
         '404': { description: Tin không tồn tại hoặc không thuộc doanh nghiệp }
+  /uit/placements/{placementId}/evaluation-summary:
+    post:
+      tags: [UIT]
+      operationId: summarizePlacementEvaluations
+      description: Gemini tổng kết kỳ thực tập từ phiếu đánh giá của doanh nghiệp, phản hồi của sinh viên và nhật ký tuần đã nộp (EVALUATION_SUMMARY). Họ tên, MSSV, email được che trước khi gửi. Kết quả gồm overview, strengths, improvements, consistency (CONSISTENT|MIXED|CONFLICTING + detail) và followUps; không ghi vào hồ sơ. Chưa có phiếu nào thì status=NO_DATA.
+      parameters:
+        - { name: placementId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: AiSuggestion }
+        '403': { description: Không phải UIT }
+        '404': { description: Không có kỳ thực tập }
   /uit/applications/{applicationId}/profile-review:
     get:
       tags: [UIT]

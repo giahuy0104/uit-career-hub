@@ -23,7 +23,9 @@ public enum AiFeature {
     /** Profile and CV checks before UIT forwards an application; the CV is read on the server only. */
     PROFILE_REVIEW(Kind.RULES),
     /** Skills worth adding to a student's profile, measured with the job ranker on the jobs they look at. */
-    PROFILE_TIPS(Kind.MODEL);
+    PROFILE_TIPS(Kind.MODEL),
+    /** End-of-term summary for UIT from the evaluations and weekly logs of a finished internship. */
+    EVALUATION_SUMMARY(Kind.LLM);
 
     /** LLM and EMBEDDING call Gemini and can have a per-user daily limit; MODEL and RULES run only in the backend. */
     public enum Kind { LLM, MODEL, EMBEDDING, RULES }
