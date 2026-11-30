@@ -14,9 +14,10 @@ export const featureNames = {
   SEMANTIC_SEARCH: "Tìm việc theo nghĩa",
   APPLICANT_RANKER: "Xếp hạng ứng viên",
   JOB_MODERATION: "Hỗ trợ duyệt tin tuyển dụng",
+  PROFILE_REVIEW: "Hỗ trợ duyệt hồ sơ, đối chiếu CV",
 };
 
-const kindLabel = { LLM: "Gemini", MODEL: "Học máy", EMBEDDING: "Embedding + học máy" };
+const kindLabel = { LLM: "Gemini", MODEL: "Học máy", EMBEDDING: "Embedding + học máy", RULES: "Quy tắc, chạy trên máy chủ" };
 
 const number = (value, digits = 2) => Number(value).toLocaleString("vi-VN", { maximumFractionDigits: digits });
 const share = (part, total) => (total ? `${Math.round((100 * part) / total)}%` : "—");
@@ -34,7 +35,7 @@ function AiFeatureRow({ row, onChange }) {
   const [limit, setLimit] = useState(row.dailyLimitPerUser ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const llm = row.kind !== "MODEL";   // calls Gemini, so it has usage and an optional limit
+  const llm = row.kind === "LLM" || row.kind === "EMBEDDING";   // calls Gemini, so it has usage and an optional limit
   const votes = row.feedback.helpful + row.feedback.notHelpful;
   const limitChanged = String(limit) !== String(row.dailyLimitPerUser ?? "");
 

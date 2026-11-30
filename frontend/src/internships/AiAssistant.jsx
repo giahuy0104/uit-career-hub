@@ -36,6 +36,7 @@ const featureLabel = {
   SEMANTIC_SEARCH: "Tìm việc theo nghĩa",
   APPLICANT_RANKER: "Xếp hạng ứng viên (học máy)",
   JOB_MODERATION: "Hỗ trợ duyệt tin tuyển dụng",
+  PROFILE_REVIEW: "Hỗ trợ duyệt hồ sơ",
 };
 
 const roleBase = {

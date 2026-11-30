@@ -143,6 +143,22 @@ Hai lớp, cả hai chỉ tư vấn; UIT vẫn tự phê duyệt, yêu cầu s�
 Giới hạn: bảng tin chưa có cột lương nên chưa kiểm tra "lương bất thường" bằng số; quy tắc từ khóa có thể báo nhầm
 (ví dụ "không thu phí") và bỏ sót cách viết khác, vì vậy chỉ là gợi ý để UIT đọc kỹ hơn.
 
+## Hỗ trợ UIT duyệt hồ sơ sinh viên (Đợt C)
+
+`PROFILE_REVIEW`, hiện trong màn hình Duyệt hồ sơ sinh viên. **CV không rời máy chủ:** file PDF được tải từ kho lưu trữ
+vào bộ nhớ, PDFBox đọc lớp chữ (tối đa 10 trang), so với hồ sơ rồi bỏ đi; không gửi cho Gemini hay dịch vụ nào khác
+và không lưu nội dung CV. Vì không gọi AI bên ngoài nên chức năng này không có hạn mức lượt.
+
+| Nhóm | Kiểm tra |
+|---|---|
+| Hồ sơ | Tình trạng học tập khác "đang học" (cao); chưa khai kỹ năng; thiếu GPA, số điện thoại |
+| Tài liệu | Không kèm CV (cao); CV chưa được xác minh; không kèm bảng điểm |
+| So với tin | Kỹ năng bắt buộc của tin mà sinh viên chưa khai |
+| Đọc CV | Không đọc được chữ (ảnh scan, tệp hỏng, có mật khẩu); CV không có họ tên (so không dấu, không phân biệt thứ tự) hoặc MSSV trong hồ sơ; kỹ năng đã khai mà CV không nhắc; kỹ năng có trong CV mà hồ sơ chưa khai |
+
+Giới hạn: CV dạng ảnh scan không đọc được (cần OCR, chưa làm); so khớp kỹ năng theo tên trong danh mục nên cách viết
+khác (ví dụ "SpringBoot") có thể bị bỏ sót.
+
 ## Hiểu văn bản tin tuyển dụng (Đợt B)
 
 | Chức năng | Ai dùng | Cách làm |
