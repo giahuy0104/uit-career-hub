@@ -47,6 +47,7 @@ Tài liệu này là nguồn đối chiếu quyền truy cập backend của UIT
 | UIT | hàng đợi và quyết định duyệt tin `/uit/jobs/**` | — | ✓ | — |
 | UIT | `GET /uit/jobs/{jobId}/checks`, `POST /uit/jobs/{jobId}/ai-review` (chỉ tư vấn, không đổi trạng thái tin) | — | ✓ | — |
 | UIT | `GET /uit/applications/{applicationId}/profile-review` (CV đọc trên máy chủ, không gửi AI) | — | ✓ | — |
+| UIT | `POST /uit/placements/{placementId}/evaluation-summary` | — | ✓ | — |
 | UIT | danh sách, tải xuống và xác minh tài liệu `/uit/student-documents/**` | — | ✓ | — |
 | UIT | `GET /uit/dashboard` | — | ✓ | — |
 | UIT | hàng đợi và quyết định hồ sơ `/uit/applications/**` | — | ✓ | — |

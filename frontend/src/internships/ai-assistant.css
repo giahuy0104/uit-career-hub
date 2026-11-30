@@ -119,3 +119,8 @@
   .ai-ready, .ai-settings-card { padding: 20px; }
   .ai-switch { width: 100%; justify-content: center; }
 }
+
+.ai-consistency { margin: 0 0 10px; padding: 7px 10px; border-radius: 9px; font-size: 13.5px; background: #f2f4f7; }
+.ai-consistency.low { background: #e5f5ec; color: #11603c; }
+.ai-consistency.medium { background: #fff4d6; color: #7a5200; }
+.ai-consistency.high { background: #fdecea; color: #912018; }

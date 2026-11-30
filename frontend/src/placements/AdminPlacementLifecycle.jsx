@@ -13,6 +13,7 @@ import {
 } from "@phosphor-icons/react";
 
 import { useAuth } from "../auth/AuthContext.jsx";
+import { AiEvaluationSummary } from "./AiEvaluationSummary.jsx";
 import { EmptyHint, MetricCard, Panel, Status, userInitials } from "../shared/WorkspaceShell.jsx";
 
 const statusCopy = {
@@ -311,6 +312,10 @@ export function AdminPlacementLifecycle() {
                   <EvaluationSummary title="Đánh giá doanh nghiệp" evaluation={selected.evaluations?.company} />
                   <EvaluationSummary title="Phản hồi sinh viên" evaluation={selected.evaluations?.student} />
                 </div>
+                {(selected.evaluations?.company || selected.evaluations?.student) && (
+                  <AiEvaluationSummary key={selected.id} placementId={selected.id}
+                    evaluationsKey={`${selected.evaluations?.company?.id || ""}:${selected.evaluations?.student?.id || ""}`} />
+                )}
               </section>
               <div className="review-actions">
                 {selected.availableActions.includes("START") && (

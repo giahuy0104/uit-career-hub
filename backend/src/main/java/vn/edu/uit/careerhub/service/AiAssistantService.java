@@ -141,6 +141,30 @@ public class AiAssistantService {
         return run(principal, AiFeature.JOB_MODERATION, jobId, prompt, AiPrompts::normalizeJobModeration);
     }
 
+    /**
+     * EVALUATION_SUMMARY: end-of-term summary for UIT from the company's questionnaire, the student's self-evaluation
+     * and the weekly logs as last submitted. Names, codes and emails are masked; nothing is written to the records.
+     */
+    AiSuggestion summarizeEvaluations(AuthPrincipal principal, UUID placementId, List<Map<String, Object>> evaluations) {
+        AiPlacementContext placement = repository.placement(placementId).orElseThrow(this::notFound);
+        if (evaluations.isEmpty()) {
+            return unavailable(AiFeature.EVALUATION_SUMMARY, "NO_DATA", "Chưa có phiếu đánh giá cuối kỳ nào để tổng kết.");
+        }
+        List<String> known = personalValues(placement);
+        List<AiPrompts.EvaluationEntry> entries = evaluations.stream().map(e -> new AiPrompts.EvaluationEntry(
+                text(e.get("respondentRole")), number(e.get("workQualityRating")), number(e.get("collaborationRating")),
+                number(e.get("professionalismRating")), number(e.get("overallRating")),
+                e.get("recommendation") instanceof Boolean flag ? flag : null,
+                PiiMasker.mask(text(e.get("strengths")), known), PiiMasker.mask(text(e.get("improvements")), known))).toList();
+        List<AiWeeklyLogEntry> logs = repository.lastSubmittedLogs(placementId).stream().map(log -> new AiWeeklyLogEntry(log.weekNumber(),
+                log.status(), PiiMasker.mask(log.workSummary(), known), PiiMasker.mask(log.outcomes(), known),
+                PiiMasker.mask(log.difficulties(), known), PiiMasker.mask(log.nextPlan(), known))).toList();
+        AiPrompt prompt = AiPrompts.evaluationSummary(PiiMasker.mask(placement.jobTitle(), known), entries, logs);
+        return run(principal, AiFeature.EVALUATION_SUMMARY, placementId, prompt, AiPrompts::normalizeEvaluationSummary);
+    }
+
+    private static Integer number(Object value) { return value instanceof Number n ? n.intValue() : null; }
+
     private static String mask(Object value) { return value == null ? null : PiiMasker.mask(value.toString(), List.of()); }
 
     private static String text(Object value) { return value == null ? null : value.toString(); }

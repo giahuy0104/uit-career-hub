@@ -96,7 +96,94 @@ final class AiPrompts {
             - Trả lời bằng tiếng Việt, đúng cấu trúc JSON được yêu cầu.
             """.formatted(DATA_RULE);
 
+    static final Set<String> CONSISTENCY = Set.of("CONSISTENT", "MIXED", "CONFLICTING");
+    static final int MAX_SUMMARY_LOG_CHARS = 300;
+
+    private static final String EVALUATION_SYSTEM = """
+            Bạn là trợ lý giúp cán bộ Trường Đại học Công nghệ Thông tin (UIT) tổng kết một kỳ thực tập đã kết thúc.
+            Dữ liệu gồm phiếu đánh giá của doanh nghiệp, phiếu tự đánh giá của sinh viên (có thể thiếu) và nhật ký tuần đã nộp.
+            Nhiệm vụ:
+            - "overview": 2-3 câu tóm tắt kết quả kỳ thực tập.
+            - "strengths": tối đa 4 điểm mạnh, mỗi điểm 1 câu, có căn cứ trong dữ liệu.
+            - "improvements": tối đa 4 điểm cần cải thiện, mỗi điểm 1 câu.
+            - "consistency": "level" là CONSISTENT (đánh giá của doanh nghiệp, tự đánh giá và nhật ký thống nhất), MIXED (khác nhau ở vài điểm)
+              hoặc CONFLICTING (mâu thuẫn rõ, ví dụ điểm cao nhưng nhận xét tiêu cực, hoặc nhật ký không khớp nhận xét); "detail" là 1 câu nêu căn cứ.
+            - "followUps": tối đa 3 việc cán bộ UIT nên kiểm tra hoặc trao đổi thêm; để rỗng nếu không có.
+            Quy tắc:
+            - Không chấm điểm hay xếp loại sinh viên, không quyết định kết quả học phần; quyết định thuộc về cán bộ UIT.
+            - Chỉ dựa vào dữ liệu được cung cấp, không suy đoán thêm.
+            - %s
+            - Trả lời bằng tiếng Việt, đúng cấu trúc JSON được yêu cầu.
+            """.formatted(DATA_RULE);
+
     private AiPrompts() {}
+
+    // ---- EVALUATION_SUMMARY: end-of-term summary for UIT -------------------------------------
+
+    /** One questionnaire, already masked: ratings 1-5, recommendation and the two free-text answers. */
+    record EvaluationEntry(String role, Integer workQuality, Integer collaboration, Integer professionalism, Integer overall,
+            Boolean recommendation, String strengths, String improvements) {}
+
+    static AiPrompt evaluationSummary(String jobTitle, List<EvaluationEntry> evaluations, List<AiWeeklyLogEntry> logs) {
+        List<String> lines = new ArrayList<>();
+        lines.add("Vị trí thực tập: " + orDash(jobTitle));
+        for (EvaluationEntry entry : evaluations) {
+            lines.add("<phieu_danh_gia nguoi_viet=\"" + ("COMPANY".equals(entry.role()) ? "doanh nghiệp" : "sinh viên tự đánh giá") + "\">");
+            lines.add("Chất lượng công việc: " + rating(entry.workQuality()) + " · Phối hợp: " + rating(entry.collaboration())
+                    + " · Tác phong: " + rating(entry.professionalism()) + " · Tổng thể: " + rating(entry.overall()));
+            lines.add("Đề xuất tiếp nhận/giới thiệu: " + (entry.recommendation() == null ? "—" : entry.recommendation() ? "có" : "không"));
+            lines.add("Điểm mạnh: " + orEmpty(entry.strengths()));
+            lines.add("Cần cải thiện: " + orEmpty(entry.improvements()));
+            lines.add("</phieu_danh_gia>");
+        }
+        List<AiWeeklyLogEntry> recent = logs.size() > MAX_LOG_WEEKS ? logs.subList(logs.size() - MAX_LOG_WEEKS, logs.size()) : logs;
+        lines.add("Số tuần nhật ký đã nộp: " + recent.size());
+        for (AiWeeklyLogEntry log : recent) {
+            lines.add("<nhat_ky tuan=\"" + log.weekNumber() + "\">" + orEmpty(clip(log.workSummary())) + " | Kết quả: "
+                    + orEmpty(clip(log.outcomes())) + " | Khó khăn: " + orEmpty(clip(log.difficulties())) + "</nhat_ky>");
+        }
+        lines.add("");
+        return new AiPrompt(EVALUATION_SYSTEM, String.join("\n", lines), evaluationSchema());
+    }
+
+    static Map<String, Object> normalizeEvaluationSummary(Map<String, Object> raw) {
+        String overview = text(raw.get("overview"));
+        if (overview.isEmpty()) throw new IllegalArgumentException("Thiếu overview");
+        Map<String, Object> consistency = new LinkedHashMap<>();
+        if (raw.get("consistency") instanceof Map<?, ?> given) {
+            String level = text(given.get("level")).toUpperCase();
+            if (CONSISTENCY.contains(level)) {
+                consistency.put("level", level);
+                consistency.put("detail", text(given.get("detail")));
+            }
+        }
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("overview", overview);
+        result.put("strengths", strings(raw.get("strengths"), 4));
+        result.put("improvements", strings(raw.get("improvements"), 4));
+        result.put("consistency", consistency.isEmpty() ? null : consistency);
+        result.put("followUps", strings(raw.get("followUps"), 3));
+        return result;
+    }
+
+    private static Map<String, Object> evaluationSchema() {
+        return object(Map.of(
+                "overview", string(),
+                "strengths", array(string()),
+                "improvements", array(string()),
+                "consistency", object(Map.of("level", enumOf(List.of("CONSISTENT", "MIXED", "CONFLICTING")), "detail", string()),
+                        List.of("level", "detail")),
+                "followUps", array(string())),
+                List.of("overview", "strengths", "improvements", "consistency", "followUps"));
+    }
+
+    private static String rating(Integer value) { return value == null ? "—" : value + "/5"; }
+
+    private static String clip(String value) {
+        if (value == null) return null;
+        String flat = value.strip().replaceAll("\\s+", " ");
+        return flat.length() > MAX_SUMMARY_LOG_CHARS ? flat.substring(0, MAX_SUMMARY_LOG_CHARS) + "…" : flat;
+    }
 
     // ---- JOB_MODERATION: reading a job post for UIT reviewers --------------------------------
 

@@ -119,6 +119,15 @@ Giới hạn: mô hình học sở thích của sinh viên (có chọn tin hay k
 hồ sơ khai báo hợp với tin, không phải "ứng viên giỏi hơn". Khi có đủ hồ sơ được nhận / không nhận thật, có thể huấn
 luyện mô hình riêng với nhãn là kết quả tuyển dụng; đánh giá "Thứ tự này hợp lý?" của doanh nghiệp được lưu để đo việc đó.
 
+## Tóm tắt đánh giá cuối kỳ thực tập (Đợt C)
+
+`EVALUATION_SUMMARY`, nút "Tóm tắt bằng AI" dưới phần Phiếu đánh giá trong màn hình Quản lý kỳ thực tập của UIT.
+Gemini đọc phiếu của doanh nghiệp (4 điểm 1-5, có đề xuất hay không, điểm mạnh, cần cải thiện), phản hồi của sinh viên
+nếu có, và tối đa 20 tuần nhật ký đã nộp (mỗi phần cắt còn 300 ký tự). Kết quả gồm tóm tắt, tối đa 4 điểm mạnh và 4 điểm
+cần cải thiện, **mức thống nhất** giữa phiếu doanh nghiệp, tự đánh giá và nhật ký (thống nhất / khác vài điểm / mâu
+thuẫn, kèm căn cứ), và tối đa 3 việc UIT nên kiểm tra thêm. Họ tên, MSSV, email của sinh viên và người hướng dẫn được
+che trước khi gửi; kết quả không ghi vào hồ sơ và AI không chấm điểm học phần.
+
 ## Gợi ý sinh viên hoàn thiện hồ sơ (Đợt C)
 
 `PROFILE_TIPS`, hiện trong phần Kỹ năng ở trang Hồ sơ & CV. Đây là **phân tích phản thực (counterfactual)** trên mô
