@@ -4,6 +4,7 @@ import { CheckCircle, CircleNotch, Warning } from "@phosphor-icons/react";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { TagPicker } from "../shared/TagPicker.jsx";
 import { Panel } from "../shared/WorkspaceShell.jsx";
+import { ProfileTips } from "./ProfileTips.jsx";
 import "./job-match.css";
 
 const opportunityOptions = [
@@ -69,6 +70,7 @@ export function JobPreferencesPanel() {
     <div className="job-preferences">
       <p>Hệ thống dùng thông tin này để gợi ý việc phù hợp cho riêng bạn. Doanh nghiệp không nhìn thấy.</p>
       <TagPicker label="Kỹ năng của tôi" options={options.skills} value={form.skillIds} max={30} disabled={busy} onChange={(value) => update("skillIds", value)} />
+      <ProfileTips savedKey={JSON.stringify(savedForm)} skillIds={form.skillIds} onAdd={(id) => update("skillIds", form.skillIds.includes(id) ? form.skillIds : [...form.skillIds, id])} />
       <TagPicker label="Nhóm ngành quan tâm" hint="Để trống nếu chưa xác định." options={options.categories} value={form.categoryIds} max={10} disabled={busy} onChange={(value) => update("categoryIds", value)} />
       <TagPicker label="Loại cơ hội mong muốn" hint="Để trống nếu loại nào cũng được." options={opportunityOptions} value={form.opportunityTypes} max={4} disabled={busy} onChange={(value) => update("opportunityTypes", value)} />
       {error && <p className="form-error" role="alert"><Warning />{error}</p>}

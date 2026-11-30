@@ -61,7 +61,7 @@ public class AiPlatformService {
             long[] votes = feedback.getOrDefault(feature.name(), new long[2]);
             item.put("feedback", Map.of("helpful", votes[0], "notHelpful", votes[1]));
             MlModel model = switch (feature) {
-                case JOB_RANKER, APPLICANT_RANKER -> models.jobRanker().orElse(null);
+                case JOB_RANKER, APPLICANT_RANKER, PROFILE_TIPS -> models.jobRanker().orElse(null);
                 case INTERNSHIP_RISK -> models.internshipRisk().orElse(null);
                 default -> null;
             };
@@ -99,6 +99,7 @@ public class AiPlatformService {
             case JOB_RANKER -> principal.role() == UserRole.STUDENT && jobs.findById(subject).isPresent();
             case INTERNSHIP_RISK -> principal.role() == UserRole.UIT_ADMIN && repository.placement(subject).isPresent();
             case JOB_MODERATION -> principal.role() == UserRole.UIT_ADMIN && suggestion(subject, feature).isPresent();
+            case PROFILE_TIPS -> principal.role() == UserRole.STUDENT && repository.skillExists(subject);
             case PROFILE_REVIEW -> principal.role() == UserRole.UIT_ADMIN && repository.applicationCompany(subject).isPresent();
             case APPLICANT_RANKER -> principal.role() == UserRole.COMPANY && principal.companyId() != null
                     && repository.applicationCompany(subject).filter(principal.companyId()::equals).isPresent();

@@ -746,6 +746,47 @@ class RealDatabaseIntegrationTest {
 
     /** The daily limit is a hard cap: parallel requests cannot all take the last slots. */
     @Test
+    void studentsGetSkillsWorthAddingFromTheJobsTheyLookAt() throws Exception {
+        String admin = login(ADMIN, ADMIN_PASSWORD), vng = login(VNG, COMPANY_PASSWORD);
+        String student = login(studentEmail(), STUDENT_PASSWORD);
+        JsonNode options = call("GET", "/taxonomy/options", student, null, 200, false).at("/data");
+        String java = id(options.at("/skills"), "Java");
+        String spring = id(options.at("/skills"), "Spring Boot");
+        String software = id(options.at("/categories"), "Kỹ thuật phần mềm");
+        call("PUT", "/students/me/job-preferences", student,
+                Map.of("skillIds", List.of(java), "categoryIds", List.of(software), "opportunityTypes", List.of("INTERNSHIP")), 200, false);
+
+        String title = "Tin gợi ý kỹ năng " + System.nanoTime();
+        Map<String, Object> draft = jobDraft(title);
+        draft.put("skillIds", List.of(java, spring));
+        draft.put("categoryIds", List.of(software));
+        String job = call("POST", "/companies/me/jobs", vng, draft, 201, false).at("/data/id").asText();
+        call("POST", "/companies/me/jobs/" + job + "/submit", vng, null, 200, true);
+        call("POST", "/uit/jobs/" + job + "/approve", admin, null, 200, true);
+        call("POST", "/students/me/job-events", student, Map.of("jobId", job, "type", "VIEW", "source", "JOB_LIST"), 204, false);
+
+        JsonNode tips = call("GET", "/students/me/profile-tips", student, null, 200, false).at("/data");
+        assertThat(tips.at("/available").asBoolean()).isTrue();
+        assertThat(tips.at("/method").asText()).isEqualTo("MODEL");
+        assertThat(tips.at("/basedOn").asText()).isEqualTo("INTEREST");
+        JsonNode springTip = null;
+        for (JsonNode tip : tips.at("/tips")) if (tip.at("/skillId").asText().equals(spring)) springTip = tip;
+        assertThat(springTip).as("Spring Boot is asked by a job the student opened").isNotNull();
+        assertThat(springTip.at("/gainPoints").asDouble()).isPositive();
+        assertThat(springTip.at("/askedBy").asInt()).isGreaterThanOrEqualTo(1);
+        assertThat(springTip.at("/examples").toString()).contains(title);
+        for (JsonNode tip : tips.at("/tips")) assertThat(tip.at("/skillId").asText()).as("never suggests an owned skill").isNotEqualTo(java);
+
+        call("POST", "/ai/feedback", student, Map.of("feature", "PROFILE_TIPS", "subjectId", spring, "helpful", true), 204, false);
+        call("POST", "/ai/feedback", student, Map.of("feature", "PROFILE_TIPS", "subjectId", UUID.randomUUID(), "helpful", true), 404, false);
+        call("GET", "/students/me/profile-tips", vng, null, 403, false);
+
+        call("PUT", "/uit/ai/features/PROFILE_TIPS", admin, Map.of("enabled", false), 200, false);
+        assertThat(call("GET", "/students/me/profile-tips", student, null, 200, false).at("/data/available").asBoolean()).isFalse();
+        call("PUT", "/uit/ai/features/PROFILE_TIPS", admin, Map.of("enabled", true), 200, false);
+    }
+
+    @Test
     void dailyAiSlotsCannotBeOverbookedByConcurrentRequests() throws Exception {
         UUID userId = db.sql("SELECT id FROM users WHERE email=:e").param("e", ADMIN).query(UUID.class).single();
         db.sql("DELETE FROM ai_daily_usage WHERE user_id=:id").param("id", userId).update();

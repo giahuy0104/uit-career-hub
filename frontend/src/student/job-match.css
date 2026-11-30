@@ -42,3 +42,12 @@
 .job-match-explain { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .job-match-explain .text-button { padding: 0; font-weight: 700; text-align: left; }
 .job-match-explain p { margin: 4px 0 0; line-height: 1.55; }
+
+.profile-tips { margin: 4px 0 14px; padding: 12px 14px; border-radius: 12px; background: #f6f9ff; border: 1px solid #dbe6fb; }
+.profile-tips h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font-size: 14.5px; color: #12366e; }
+.profile-tips-note { margin: 0 0 8px; font-size: 13px; color: #475467; }
+.profile-tips ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.profile-tips li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 8px 10px; background: #fff; border-radius: 10px; border: 1px solid #e4e9f2; }
+.profile-tips li small { display: block; color: #475467; font-size: 12.5px; }
+.profile-tips li small.examples { color: #667085; }
+.profile-tips li .ai-feedback { grid-column: 1 / -1; }
