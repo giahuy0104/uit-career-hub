@@ -14,6 +14,17 @@ export const jobFactorCopy = {
   history_category_share: () => "Giống các tin bạn từng ứng tuyển",
 };
 
+/** Same model as jobFactorCopy, read by the company about an applicant. */
+export const applicantFactorCopy = {
+  req_skill_ratio: (v) => `Có ${percent(v)} kỹ năng bắt buộc`,
+  opt_skill_ratio: (v) => `Có ${percent(v)} kỹ năng nên có`,
+  skill_jaccard: () => "Bộ kỹ năng trùng nhiều với tin",
+  category_match: () => "Quan tâm đúng nhóm ngành của tin",
+  type_match: () => "Muốn đúng loại cơ hội này",
+  history_category_share: () => "Từng ứng tuyển các tin cùng nhóm ngành",
+  student_skill_count: (v) => `Đã khai ${whole(v)} kỹ năng`,
+};
+
 export const riskFactorCopy = {
   submit_ratio: (v) => `Mới nộp ${percent(v)} số tuần đến hạn`,
   late_ratio: (v) => `Nộp trễ ${percent(v)} số tuần`,

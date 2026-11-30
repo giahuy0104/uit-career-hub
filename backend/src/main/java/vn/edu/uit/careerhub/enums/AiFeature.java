@@ -15,7 +15,9 @@ public enum AiFeature {
     /** Suggested skills and categories while a company writes a job post (embeddings + trained scorer). */
     SKILL_SUGGEST(Kind.EMBEDDING),
     /** Students search jobs by meaning (embeddings mixed with keywords). */
-    SEMANTIC_SEARCH(Kind.EMBEDDING);
+    SEMANTIC_SEARCH(Kind.EMBEDDING),
+    /** Applicants of a job ordered for the company by the job ranker read the other way round. */
+    APPLICANT_RANKER(Kind.MODEL);
 
     /** LLM and EMBEDDING call Gemini and can have a per-user daily limit; MODEL runs only in the backend. */
     public enum Kind { LLM, MODEL, EMBEDDING }

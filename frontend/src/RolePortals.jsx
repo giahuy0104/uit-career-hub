@@ -45,6 +45,7 @@ import { NotificationInbox } from "./notifications/NotificationInbox.jsx";
 import { InternshipPlanWorkspace } from "./internships/InternshipPlanWorkspace.jsx";
 import { AdminReports } from "./reports/AdminReports.jsx";
 import { AiSettingsPanel } from "./internships/AiAssistant.jsx";
+import { ApplicantFitBadge, ApplicantFitNote, ApplicantFitToggle, useApplicantRanking } from "./company/ApplicantFit.jsx";
 import { AdminPlacementLifecycle } from "./placements/AdminPlacementLifecycle.jsx";
 import { InternshipEvaluationPanel } from "./placements/InternshipEvaluationPanel.jsx";
 import { AdminTaxonomyManagement } from "./taxonomy/TaxonomyManagement.jsx";
@@ -1582,9 +1583,13 @@ function CompanyCandidates({ targetApplicationId = null }) {
   const [offerDocumentError, setOfferDocumentError] = useState("");
   const [detail, setDetail] = useState(null);
   const [decision, setDecision] = useState(null);
+  const [fitOn, setFitOn] = useState(true);
+  const [fitReload, setFitReload] = useState(0);
+  const fit = useApplicantRanking(jobId && `${jobId}`, fitOn, fitReload);
   const load = async () => {
     setLoading(true);
     setError("");
+    setFitReload(value => value + 1);
     try {
       const response = await authorizedRequest("/companies/me/candidates?page=1&pageSize=100");
       setItems(response.data);
@@ -1600,8 +1605,11 @@ function CompanyCandidates({ targetApplicationId = null }) {
   const jobs = useMemo(() => Array.from(new Map(items.map(item => [item.job.id, item.job.title])).entries()), [items]);
   const filtered = useMemo(() => {
     const keyword = search.trim().toLowerCase();
-    return items.filter(item => (!jobId || item.job.id === jobId) && (!keyword || `${item.student.fullName} ${item.student.studentCode} ${item.job.title}`.toLowerCase().includes(keyword)));
-  }, [items, jobId, search]);
+    const matches = items.filter(item => (!jobId || item.job.id === jobId) && (!keyword || `${item.student.fullName} ${item.student.studentCode} ${item.job.title}`.toLowerCase().includes(keyword)));
+    if (!fitOn || !fit.byApplication.size) return matches;
+    const rank = item => fit.byApplication.get(item.id)?.rank ?? Number.MAX_SAFE_INTEGER;
+    return [...matches].sort((a, b) => rank(a) - rank(b));
+  }, [items, jobId, search, fitOn, fit.byApplication]);
   const replace = application => setItems(current => current.map(item => item.id === application.id ? application : item));
   const downloadApplicationDocument = async document => {
     if (!detail || busyDocumentId) return;
@@ -1714,9 +1722,11 @@ function CompanyCandidates({ targetApplicationId = null }) {
       <div className="portal-toolbar">
         <label className="portal-search"><MagnifyingGlass /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Tìm ứng viên, MSSV, vị trí..." /></label>
         <label className="candidate-job-filter"><FunnelSimple /><select value={jobId} onChange={event => setJobId(event.target.value)}><option value="">Vị trí: Tất cả</option>{jobs.map(([id, title]) => <option key={id} value={id}>{title}</option>)}</select></label>
+        <ApplicantFitToggle jobId={jobId} on={fitOn} onChange={setFitOn} />
         <button className="secondary-button" onClick={() => void load()} disabled={loading}>{loading ? <CircleNotch className="spin" /> : <ListBullets />}Làm mới</button>
       </div>
       {error && !decision && <p className="review-error" role="alert"><Warning />{error}</p>}
+      {jobId && fitOn && <ApplicantFitNote data={fit.data} error={fit.error} loading={fit.loading} />}
       {loading ? <div className="loading-state"><CircleNotch className="spin" />Đang tải hồ sơ ứng viên...</div> : (
         <div className="candidate-board live-candidate-board">
           {columns.map(column => {
@@ -1724,7 +1734,7 @@ function CompanyCandidates({ targetApplicationId = null }) {
             return <section key={column.key}><header><h2>{column.label}</h2><span>{candidatesInStage.length}</span></header><div>{!candidatesInStage.length && <p className="candidate-empty">Chưa có hồ sơ</p>}{candidatesInStage.map(application => {
               const status = companyCandidateStatusCopy[application.status] || [application.status, "neutral"];
               const busy = busyId === application.id;
-              return <article key={application.id}><div className="candidate-card-heading"><span className="candidate-initials">{userInitials(application.student.fullName)}</span><div><strong>{application.student.fullName}</strong><small>{application.student.studentCode} · {application.student.major}</small></div></div><p>{application.job.title}</p><div className="candidate-meta"><span>GPA <b>{application.student.gpa ?? "—"}</b></span><Status tone={status[1]}>{status[0]}</Status></div><small className="candidate-received">Cập nhật {formatSubmitted(application.lastTransitionAt)}</small><div className={`candidate-card-actions ${application.status === "INTERVIEW_INVITED" ? "result-actions" : ""}`}><button onClick={() => { setDocumentError(""); setOfferDocumentError(""); setDetail(application); }}><Eye />Xem</button>{application.status === "FORWARDED_TO_COMPANY" && <button className="primary wide" disabled={busy} onClick={() => void startReview(application)}>{busy ? <CircleNotch className="spin" /> : <ArrowRight />}Bắt đầu xem</button>}{application.status === "COMPANY_REVIEWING" && <><button className="reject" disabled={busy} onClick={() => { setError(""); setDecision({ mode: "reject", application }); }}>Không phù hợp</button><button className="primary" disabled={busy} onClick={() => { setError(""); setDecision({ mode: "interview", application }); }}><CalendarCheck />Mời PV</button></>}{application.status === "INTERVIEW_INVITED" && <><button className="reject" disabled={busy} onClick={() => { setError(""); setDecision({ mode: "result-fail", application }); }}>Không đạt</button><button className="primary" disabled={busy} onClick={() => { setError(""); setDecision({ mode: "result-pass", application }); }}><CheckCircle />Đạt & offer</button></>}</div></article>;
+              return <article key={application.id}><div className="candidate-card-heading"><span className="candidate-initials">{userInitials(application.student.fullName)}</span><div><strong>{application.student.fullName}</strong><small>{application.student.studentCode} · {application.student.major}</small></div></div><p>{application.job.title}</p><div className="candidate-meta"><span>GPA <b>{application.student.gpa ?? "—"}</b></span><Status tone={status[1]}>{status[0]}</Status></div>{jobId && fitOn && <ApplicantFitBadge fit={fit.byApplication.get(application.id)} modelVersion={fit.data?.model?.version} />}<small className="candidate-received">Cập nhật {formatSubmitted(application.lastTransitionAt)}</small><div className={`candidate-card-actions ${application.status === "INTERVIEW_INVITED" ? "result-actions" : ""}`}><button onClick={() => { setDocumentError(""); setOfferDocumentError(""); setDetail(application); }}><Eye />Xem</button>{application.status === "FORWARDED_TO_COMPANY" && <button className="primary wide" disabled={busy} onClick={() => void startReview(application)}>{busy ? <CircleNotch className="spin" /> : <ArrowRight />}Bắt đầu xem</button>}{application.status === "COMPANY_REVIEWING" && <><button className="reject" disabled={busy} onClick={() => { setError(""); setDecision({ mode: "reject", application }); }}>Không phù hợp</button><button className="primary" disabled={busy} onClick={() => { setError(""); setDecision({ mode: "interview", application }); }}><CalendarCheck />Mời PV</button></>}{application.status === "INTERVIEW_INVITED" && <><button className="reject" disabled={busy} onClick={() => { setError(""); setDecision({ mode: "result-fail", application }); }}>Không đạt</button><button className="primary" disabled={busy} onClick={() => { setError(""); setDecision({ mode: "result-pass", application }); }}><CheckCircle />Đạt & offer</button></>}</div></article>;
             })}</div></section>;
           })}
         </div>

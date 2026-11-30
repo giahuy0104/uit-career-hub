@@ -1,0 +1,15 @@
+.applicant-fit-toggle {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid var(--line, #dfe3ea);
+  border-radius: 10px; background: #fff; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.applicant-fit-toggle.disabled { opacity: .55; cursor: not-allowed; }
+.applicant-fit-toggle svg { color: #1565d8; }
+.applicant-fit-note { margin: 0 0 12px; padding: 9px 12px; border-radius: 10px; background: #eef4fe; color: #23406e; font-size: 13.5px; }
+.applicant-fit { margin: 8px 0 4px; padding: 8px 10px; border-radius: 10px; background: #f3f7ff; border: 1px solid #dbe6fb; }
+.applicant-fit-head { display: flex; align-items: center; gap: 8px; }
+.applicant-fit-head strong { font-size: 13.5px; color: #12366e; }
+.applicant-fit-rank { font: 700 12px ui-monospace, Consolas, monospace; color: #fff; background: #1565d8; border-radius: 6px; padding: 1px 6px; }
+.applicant-fit small { display: block; margin-top: 3px; color: #3d4a60; font-size: 12.5px; }
+.applicant-fit small.missing { color: #9a3412; }
+.applicant-fit ul { margin: 4px 0 0; padding-left: 16px; font-size: 12.5px; color: #3d4a60; }
+.applicant-fit .ai-feedback { margin-top: 6px; }

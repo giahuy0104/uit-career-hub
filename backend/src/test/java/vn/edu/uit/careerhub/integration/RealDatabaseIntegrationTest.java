@@ -554,7 +554,7 @@ class RealDatabaseIntegrationTest {
         call("PUT", "/uit/ai/features/JOB_RANKER", admin, Map.of("enabled", false), 200, false);
         assertThat(call("GET", "/students/me/job-recommendations", student, null, 200, false).at("/data/ranking").asText()).isEqualTo("RULE");
         JsonNode dashboard = call("PUT", "/uit/ai/features/JOB_RANKER", admin, Map.of("enabled", true), 200, false).at("/data");
-        assertThat(dashboard.at("/features")).hasSize(7);
+        assertThat(dashboard.at("/features")).hasSize(vn.edu.uit.careerhub.enums.AiFeature.values().length);
         JsonNode rankerRow = null;
         for (JsonNode row : dashboard.at("/features")) if (row.at("/feature").asText().equals("JOB_RANKER")) rankerRow = row;
         assertThat(rankerRow.at("/enabled").asBoolean()).isTrue();
@@ -584,6 +584,63 @@ class RealDatabaseIntegrationTest {
         call("PUT", "/students/me/job-preferences", student, Map.of("skillIds", List.of(react), "categoryIds", List.of(), "opportunityTypes", List.of()), 200, false);
         call("GET", "/students/me/job-recommendations", student, null, 200, false).at("/data/items")
                 .forEach(item -> assertThat(item.at("/matchedSkills").toString()).contains("React"));
+    }
+
+    @Test
+    void applicantsAreRankedForTheCompanyThatOwnsTheJob() throws Exception {
+        String admin = login(ADMIN, ADMIN_PASSWORD), vng = login(VNG, COMPANY_PASSWORD), fpt = login(FPT, COMPANY_PASSWORD);
+        String student = login(studentEmail(), STUDENT_PASSWORD);
+        JsonNode options = call("GET", "/taxonomy/options", student, null, 200, false).at("/data");
+        String java = id(options.at("/skills"), "Java");
+        String software = id(options.at("/categories"), "Kỹ thuật phần mềm");
+
+        Map<String, Object> draft = jobDraft("Tin xếp ứng viên " + System.nanoTime());
+        draft.put("skillIds", List.of(java));
+        draft.put("categoryIds", List.of(software));
+        String job = call("POST", "/companies/me/jobs", vng, draft, 201, false).at("/data/id").asText();
+        call("POST", "/companies/me/jobs/" + job + "/submit", vng, null, 200, true);
+        call("POST", "/uit/jobs/" + job + "/approve", admin, null, 200, true);
+        call("PUT", "/students/me/job-preferences", student,
+                Map.of("skillIds", List.of(java), "categoryIds", List.of(software), "opportunityTypes", List.of("INTERNSHIP")), 200, false);
+
+        String ranking = "/companies/me/jobs/" + job + "/applicant-ranking";
+        assertThat(call("GET", ranking, vng, null, 200, false).at("/data/items")).as("nobody forwarded yet").isEmpty();
+
+        String cv = verifiedDocument(student, admin, "CV");
+        String app = call("POST", "/applications", student, Map.of("jobId", job, "documents", List.of(Map.of("documentId", cv)), "consentToShare", true), 201, true).at("/data/id").asText();
+        assertThat(call("GET", ranking, vng, null, 200, false).at("/data/items")).as("UIT has not forwarded it").isEmpty();
+        call("POST", "/uit/applications/" + app + "/forward", admin, null, 200, true);
+
+        JsonNode ranked = call("GET", ranking, vng, null, 200, false).at("/data");
+        assertThat(ranked.at("/ranking").asText()).isEqualTo("MODEL");
+        assertThat(ranked.at("/model/version").asText()).isNotBlank();
+        JsonNode applicant = ranked.at("/items/0");
+        assertThat(applicant.at("/applicationId").asText()).isEqualTo(app);
+        assertThat(applicant.at("/ruleScore").asInt()).isEqualTo(100);
+        assertThat(applicant.at("/score").asInt()).isBetween(0, 100);
+        assertThat(applicant.at("/matchedSkills").toString()).contains("Java");
+        assertThat(applicant.at("/factors").isArray()).isTrue();
+
+        // Only the company that owns the job; students cannot rank anyone.
+        call("GET", ranking, fpt, null, 404, false);
+        call("GET", ranking, student, null, 403, false);
+        call("GET", "/companies/me/jobs/" + UUID.randomUUID() + "/applicant-ranking", vng, null, 404, false);
+
+        call("POST", "/ai/feedback", vng, Map.of("feature", "APPLICANT_RANKER", "subjectId", app, "helpful", true), 204, false);
+        call("POST", "/ai/feedback", fpt, Map.of("feature", "APPLICANT_RANKER", "subjectId", app, "helpful", true), 404, false);
+        call("POST", "/ai/feedback", student, Map.of("feature", "APPLICANT_RANKER", "subjectId", app, "helpful", true), 404, false);
+
+        // Switched off, the formula orders applicants and the score is the rule score.
+        call("PUT", "/uit/ai/features/APPLICANT_RANKER", admin, Map.of("enabled", false), 200, false);
+        JsonNode rule = call("GET", ranking, vng, null, 200, false).at("/data");
+        assertThat(rule.at("/ranking").asText()).isEqualTo("RULE");
+        assertThat(rule.at("/items/0/score").asInt()).isEqualTo(100);
+        JsonNode dashboard = call("PUT", "/uit/ai/features/APPLICANT_RANKER", admin, Map.of("enabled", true), 200, false).at("/data");
+        JsonNode row = null;
+        for (JsonNode feature : dashboard.at("/features")) if (feature.at("/feature").asText().equals("APPLICANT_RANKER")) row = feature;
+        assertThat(row.at("/kind").asText()).isEqualTo("MODEL");
+        assertThat(row.at("/model/version").asText()).isNotBlank();
+        assertThat(row.at("/feedback/helpful").asLong()).isGreaterThanOrEqualTo(1);
     }
 
     private String id(JsonNode options, String name) {

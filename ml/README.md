@@ -104,6 +104,21 @@ Cả hai cộng lại đúng bằng log-odds (có test). Giao diện chỉ hiệ
 - Cảnh báo sớm chỉ để ưu tiên theo dõi, không tự thay đổi hồ sơ hay chặn ai.
 - Chưa có mô-đun tự nhận diện kỹ năng từ văn bản (cần dataset có giấy phép).
 
+## Xếp hạng ứng viên cho doanh nghiệp (Đợt C)
+
+Mô hình xếp hạng việc làm chấm một cặp (sinh viên, tin). Đọc theo chiều ngược lại, cùng mô hình đó xếp các sinh viên
+đã ứng tuyển một tin (`APPLICANT_RANKER`, `GET /companies/me/jobs/{jobId}/applicant-ranking`):
+
+- Đặc trưng giữ nguyên 14 cột, tính bằng cùng mã Java (`JobRankingFeatures`), nên không cần huấn luyện lại.
+- Lịch sử ứng tuyển chỉ tính các hồ sơ gửi **trước** hồ sơ này, đúng như lúc sinh viên chọn tin.
+- Ngày đăng, hạn nộp và độ phổ biến của doanh nghiệp giống nhau với mọi ứng viên của một tin, nên thứ tự do kỹ năng,
+  nhóm ngành, loại cơ hội và lịch sử quyết định. Lý do hiện cho doanh nghiệp chỉ gồm các yếu tố đó.
+- UIT tắt chức năng thì xếp theo công thức điểm kỹ năng và nhóm ngành.
+
+Giới hạn: mô hình học sở thích của sinh viên (có chọn tin hay không), chưa học kết quả tuyển dụng. Điểm cao nghĩa là
+hồ sơ khai báo hợp với tin, không phải "ứng viên giỏi hơn". Khi có đủ hồ sơ được nhận / không nhận thật, có thể huấn
+luyện mô hình riêng với nhãn là kết quả tuyển dụng; đánh giá "Thứ tự này hợp lý?" của doanh nghiệp được lưu để đo việc đó.
+
 ## Hiểu văn bản tin tuyển dụng (Đợt B)
 
 | Chức năng | Ai dùng | Cách làm |
