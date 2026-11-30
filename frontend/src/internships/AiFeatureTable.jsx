@@ -15,6 +15,7 @@ export const featureNames = {
   APPLICANT_RANKER: "Xếp hạng ứng viên",
   JOB_MODERATION: "Hỗ trợ duyệt tin tuyển dụng",
   PROFILE_REVIEW: "Hỗ trợ duyệt hồ sơ, đối chiếu CV",
+  PROFILE_TIPS: "Gợi ý hoàn thiện hồ sơ",
 };
 
 const kindLabel = { LLM: "Gemini", MODEL: "Học máy", EMBEDDING: "Embedding + học máy", RULES: "Quy tắc, chạy trên máy chủ" };

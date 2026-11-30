@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: UIT Career Hub API
-  version: 1.14.0
+  version: 1.15.0
   description: Contract cho happy flow tuyển dụng, kế hoạch và nhật ký thực tập hằng tuần của một trường UIT.
 servers:
   - url: http://localhost:3000/api/v1
@@ -294,7 +294,7 @@ paths:
               type: object
               required: [feature, subjectId, helpful]
               properties:
-                feature: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW] }
+                feature: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS] }
                 subjectId: { type: string, format: uuid }
                 helpful: { type: boolean }
                 modelVersion: { type: string, maxLength: 80 }
@@ -311,7 +311,7 @@ paths:
       operationId: updateAiFeature
       description: Bật/tắt từng chức năng AI và hạn mức riêng mỗi người/ngày (chỉ chức năng Gemini). Trả về trang thống kê.
       parameters:
-        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW] } }
+        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS] } }
       requestBody:
         required: true
         content:
@@ -436,6 +436,41 @@ paths:
               schema: { $ref: '#/components/schemas/JobReviewAssist' }
         '403': { description: Không phải UIT }
         '404': { description: Không có tin }
+  /students/me/profile-tips:
+    get:
+      tags: [Students]
+      operationId: profileTips
+      description: Kỹ năng nên bổ sung vào hồ sơ (PROFILE_TIPS). Lấy các tin sinh viên đã xem, bấm từ gợi ý hoặc ứng tuyển trong 90 ngày (chưa có thì dùng tin đang tuyển trong nhóm ngành quan tâm); với mỗi kỹ năng các tin đó cần mà sinh viên chưa khai, mô hình xếp hạng chấm lại các tin khi có thêm kỹ năng đó. gainPoints là mức phù hợp tăng trung bình (0-100), newMatches là số tin đang tuyển trở thành phù hợp. Không lưu gì.
+      responses:
+        '200':
+          description: Tối đa 5 gợi ý
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      available: { type: boolean }
+                      message: { type: string }
+                      method: { type: string, enum: [MODEL, RULE] }
+                      model: { type: object, nullable: true }
+                      basedOn: { type: string, enum: [INTEREST, CATEGORIES, OPEN_JOBS] }
+                      jobsConsidered: { type: integer }
+                      needsSkills: { type: boolean }
+                      tips:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            skillId: { type: string, format: uuid }
+                            name: { type: string }
+                            gainPoints: { type: number }
+                            askedBy: { type: integer }
+                            newMatches: { type: integer }
+                            examples: { type: array, items: { type: string } }
+        '403': { description: Không phải sinh viên }
   /companies/me/jobs/tag-suggestions:
     post:
       tags: [Companies]

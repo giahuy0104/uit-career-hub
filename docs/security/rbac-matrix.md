@@ -39,6 +39,7 @@ Tài liệu này là nguồn đối chiếu quyền truy cập backend của UIT
 | Doanh nghiệp | `POST /companies/me/jobs/tag-suggestions` | — | — | ✓ |
 | Doanh nghiệp | `GET /companies/me/jobs/{jobId}/applicant-ranking` (chỉ tin của chính doanh nghiệp) | — | — | ✓ |
 | Sinh viên | `POST /students/me/job-search` | ✓ | — | — |
+| Sinh viên | `GET /students/me/profile-tips` | ✓ | — | — |
 | Dùng chung | `POST /ai/feedback` (chỉ kết quả AI mà chính người gọi được xem) | ✓ | ✓ | ✓ |
 | Sinh viên | `GET/POST /applications` và `GET /applications/{id}` | ✓ | — | — |
 | Sinh viên | resubmit, withdraw, cancel interview, accept/decline offer | ✓ | — | — |

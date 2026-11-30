@@ -21,7 +21,9 @@ public enum AiFeature {
     /** Rule checks plus a Gemini reading of a job post, for UIT reviewers. */
     JOB_MODERATION(Kind.LLM),
     /** Profile and CV checks before UIT forwards an application; the CV is read on the server only. */
-    PROFILE_REVIEW(Kind.RULES);
+    PROFILE_REVIEW(Kind.RULES),
+    /** Skills worth adding to a student's profile, measured with the job ranker on the jobs they look at. */
+    PROFILE_TIPS(Kind.MODEL);
 
     /** LLM and EMBEDDING call Gemini and can have a per-user daily limit; MODEL and RULES run only in the backend. */
     public enum Kind { LLM, MODEL, EMBEDDING, RULES }

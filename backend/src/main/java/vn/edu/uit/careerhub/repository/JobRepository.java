@@ -46,6 +46,19 @@ public class JobRepository {
 
     public Optional<Map<String,Object>> findById(UUID id) { return one(JOB_SELECT+" WHERE j.id=:id", "id", id); }
 
+    /** Jobs the student opened, clicked from recommendations or applied to in the last {@code days}, most recent first. */
+    public List<UUID> interestJobIds(UUID studentProfileId, int days, int limit) {
+        return database.sql("""
+            SELECT job_post_id FROM (
+              SELECT job_post_id,max(created_at) at FROM job_interaction_events
+              WHERE student_profile_id=:id AND event_type IN ('VIEW','RECOMMENDATION_CLICK') AND created_at>now()-make_interval(days=>:days)
+              GROUP BY job_post_id
+              UNION ALL
+              SELECT job_post_id,max(submitted_at) at FROM applications WHERE student_profile_id=:id GROUP BY job_post_id
+            ) interest GROUP BY job_post_id ORDER BY max(at) DESC NULLS LAST LIMIT :limit
+            """).param("id",studentProfileId).param("days",days).param("limit",limit).query(UUID.class).list();
+    }
+
     /** The company's other submitted posts (id, title, description + requirements), newest first, to spot copies. */
     public List<String[]> otherCompanyPosts(UUID companyId, UUID excludeId) {
         return database.sql("""

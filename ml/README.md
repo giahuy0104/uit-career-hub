@@ -119,6 +119,21 @@ Giới hạn: mô hình học sở thích của sinh viên (có chọn tin hay k
 hồ sơ khai báo hợp với tin, không phải "ứng viên giỏi hơn". Khi có đủ hồ sơ được nhận / không nhận thật, có thể huấn
 luyện mô hình riêng với nhãn là kết quả tuyển dụng; đánh giá "Thứ tự này hợp lý?" của doanh nghiệp được lưu để đo việc đó.
 
+## Gợi ý sinh viên hoàn thiện hồ sơ (Đợt C)
+
+`PROFILE_TIPS`, hiện trong phần Kỹ năng ở trang Hồ sơ & CV. Đây là **phân tích phản thực (counterfactual)** trên mô
+hình xếp hạng đang chạy, không cần huấn luyện thêm:
+
+1. Tập tin quan tâm: các tin sinh viên đã xem, bấm từ gợi ý hoặc ứng tuyển trong 90 ngày (tối đa 30 tin). Chưa có thì
+   dùng tin đang tuyển trong nhóm ngành quan tâm, rồi đến mọi tin đang tuyển.
+2. Ứng viên: mọi kỹ năng các tin đó cần mà sinh viên chưa khai.
+3. Với mỗi kỹ năng, mô hình chấm lại từng tin khi hồ sơ có thêm kỹ năng đó. `gainPoints` = mức phù hợp tăng trung bình
+   (thang 0-100); `newMatches` = số tin đang tuyển từ "không gợi ý" thành "được gợi ý".
+4. Hiện tối đa 5 kỹ năng, xếp theo `gainPoints`. Bấm "Thêm" chỉ đưa vào ô chọn; sinh viên vẫn tự bấm lưu.
+
+Giới hạn: mô hình đo mức hồ sơ khớp tin, không đo sinh viên có thật sự biết kỹ năng; giao diện nhắc chỉ thêm kỹ năng
+mình có. Tập tin quan tâm nhỏ (vài tin) thì gợi ý dao động nhiều.
+
 ## Hỗ trợ UIT duyệt tin tuyển dụng (Đợt C)
 
 Hai lớp, cả hai chỉ tư vấn; UIT vẫn tự phê duyệt, yêu cầu sửa hoặc từ chối:

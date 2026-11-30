@@ -177,6 +177,10 @@ public class AiRepository {
                         row.getObject("created_at", OffsetDateTime.class))).single();
     }
 
+    public boolean skillExists(UUID skillId) {
+        return database.sql("SELECT count(*) FROM skills WHERE id=:id").param("id", skillId).query(Long.class).single() > 0;
+    }
+
     /** Company that owns the job an application was sent to (applicant ranking feedback). */
     public Optional<UUID> applicationCompany(UUID applicationId) {
         return database.sql("SELECT j.company_id FROM applications a JOIN job_posts j ON j.id=a.job_post_id WHERE a.id=:id")
