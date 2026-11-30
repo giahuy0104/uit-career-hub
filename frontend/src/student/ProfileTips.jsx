@@ -42,7 +42,7 @@ export function ProfileTips({ savedKey, skillIds, onAdd }) {
             <strong>{tip.name}</strong>
             <small>
               {tip.gainPoints > 0 && <>Mức phù hợp tăng trung bình +{tip.gainPoints} điểm · </>}
-              {tip.askedBy} tin bạn quan tâm yêu cầu{tip.newMatches > 0 && <> · thêm {tip.newMatches} tin đang tuyển phù hợp</>}
+              {tip.askedBy} trong {data.jobsConsidered} tin này yêu cầu{tip.newMatches > 0 && <> · thêm {tip.newMatches} tin đang tuyển phù hợp</>}
             </small>
             {tip.examples?.length > 0 && <small className="examples">Ví dụ: {tip.examples.join("; ")}</small>}
           </div>
