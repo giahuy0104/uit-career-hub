@@ -1,0 +1,16 @@
+.job-review-assist { margin: 14px 0; padding: 14px 16px; border: 1px solid #e1e6ef; border-radius: 14px; background: #fbfcfe; }
+.job-review-assist > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.job-review-assist > header h3 { margin: 0; font-size: 15px; }
+.job-review-note, .job-review-ok { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: #475467; }
+.job-review-ok { color: #16794c; }
+.job-review-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.job-review-checks li { display: flex; gap: 10px; align-items: baseline; padding: 8px 10px; border-radius: 10px; font-size: 14px; background: #f2f4f7; }
+.job-review-checks li span { flex: none; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+.job-review-checks li.high { background: #fdecea; } .job-review-checks li.high span { background: #b42318; color: #fff; }
+.job-review-checks li.medium { background: #fff4d6; } .job-review-checks li.medium span { background: #9a6700; color: #fff; }
+.job-review-checks li.low span { background: #d0d5dd; color: #344054; }
+.job-review-assist .ai-card { margin-top: 12px; }
+.job-review-risk { display: flex; gap: 8px; align-items: baseline; margin: 0 0 8px; font-weight: 600; }
+.job-review-risk.high { color: #b42318; } .job-review-risk.medium { color: #9a6700; } .job-review-risk.low { color: #16794c; }
+.job-review-issues { margin: 0 0 8px; padding-left: 18px; font-size: 14px; }
+.job-review-issues q { display: block; color: #667085; font-style: italic; margin-top: 2px; }

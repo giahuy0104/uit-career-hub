@@ -13,6 +13,7 @@ export const featureNames = {
   SKILL_SUGGEST: "Gợi ý kỹ năng khi viết tin",
   SEMANTIC_SEARCH: "Tìm việc theo nghĩa",
   APPLICANT_RANKER: "Xếp hạng ứng viên",
+  JOB_MODERATION: "Hỗ trợ duyệt tin tuyển dụng",
 };
 
 const kindLabel = { LLM: "Gemini", MODEL: "Học máy", EMBEDDING: "Embedding + học máy" };

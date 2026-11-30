@@ -119,6 +119,30 @@ Giới hạn: mô hình học sở thích của sinh viên (có chọn tin hay k
 hồ sơ khai báo hợp với tin, không phải "ứng viên giỏi hơn". Khi có đủ hồ sơ được nhận / không nhận thật, có thể huấn
 luyện mô hình riêng với nhãn là kết quả tuyển dụng; đánh giá "Thứ tự này hợp lý?" của doanh nghiệp được lưu để đo việc đó.
 
+## Hỗ trợ UIT duyệt tin tuyển dụng (Đợt C)
+
+Hai lớp, cả hai chỉ tư vấn; UIT vẫn tự phê duyệt, yêu cầu sửa hoặc từ chối:
+
+1. **Quy tắc** (`JobPostChecks`, luôn chạy, không gọi AI, hiện ngay khi mở tin):
+
+   | Mã | Mức | Khi nào |
+   |---|---|---|
+   | `PAYMENT_REQUEST` | Cao | Có cụm "đặt cọc", "nộp phí", "chuyển khoản", "phí hồ sơ/đào tạo"... (so trên chữ bỏ dấu) |
+   | `TOO_GOOD_TO_BE_TRUE` | Cao | "việc nhẹ lương cao", "thu nhập khủng", "kiếm tiền online", "đa cấp"... |
+   | `DEADLINE_PASSED` | Cao | Hạn nộp đã qua |
+   | `OUTSIDE_CONTACT` | Vừa | Email, số điện thoại, Zalo/Telegram/Facebook trong nội dung |
+   | `SHORT_DESCRIPTION`, `SHORT_REQUIREMENTS` | Vừa | Mô tả dưới 200 ký tự, yêu cầu dưới 80 ký tự |
+   | `MISSING_SKILLS`, `DEADLINE_SOON`, `MANY_POSITIONS` | Vừa | Chưa gắn kỹ năng; hạn dưới 7 ngày; trên 30 vị trí |
+   | `MISSING_CATEGORY`, `MISSING_BENEFITS`, `DEADLINE_FAR` | Thấp | Thiếu nhóm ngành; thiếu quyền lợi; hạn quá 6 tháng |
+   | `NEAR_DUPLICATE` | Thấp | Từ trùng (Jaccard) ≥ 80% với một tin khác của cùng doanh nghiệp |
+
+2. **Gemini đọc tin** (`JOB_MODERATION`, khi UIT bấm "Nhờ AI đọc tin"): mức rủi ro LOW/MEDIUM/HIGH, tối đa 6 vấn đề
+   (mô tả chung chung, dấu hiệu lừa đảo, không khớp nội dung, yêu cầu phân biệt, mâu thuẫn, thiếu thông tin) kèm trích
+   dẫn, và tối đa 3 câu hỏi có thể gửi doanh nghiệp. Email và số điện thoại được che trước khi gửi (quy tắc đã báo).
+
+Giới hạn: bảng tin chưa có cột lương nên chưa kiểm tra "lương bất thường" bằng số; quy tắc từ khóa có thể báo nhầm
+(ví dụ "không thu phí") và bỏ sót cách viết khác, vì vậy chỉ là gợi ý để UIT đọc kỹ hơn.
+
 ## Hiểu văn bản tin tuyển dụng (Đợt B)
 
 | Chức năng | Ai dùng | Cách làm |

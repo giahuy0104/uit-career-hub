@@ -130,6 +130,21 @@ public class AiAssistantService {
         return run(principal, AiFeature.JOB_MATCH, principal.studentProfileId(), prompt, raw -> AiPrompts.normalizeJobMatch(raw, ids));
     }
 
+    /**
+     * JOB_MODERATION: Gemini reads a job post for the UIT reviewer. The post is public text; contact details are
+     * still masked (the rule checks report them), and the answer only advises.
+     */
+    AiSuggestion reviewJobPost(AuthPrincipal principal, UUID jobId, Map<String, Object> job, List<String> skills) {
+        AiPrompt prompt = AiPrompts.jobModeration(mask(job.get("title")), text(job.get("opportunityType")), text(job.get("workMode")),
+                mask(job.get("location")), job.get("positions"), job.get("deadline"), mask(job.get("description")),
+                mask(job.get("requirements")), mask(job.get("benefits")), skills);
+        return run(principal, AiFeature.JOB_MODERATION, jobId, prompt, AiPrompts::normalizeJobModeration);
+    }
+
+    private static String mask(Object value) { return value == null ? null : PiiMasker.mask(value.toString(), List.of()); }
+
+    private static String text(Object value) { return value == null ? null : value.toString(); }
+
     public Map<String, Object> settings() {
         return settings(List.of());
     }

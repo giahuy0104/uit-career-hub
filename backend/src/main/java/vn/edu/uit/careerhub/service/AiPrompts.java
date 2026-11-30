@@ -73,7 +73,84 @@ final class AiPrompts {
             - Trả lời bằng tiếng Việt, đúng cấu trúc JSON được yêu cầu.
             """.formatted(DATA_RULE);
 
+    static final Set<String> MODERATION_TYPES = Set.of("VAGUE", "SCAM_SIGNAL", "MISLEADING", "DISCRIMINATION", "INCONSISTENT", "MISSING_INFO");
+
+    private static final String MODERATION_SYSTEM = """
+            Bạn là trợ lý giúp cán bộ Trường Đại học Công nghệ Thông tin (UIT) đọc tin tuyển dụng thực tập trước khi duyệt cho sinh viên xem.
+            Nhiệm vụ: chỉ ra điểm cán bộ nên kiểm tra lại, gồm:
+            - "riskLevel": LOW (tin rõ ràng), MEDIUM (cần hỏi lại doanh nghiệp vài điểm) hoặc HIGH (có dấu hiệu lừa đảo hoặc sai lệch nghiêm trọng).
+            - "summary": 1-2 câu nhận xét chung.
+            - "issues": tối đa 6 mục, mỗi mục có "type", "detail" (1 câu) và "quote" (trích nguyên văn ngắn từ tin, có thể rỗng), với type:
+              VAGUE: mô tả chung chung, không rõ sinh viên làm gì;
+              SCAM_SIGNAL: dấu hiệu lừa đảo (thu tiền, hứa thu nhập cao bất thường, việc không liên quan CNTT núp danh thực tập);
+              MISLEADING: tiêu đề hoặc loại cơ hội không khớp nội dung;
+              DISCRIMINATION: yêu cầu phân biệt giới tính, tuổi, ngoại hình, quê quán không liên quan công việc;
+              INCONSISTENT: các phần mâu thuẫn nhau (yêu cầu quá cao so với thực tập, kỹ năng không khớp mô tả);
+              MISSING_INFO: thiếu thông tin sinh viên cần (thời gian, địa điểm, quyền lợi, người hướng dẫn).
+            - "questions": tối đa 3 câu hỏi ngắn cán bộ có thể gửi doanh nghiệp để làm rõ.
+            Quy tắc:
+            - Không quyết định duyệt hay từ chối; quyết định thuộc về cán bộ UIT.
+            - Chỉ dựa vào nội dung tin. Không suy đoán về doanh nghiệp ngoài tin.
+            - Tin tốt thì riskLevel LOW và issues có thể rỗng.
+            - %s
+            - Trả lời bằng tiếng Việt, đúng cấu trúc JSON được yêu cầu.
+            """.formatted(DATA_RULE);
+
     private AiPrompts() {}
+
+    // ---- JOB_MODERATION: reading a job post for UIT reviewers --------------------------------
+
+    static AiPrompt jobModeration(String title, String opportunityType, String workMode, String location, Object positions,
+            Object deadline, String description, String requirements, String benefits, List<String> skills) {
+        String user = String.join("\n",
+                "<tin_tuyen_dung>",
+                "Tiêu đề: " + orDash(title),
+                "Loại cơ hội: " + orDash(opportunityType) + " · Hình thức: " + orDash(workMode) + " · Địa điểm: " + orDash(location),
+                "Số lượng: " + (positions == null ? "—" : positions) + " · Hạn nộp: " + (deadline == null ? "—" : deadline),
+                "Kỹ năng gắn với tin: " + names(skills),
+                "Mô tả công việc: " + orEmpty(shorten(description)),
+                "Yêu cầu: " + orEmpty(shorten(requirements)),
+                "Quyền lợi: " + orEmpty(shorten(benefits)),
+                "</tin_tuyen_dung>", "");
+        return new AiPrompt(MODERATION_SYSTEM, user, moderationSchema());
+    }
+
+    static Map<String, Object> normalizeJobModeration(Map<String, Object> raw) {
+        String level = text(raw.get("riskLevel")).toUpperCase();
+        String summary = text(raw.get("summary"));
+        if (!SEVERITIES.contains(level) || summary.isEmpty()) throw new IllegalArgumentException("Thiếu riskLevel/summary");
+        List<Map<String, Object>> issues = new ArrayList<>();
+        for (Object item : list(raw.get("issues"))) {
+            if (!(item instanceof Map<?, ?> issue) || issues.size() >= 6) continue;
+            String type = text(issue.get("type")).toUpperCase();
+            String detail = text(issue.get("detail"));
+            if (!MODERATION_TYPES.contains(type) || detail.isEmpty()) continue;
+            Map<String, Object> clean = new LinkedHashMap<>();
+            clean.put("type", type);
+            clean.put("detail", detail);
+            clean.put("quote", text(issue.get("quote")));
+            issues.add(clean);
+        }
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("riskLevel", level);
+        result.put("summary", summary);
+        result.put("issues", issues);
+        result.put("questions", strings(raw.get("questions"), 3));
+        return result;
+    }
+
+    private static Map<String, Object> moderationSchema() {
+        return object(Map.of(
+                "riskLevel", enumOf(List.of("LOW", "MEDIUM", "HIGH")),
+                "summary", string(),
+                "issues", array(object(Map.of(
+                        "type", enumOf(List.of("VAGUE", "SCAM_SIGNAL", "MISLEADING", "DISCRIMINATION", "INCONSISTENT", "MISSING_INFO")),
+                        "detail", string(),
+                        "quote", string()),
+                        List.of("type", "detail"))),
+                "questions", array(string())),
+                List.of("riskLevel", "summary", "issues", "questions"));
+    }
 
     // ---- AI1: plan review -------------------------------------------------------------------
 

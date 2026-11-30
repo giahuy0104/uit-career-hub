@@ -141,6 +141,8 @@ class RealDatabaseIntegrationTest {
         when(aiClient.generate(any(AiPrompt.class))).thenAnswer(invocation -> {
             AiPrompt prompt = invocation.getArgument(0);
             String text = prompt.user().contains("<tin so=") ? "{\"items\":[{\"index\":1,\"why\":\"Cùng dùng Java\",\"prepare\":\"Ôn kiểm thử\"}]}"
+                    : prompt.user().contains("<tin_tuyen_dung>")
+                    ? "{\"riskLevel\":\"HIGH\",\"summary\":\"Có dấu hiệu thu tiền\",\"issues\":[{\"type\":\"SCAM_SIGNAL\",\"detail\":\"Yêu cầu đặt cọc\",\"quote\":\"đặt cọc\"}],\"questions\":[\"Vì sao cần đặt cọc?\"]}"
                     : prompt.user().contains("<ke_hoach_sinh_vien>")
                     ? "{\"overall\":\"Kế hoạch khá rõ\",\"strengths\":[],\"issues\":[]}"
                     : "{\"overview\":\"Tiến độ ổn\",\"keyPoints\":[\"API\"],\"flags\":[{\"weekNumber\":1,\"type\":\"TOO_SHORT\",\"detail\":\"Ngắn\"}]}";
@@ -641,6 +643,43 @@ class RealDatabaseIntegrationTest {
         assertThat(row.at("/kind").asText()).isEqualTo("MODEL");
         assertThat(row.at("/model/version").asText()).isNotBlank();
         assertThat(row.at("/feedback/helpful").asLong()).isGreaterThanOrEqualTo(1);
+    }
+
+    @Test
+    void uitGetsRuleChecksAndAnAiReadingOfAJobPost() throws Exception {
+        String admin = login(ADMIN, ADMIN_PASSWORD), vng = login(VNG, COMPANY_PASSWORD);
+        Map<String, Object> draft = jobDraft("Tin cần kiểm tra " + System.nanoTime());
+        draft.put("benefits", "Việc nhẹ lương cao, sinh viên đặt cọc 500k giữ chỗ. Liên hệ Zalo 0901234567.");
+        String job = call("POST", "/companies/me/jobs", vng, draft, 201, false).at("/data/id").asText();
+        call("POST", "/companies/me/jobs/" + job + "/submit", vng, null, 200, true);
+
+        JsonNode checks = call("GET", "/uit/jobs/" + job + "/checks", admin, null, 200, false).at("/data");
+        List<String> codes = new java.util.ArrayList<>();
+        checks.at("/checks").forEach(check -> codes.add(check.at("/code").asText()));
+        assertThat(codes).contains("PAYMENT_REQUEST", "TOO_GOOD_TO_BE_TRUE", "OUTSIDE_CONTACT");
+        assertThat(checks.at("/checks/0/severity").asText()).isEqualTo("HIGH");
+        assertThat(checks.at("/ai").isNull()).as("rules alone never call Gemini").isTrue();
+        call("GET", "/uit/jobs/" + job + "/checks", vng, null, 403, false);
+        call("GET", "/uit/jobs/" + UUID.randomUUID() + "/checks", admin, null, 404, false);
+
+        JsonNode reviewed = call("POST", "/uit/jobs/" + job + "/ai-review", admin, null, 200, false).at("/data");
+        assertThat(reviewed.at("/checks")).isNotEmpty();
+        assertThat(reviewed.at("/ai/status").asText()).isEqualTo("SUCCESS");
+        assertThat(reviewed.at("/ai/result/riskLevel").asText()).isEqualTo("HIGH");
+        assertThat(reviewed.at("/ai/result/issues/0/type").asText()).isEqualTo("SCAM_SIGNAL");
+        assertThat(call("POST", "/uit/jobs/" + job + "/ai-review", admin, null, 200, false).at("/data/ai/status").asText()).isEqualTo("CACHED");
+        call("POST", "/uit/jobs/" + job + "/ai-review", vng, null, 403, false);
+        String suggestion = reviewed.at("/ai/suggestionId").asText();
+        call("POST", "/ai/feedback", admin, Map.of("feature", "JOB_MODERATION", "subjectId", suggestion, "helpful", true), 204, false);
+        call("POST", "/ai/feedback", vng, Map.of("feature", "JOB_MODERATION", "subjectId", suggestion, "helpful", true), 404, false);
+        assertThat(db.sql("SELECT status FROM job_posts WHERE id=:id").param("id", UUID.fromString(job)).query(String.class).single())
+                .as("advice never changes the post").isEqualTo("PENDING_UIT_REVIEW");
+
+        call("PUT", "/uit/ai/features/JOB_MODERATION", admin, Map.of("enabled", false), 200, false);
+        JsonNode off = call("POST", "/uit/jobs/" + job + "/ai-review", admin, null, 200, false).at("/data");
+        assertThat(off.at("/ai/available").asBoolean()).isFalse();
+        assertThat(off.at("/checks")).as("rule checks still run when AI is off").isNotEmpty();
+        call("PUT", "/uit/ai/features/JOB_MODERATION", admin, Map.of("enabled", true), 200, false);
     }
 
     private String id(JsonNode options, String name) {
