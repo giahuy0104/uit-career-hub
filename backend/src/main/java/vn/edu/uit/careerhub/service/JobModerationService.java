@@ -22,10 +22,18 @@ import vn.edu.uit.careerhub.security.AuthPrincipal;
 public class JobModerationService {
     private final JobRepository jobs;
     private final AiAssistantService ai;
+    private final TextIntelligenceService text;
 
-    public JobModerationService(JobRepository jobs, AiAssistantService ai) {
+    public JobModerationService(JobRepository jobs, AiAssistantService ai, TextIntelligenceService text) {
         this.jobs = jobs;
         this.ai = ai;
+        this.text = text;
+    }
+
+    /** DUPLICATE_JOBS: posts of any company that read as the same job. */
+    public Map<String, Object> similar(AuthPrincipal principal, UUID jobId) {
+        return text.similarJobs(principal, jobs.findById(jobId)
+                .orElseThrow(() -> new AppException(ErrorType.NOT_FOUND, "JOB_NOT_FOUND", "Không tìm thấy tin tuyển dụng.")));
     }
 
     public Map<String, Object> review(AuthPrincipal principal, UUID jobId, boolean withAi) {

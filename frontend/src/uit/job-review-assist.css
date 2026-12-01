@@ -17,3 +17,9 @@
 .job-review-assist > header h3 svg { vertical-align: -3px; color: #1565d8; }
 .profile-review-cv { margin: 10px 0 0; font-size: 13.5px; color: #344054; }
 .profile-review-privacy { margin: 6px 0 8px; font-size: 12.5px; color: #667085; }
+.job-review-buttons { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+.job-review-similar { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: #fff7ed; border: 1px solid #fed7aa; font-size: 14px; }
+.job-review-similar p { margin: 0 0 6px; }
+.job-review-similar ul { margin: 0; padding-left: 18px; }
+.job-review-similar li small, .job-review-similar > small { display: block; color: #7c2d12; font-size: 12.5px; }
+.job-review-similar .job-review-ok { background: none; }

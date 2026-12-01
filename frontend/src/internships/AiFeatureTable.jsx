@@ -17,6 +17,7 @@ export const featureNames = {
   PROFILE_REVIEW: "Hỗ trợ duyệt hồ sơ, đối chiếu CV",
   PROFILE_TIPS: "Gợi ý hoàn thiện hồ sơ",
   EVALUATION_SUMMARY: "Tóm tắt đánh giá cuối kỳ",
+  DUPLICATE_JOBS: "Phát hiện tin trùng lặp",
 };
 
 const kindLabel = { LLM: "Gemini", MODEL: "Học máy", EMBEDDING: "Embedding + học máy", RULES: "Quy tắc, chạy trên máy chủ" };

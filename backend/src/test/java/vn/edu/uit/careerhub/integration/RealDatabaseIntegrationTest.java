@@ -782,6 +782,47 @@ class RealDatabaseIntegrationTest {
         throw new AssertionError("Không có " + name);
     }
 
+    /** A repost of the same job is found across companies; an unrelated post is not. */
+    @Test
+    void uitFindsTheSameJobRepostedByEmbeddings() throws Exception {
+        String admin = login(ADMIN, ADMIN_PASSWORD), vng = login(VNG, COMPANY_PASSWORD), fpt = login(FPT, COMPANY_PASSWORD);
+        String marker = "m" + System.nanoTime();
+        Map<String, Object> original = jobDraft("Thực tập sinh lập trình nhúng " + marker);
+        original.put("description", "Lập trình vi điều khiển cho thiết bị đo " + marker + " viết firmware và kiểm thử trên bo mạch thật.");
+        original.put("requirements", "Biết ngôn ngữ C và đọc sơ đồ mạch điện tử cơ bản " + marker + ".");
+        String first = call("POST", "/companies/me/jobs", vng, original, 201, false).at("/data/id").asText();
+        call("POST", "/companies/me/jobs/" + first + "/submit", vng, null, 200, true);
+        Map<String, Object> repost = new LinkedHashMap<>(original);
+        repost.put("title", "Tuyển thực tập nhúng " + marker);
+        String copy = call("POST", "/companies/me/jobs", fpt, repost, 201, false).at("/data/id").asText();
+        call("POST", "/companies/me/jobs/" + copy + "/submit", fpt, null, 200, true);
+        Map<String, Object> other = jobDraft("Thực tập sinh phân tích dữ liệu " + marker);
+        other.put("description", "Làm báo cáo doanh số bằng Power BI và Excel cho phòng kinh doanh, tổng hợp số liệu hằng tuần.");
+        other.put("requirements", "Thành thạo hàm Excel, biết SQL cơ bản và trình bày biểu đồ rõ ràng.");
+        String unrelated = call("POST", "/companies/me/jobs", vng, other, 201, false).at("/data/id").asText();
+        call("POST", "/companies/me/jobs/" + unrelated + "/submit", vng, null, 200, true);
+
+        JsonNode found = call("POST", "/uit/jobs/" + first + "/similar", admin, null, 200, false).at("/data");
+        assertThat(found.at("/available").asBoolean()).isTrue();
+        assertThat(found.at("/model/threshold").asDouble()).isBetween(0.5, 1.0);
+        List<String> ids = new java.util.ArrayList<>();
+        found.at("/items").forEach(item -> ids.add(item.at("/jobId").asText()));
+        assertThat(ids).contains(copy).doesNotContain(unrelated, first);
+        for (JsonNode item : found.at("/items")) if (item.at("/jobId").asText().equals(copy)) {
+            assertThat(item.at("/sameCompany").asBoolean()).isFalse();
+            assertThat(item.at("/similarity").asDouble()).isGreaterThanOrEqualTo(found.at("/model/threshold").asDouble());
+        }
+        int textsBefore = fakeEmbeddings.texts;
+        call("POST", "/uit/jobs/" + first + "/similar", admin, null, 200, false);
+        assertThat(fakeEmbeddings.texts).as("stored vectors are reused").isEqualTo(textsBefore);
+        call("POST", "/uit/jobs/" + first + "/similar", vng, null, 403, false);
+        call("POST", "/uit/jobs/" + UUID.randomUUID() + "/similar", admin, null, 404, false);
+
+        call("PUT", "/uit/ai/features/DUPLICATE_JOBS", admin, Map.of("enabled", false), 200, false);
+        assertThat(call("POST", "/uit/jobs/" + first + "/similar", admin, null, 200, false).at("/data/available").asBoolean()).isFalse();
+        call("PUT", "/uit/ai/features/DUPLICATE_JOBS", admin, Map.of("enabled", true), 200, false);
+    }
+
     /** The daily limit is a hard cap: parallel requests cannot all take the last slots. */
     @Test
     void studentsGetSkillsWorthAddingFromTheJobsTheyLookAt() throws Exception {
