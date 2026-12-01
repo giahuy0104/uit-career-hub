@@ -40,6 +40,7 @@ const featureLabel = {
   PROFILE_TIPS: "Gợi ý hoàn thiện hồ sơ (học máy)",
   EVALUATION_SUMMARY: "Tóm tắt đánh giá cuối kỳ",
   DUPLICATE_JOBS: "Phát hiện tin trùng lặp",
+  LOG_FEEDBACK: "Góp ý nhật ký tuần",
 };
 
 const roleBase = {

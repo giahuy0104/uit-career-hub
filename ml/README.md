@@ -119,6 +119,13 @@ Giới hạn: mô hình học sở thích của sinh viên (có chọn tin hay k
 hồ sơ khai báo hợp với tin, không phải "ứng viên giỏi hơn". Khi có đủ hồ sơ được nhận / không nhận thật, có thể huấn
 luyện mô hình riêng với nhãn là kết quả tuyển dụng; đánh giá "Thứ tự này hợp lý?" của doanh nghiệp được lưu để đo việc đó.
 
+## Góp ý nhật ký tuần cho sinh viên (Đợt D)
+
+`LOG_FEEDBACK`, nút "Nhờ AI góp ý" dưới form nhật ký tuần của sinh viên (giống AI1 với kế hoạch). Gemini đọc bản nháp
+đang có trong form (chưa cần lưu), so với vị trí, mục tiêu trong kế hoạch và nhật ký tuần trước đã nộp, rồi chỉ ra
+phần còn chung chung, kết quả chưa đo được, nội dung lặp tuần trước, khó khăn chưa nói đã thử gì, kế hoạch chưa cụ thể.
+Tối đa 5 góp ý, mỗi góp ý gắn với một mục của nhật ký. Không sửa nhật ký, không chấm điểm; dữ liệu cá nhân được che.
+
 ## Phát hiện tin tuyển dụng trùng lặp (Đợt D)
 
 `DUPLICATE_JOBS`, nút "Tìm tin tương tự" khi UIT duyệt tin. So vector embedding của tin đang duyệt với tin đã gửi của
@@ -129,7 +136,7 @@ cùng doanh nghiệp và chỉ bắt được bản chép gần nguyên văn.
 câu, dùng từ khác; lưu ở `ml/datasets/job_reposts_vi.jsonl`). Cặp dương là (tin gốc, bản đăng lại); cặp âm là hai tin
 khác nhau, kể cả cùng nhóm ngành. Chia theo tin gốc thành hai nửa; ngưỡng chọn theo F1 trên nửa validation.
 
-| Tập test (13,167 cặp, 42 bản đăng lại) | Precision | Recall | F1 |
+| Tập test (13.167 cặp, 42 bản đăng lại) | Precision | Recall | F1 |
 |---|---|---|---|
 | Trùng từ, Jaccard ≥ 0,8 (quy tắc cũ) | 1,000 | 0,190 | 0,320 |
 | **Embedding, cosine ≥ 0,943 (đang dùng)** | **0,902** | **0,881** | **0,892** |
