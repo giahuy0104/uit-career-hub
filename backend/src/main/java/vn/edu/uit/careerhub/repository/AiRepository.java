@@ -183,6 +183,22 @@ public class AiRepository {
                         row.getObject("created_at", OffsetDateTime.class))).single();
     }
 
+    /**
+     * Active interviews in a window: the applicant's (any company; true) and the company's (any applicant; false).
+     * Only the time and whose it is; nothing about the other company or student.
+     */
+    public List<Object[]> bookedInterviews(UUID applicationId, UUID companyId, OffsetDateTime from, OffsetDateTime to) {
+        return database.sql("""
+          SELECT i.scheduled_at,
+            a.student_profile_id=(SELECT student_profile_id FROM applications WHERE id=:application) AS student
+          FROM interviews i JOIN applications a ON a.id=i.application_id JOIN job_posts j ON j.id=a.job_post_id
+          WHERE i.status IN ('PENDING_STUDENT_CONFIRMATION','CONFIRMED','RESCHEDULE_REQUESTED')
+            AND i.scheduled_at BETWEEN :from AND :to
+            AND (a.student_profile_id=(SELECT student_profile_id FROM applications WHERE id=:application) OR j.company_id=:company)
+          """).param("application", applicationId).param("company", companyId).param("from", from).param("to", to)
+                .query((row, n) -> new Object[]{row.getObject("scheduled_at", OffsetDateTime.class), row.getBoolean("student")}).list();
+    }
+
     public boolean studentDocumentExists(UUID documentId) {
         return database.sql("SELECT count(*) FROM student_documents WHERE id=:id").param("id", documentId).query(Long.class).single() > 0;
     }
