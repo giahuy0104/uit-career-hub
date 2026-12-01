@@ -95,6 +95,14 @@ pnpm db:demo:check
 
 Các định danh demo nằm trong `database/seeds/development.sql` và chỉ được dùng trên database development/E2E riêng. Mật khẩu test phải được nạp qua biến môi trường E2E, không ghi vào tài liệu hoặc cấu hình production. Không chạy seed development trên production.
 
+## Dữ liệu demo các chức năng AI
+
+`database/seeds/demo-showcase.sql` thêm hai doanh nghiệp giả định (`DEMO-SONGHAN`, `DEMO-MAYXANH`), chín sinh viên `DEMO-01`…`DEMO-09` (email `demo.<tên>@student.uit.edu.vn`), mười tin và các đơn, kỳ thực tập ở nhiều giai đoạn để trình bày xếp hạng ứng viên, kiểm duyệt tin (thu phí, đăng trùng), cảnh báo rủi ro, dự báo, góp ý nhật ký và tóm tắt đánh giá.
+
+- Chỉ thêm dữ liệu, không sửa hoặc xoá dữ liệu thật; chạy lại nhiều lần không sinh bản trùng (id cố định theo `md5('showcase:<khoá>')`).
+- Cần tài khoản `admin.career@uit.edu.vn` của seed gốc; dừng nếu email demo đã thuộc tài khoản khác.
+- Được chạy trên public để demo; khi đó nên đổi mật khẩu các tài khoản demo.
+
 ## Kịch bản ba đơn
 
 Sinh viên `20521067` có:
