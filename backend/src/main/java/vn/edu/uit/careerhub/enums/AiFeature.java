@@ -27,7 +27,9 @@ public enum AiFeature {
     /** End-of-term summary for UIT from the evaluations and weekly logs of a finished internship. */
     EVALUATION_SUMMARY(Kind.LLM),
     /** Posts that look like the same job reposted (any company), by embedding similarity. */
-    DUPLICATE_JOBS(Kind.EMBEDDING);
+    DUPLICATE_JOBS(Kind.EMBEDDING),
+    /** Feedback on a weekly log draft before the student submits it. */
+    LOG_FEEDBACK(Kind.LLM);
 
     /** LLM and EMBEDDING call Gemini and can have a per-user daily limit; MODEL and RULES run only in the backend. */
     public enum Kind { LLM, MODEL, EMBEDDING, RULES }

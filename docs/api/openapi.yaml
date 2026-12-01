@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: UIT Career Hub API
-  version: 1.17.0
+  version: 1.18.0
   description: Contract cho happy flow tuyển dụng, kế hoạch và nhật ký thực tập hằng tuần của một trường UIT.
 servers:
   - url: http://localhost:3000/api/v1
@@ -294,7 +294,7 @@ paths:
               type: object
               required: [feature, subjectId, helpful]
               properties:
-                feature: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY] }
+                feature: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, LOG_FEEDBACK] }
                 subjectId: { type: string, format: uuid }
                 helpful: { type: boolean }
                 modelVersion: { type: string, maxLength: 80 }
@@ -311,7 +311,7 @@ paths:
       operationId: updateAiFeature
       description: Bật/tắt từng chức năng AI và hạn mức riêng mỗi người/ngày (chỉ chức năng Gemini). Trả về trang thống kê.
       parameters:
-        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, DUPLICATE_JOBS] } }
+        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, DUPLICATE_JOBS, LOG_FEEDBACK] } }
       requestBody:
         required: true
         content:
@@ -367,6 +367,30 @@ paths:
                             factors: { type: array, items: { type: object, properties: { feature: { type: string }, value: { type: number } } } }
         '403': { description: Không phải doanh nghiệp }
         '404': { description: Tin không tồn tại hoặc không thuộc doanh nghiệp }
+  /student/internships/{placementId}/weekly-logs/ai-feedback:
+    post:
+      tags: [Students]
+      operationId: weeklyLogAiFeedback
+      description: Gemini góp ý bản nháp nhật ký tuần trong form của sinh viên trước khi nộp (LOG_FEEDBACK), đối chiếu với vị trí, mục tiêu kế hoạch và nhật ký tuần trước đã nộp. Chỉ kỳ thực tập của chính sinh viên và đang diễn ra; dữ liệu cá nhân được che; không lưu vào nhật ký.
+      parameters:
+        - { name: placementId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [weekNumber]
+              properties:
+                weekNumber: { type: integer, minimum: 1, maximum: 60 }
+                workSummary: { type: string, maxLength: 4000 }
+                outcomes: { type: string, maxLength: 4000 }
+                difficulties: { type: string, maxLength: 4000 }
+                nextPlan: { type: string, maxLength: 4000 }
+      responses:
+        '200': { description: 'AiSuggestion; result gồm overall, strengths, issues (field, severity, comment, suggestion)' }
+        '400': { description: Nhật ký trống }
+        '409': { description: Kỳ thực tập chưa bắt đầu hoặc đã kết thúc }
   /uit/placements/{placementId}/evaluation-summary:
     post:
       tags: [UIT]

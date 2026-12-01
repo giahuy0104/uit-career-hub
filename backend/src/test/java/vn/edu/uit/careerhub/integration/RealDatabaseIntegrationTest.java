@@ -143,6 +143,8 @@ class RealDatabaseIntegrationTest {
             String text = prompt.user().contains("<tin so=") ? "{\"items\":[{\"index\":1,\"why\":\"Cùng dùng Java\",\"prepare\":\"Ôn kiểm thử\"}]}"
                     : prompt.user().contains("<tin_tuyen_dung>")
                     ? "{\"riskLevel\":\"HIGH\",\"summary\":\"Có dấu hiệu thu tiền\",\"issues\":[{\"type\":\"SCAM_SIGNAL\",\"detail\":\"Yêu cầu đặt cọc\",\"quote\":\"đặt cọc\"}],\"questions\":[\"Vì sao cần đặt cọc?\"]}"
+                    : prompt.user().contains("<ban_nhap")
+                    ? "{\"overall\":\"Nhật ký khá rõ\",\"strengths\":[\"Có số liệu\"],\"issues\":[{\"field\":\"outcomes\",\"severity\":\"MEDIUM\",\"comment\":\"Kết quả chưa đo được\",\"suggestion\":\"Nêu số liệu\"}]}"
                     : prompt.user().contains("<phieu_danh_gia")
                     ? "{\"overview\":\"Hoàn thành tốt kỳ thực tập\",\"strengths\":[\"Chủ động\"],\"improvements\":[\"Viết tài liệu\"],\"consistency\":{\"level\":\"MIXED\",\"detail\":\"Nhật ký ngắn hơn nhận xét\"},\"followUps\":[\"Hỏi thêm mentor\"]}"
                     : prompt.user().contains("<ke_hoach_sinh_vien>")
@@ -329,6 +331,7 @@ class RealDatabaseIntegrationTest {
         call("POST", "/company/internships/" + placement + "/weekly-logs/" + logId + "/confirm", vng, Map.of("expectedVersion", logVersion), 200, true);
         aiLogSummaryAgainstRealSql(placement, student, vng, admin);
         evaluationSummaryAgainstRealSql(placement, student, vng, admin);
+        logFeedbackAgainstRealSql(placement, student, vng, admin);
 
         // Early warning: one submitted week is not enough to score, and only UIT can see it.
         JsonNode risk = call("GET", "/uit/internship-supervision/risk", admin, null, 200, false).at("/data");
@@ -412,6 +415,26 @@ class RealDatabaseIntegrationTest {
         assertThat(call("POST", path, student, Map.of("objectives", "Mục tiêu số hai"), 200, false).at("/data/status").asText()).isEqualTo("RATE_LIMITED");
         call("PUT", "/uit/ai/features/PLAN_REVIEW", admin, Map.of("enabled", true), 200, false);
         db.sql("DELETE FROM ai_feature_daily_usage").update();
+    }
+
+    /** Feedback on next week's draft: the student's own placement only, with last week's log as context. */
+    private void logFeedbackAgainstRealSql(String placement, String student, String vng, String admin) throws Exception {
+        String path = "/student/internships/" + placement + "/weekly-logs/ai-feedback";
+        Map<String, Object> draft = Map.of("weekNumber", 2, "workSummary", "Làm tiếp API đăng nhập.", "outcomes", "Xong.",
+                "difficulties", "", "nextPlan", "Viết kiểm thử.");
+        JsonNode feedback = call("POST", path, student, draft, 200, false).at("/data");
+        assertThat(feedback.at("/status").asText()).isEqualTo("SUCCESS");
+        assertThat(feedback.at("/result/issues/0/field").asText()).isEqualTo("outcomes");
+        org.mockito.ArgumentCaptor<AiPrompt> sent = org.mockito.ArgumentCaptor.forClass(AiPrompt.class);
+        org.mockito.Mockito.verify(aiClient, org.mockito.Mockito.atLeastOnce()).generate(sent.capture());
+        AiPrompt last = sent.getAllValues().stream().filter(p -> p.user().contains("<ban_nhap")).reduce((a, b) -> b).orElseThrow();
+        assertThat(last.user()).contains("<nhat_ky_tuan_truoc tuan=\"1\">").contains("Mục tiêu học tập rõ ràng");
+        assertThat(call("POST", path, student, draft, 200, false).at("/data/status").asText()).isEqualTo("CACHED");
+        call("POST", path, student, Map.of("weekNumber", 2, "workSummary", " ", "outcomes", "", "difficulties", "", "nextPlan", ""), 400, false);
+        call("POST", path, vng, draft, 403, false);
+        call("POST", path, admin, draft, 403, false);
+        call("POST", "/ai/feedback", student, Map.of("feature", "LOG_FEEDBACK", "subjectId", feedback.at("/suggestionId").asText(), "helpful", true), 204, false);
+        call("POST", "/ai/feedback", vng, Map.of("feature", "LOG_FEEDBACK", "subjectId", feedback.at("/suggestionId").asText(), "helpful", true), 404, false);
     }
 
     /** End-of-term summary: only UIT, only once a questionnaire exists, and personal data never reaches the prompt. */

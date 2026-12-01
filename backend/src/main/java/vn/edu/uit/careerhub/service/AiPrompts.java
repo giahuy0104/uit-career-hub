@@ -305,6 +305,84 @@ final class AiPrompts {
                 List.of("overall", "strengths", "issues"));
     }
 
+    // ---- LOG_FEEDBACK: feedback on a weekly log draft before the student submits ------------
+
+    static final Set<String> LOG_FIELDS = Set.of("workSummary", "outcomes", "difficulties", "nextPlan", "general");
+
+    private static final String LOG_FEEDBACK_SYSTEM = """
+            Bạn là trợ lý giúp sinh viên Trường Đại học Công nghệ Thông tin (UIT) viết nhật ký thực tập hằng tuần rõ ràng trước khi nộp.
+            Nhiệm vụ: đọc bản nháp nhật ký tuần này, đối chiếu với vị trí thực tập, mục tiêu trong kế hoạch và nhật ký tuần trước (nếu có), rồi chỉ ra:
+            - phần còn chung chung, chưa nêu việc cụ thể đã làm (tên chức năng, công cụ, số liệu);
+            - "kết quả" chưa đo được hoặc chỉ lặp lại "công việc";
+            - nội dung gần như chép lại tuần trước;
+            - khó khăn nêu ra nhưng chưa nói đã thử gì hoặc cần hỗ trợ gì;
+            - kế hoạch tuần sau chưa cụ thể.
+            Quy tắc:
+            - Chỉ góp ý cách viết. Không chấm điểm, không đánh giá năng lực sinh viên, không viết lại toàn bộ nhật ký, không bịa việc sinh viên chưa làm.
+            - Tối đa 5 vấn đề, sắp theo mức quan trọng. "field" là workSummary (công việc), outcomes (kết quả), difficulties (khó khăn), nextPlan (kế hoạch tuần sau) hoặc general.
+            - Mỗi "comment" 1-2 câu; "suggestion" là gợi ý cụ thể sinh viên có thể sửa ngay.
+            - "strengths": tối đa 3 điểm đã viết tốt. "overall": 1-2 câu nhận xét chung.
+            - %s
+            - Trả lời bằng tiếng Việt, đúng cấu trúc JSON được yêu cầu.
+            """.formatted(DATA_RULE);
+
+    static AiPrompt logFeedback(String jobTitle, String planObjectives, AiWeeklyLogEntry previous, int weekNumber,
+            String workSummary, String outcomes, String difficulties, String nextPlan) {
+        List<String> lines = new ArrayList<>();
+        lines.add("Vị trí thực tập: " + orDash(jobTitle));
+        lines.add("<muc_tieu_ke_hoach>" + orEmpty(clip(planObjectives)) + "</muc_tieu_ke_hoach>");
+        if (previous != null) {
+            lines.add("<nhat_ky_tuan_truoc tuan=\"" + previous.weekNumber() + "\">Công việc: " + orEmpty(clip(previous.workSummary()))
+                    + " | Kết quả: " + orEmpty(clip(previous.outcomes())) + " | Kế hoạch đã đặt: " + orEmpty(clip(previous.nextPlan()))
+                    + "</nhat_ky_tuan_truoc>");
+        }
+        lines.add("<ban_nhap tuan=\"" + weekNumber + "\">");
+        lines.add("[Công việc đã làm] " + orEmpty(workSummary));
+        lines.add("[Kết quả đạt được] " + orEmpty(outcomes));
+        lines.add("[Khó khăn] " + orEmpty(difficulties));
+        lines.add("[Kế hoạch tuần sau] " + orEmpty(nextPlan));
+        lines.add("</ban_nhap>");
+        lines.add("");
+        return new AiPrompt(LOG_FEEDBACK_SYSTEM, String.join("\n", lines), logFeedbackSchema());
+    }
+
+    static Map<String, Object> normalizeLogFeedback(Map<String, Object> raw) {
+        String overall = text(raw.get("overall"));
+        if (overall.isEmpty()) throw new IllegalArgumentException("Thiếu overall");
+        List<Map<String, Object>> issues = new ArrayList<>();
+        for (Object item : list(raw.get("issues"))) {
+            if (!(item instanceof Map<?, ?> issue) || issues.size() >= 5) continue;
+            String comment = text(issue.get("comment"));
+            if (comment.isEmpty()) continue;
+            String field = text(issue.get("field"));
+            String severity = text(issue.get("severity")).toUpperCase();
+            Map<String, Object> clean = new LinkedHashMap<>();
+            clean.put("field", LOG_FIELDS.contains(field) ? field : "general");
+            clean.put("severity", SEVERITIES.contains(severity) ? severity : "MEDIUM");
+            clean.put("comment", comment);
+            clean.put("suggestion", text(issue.get("suggestion")));
+            issues.add(clean);
+        }
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("overall", overall);
+        result.put("strengths", strings(raw.get("strengths"), 3));
+        result.put("issues", issues);
+        return result;
+    }
+
+    private static Map<String, Object> logFeedbackSchema() {
+        return object(Map.of(
+                "overall", string(),
+                "strengths", array(string()),
+                "issues", array(object(Map.of(
+                        "field", enumOf(List.of("workSummary", "outcomes", "difficulties", "nextPlan", "general")),
+                        "severity", enumOf(List.of("HIGH", "MEDIUM", "LOW")),
+                        "comment", string(),
+                        "suggestion", string()),
+                        List.of("field", "severity", "comment", "suggestion")))),
+                List.of("overall", "strengths", "issues"));
+    }
+
     // ---- AI2: weekly log summary ------------------------------------------------------------
 
     static AiPrompt weeklyLogSummary(String jobTitle, List<AiWeeklyLogEntry> logs) {

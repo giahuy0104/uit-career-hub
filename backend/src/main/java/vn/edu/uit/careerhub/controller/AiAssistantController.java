@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import vn.edu.uit.careerhub.dto.request.AiFeatureSettingRequest;
 import vn.edu.uit.careerhub.dto.request.AiFeedbackRequest;
+import vn.edu.uit.careerhub.dto.request.AiLogFeedbackRequest;
 import vn.edu.uit.careerhub.dto.request.AiPlanReviewRequest;
 import vn.edu.uit.careerhub.dto.request.AiSettingsRequest;
 import vn.edu.uit.careerhub.dto.response.AiSuggestion;
@@ -41,6 +42,13 @@ public class AiAssistantController {
     public AiAssistantController(AiAssistantService service, AiPlatformService platform) {
         this.service = service;
         this.platform = platform;
+    }
+
+    @PostMapping("/student/internships/{placementId}/weekly-logs/ai-feedback")
+    ApiEnvelope<AiSuggestion> reviewWeeklyLog(@AuthenticationPrincipal AuthPrincipal principal,
+            @PathVariable UUID placementId, @Valid @RequestBody AiLogFeedbackRequest input) {
+        AuthContext.requireRole(principal, UserRole.STUDENT);
+        return ApiEnvelope.of(service.reviewWeeklyLog(principal, placementId, input));
     }
 
     @PostMapping("/student/internships/{placementId}/plan/ai-review")

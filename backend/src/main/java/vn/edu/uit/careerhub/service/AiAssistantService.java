@@ -23,6 +23,7 @@ import vn.edu.uit.careerhub.ai.AiCompletion;
 import vn.edu.uit.careerhub.ai.AiPrompt;
 import vn.edu.uit.careerhub.config.AiProperties;
 import vn.edu.uit.careerhub.dto.RequestMetadata;
+import vn.edu.uit.careerhub.dto.request.AiLogFeedbackRequest;
 import vn.edu.uit.careerhub.dto.request.AiPlanReviewRequest;
 import vn.edu.uit.careerhub.dto.response.AiSuggestion;
 import vn.edu.uit.careerhub.entity.AiCachedSuggestion;
@@ -139,6 +140,32 @@ public class AiAssistantService {
                 mask(job.get("location")), job.get("positions"), job.get("deadline"), mask(job.get("description")),
                 mask(job.get("requirements")), mask(job.get("benefits")), skills);
         return run(principal, AiFeature.JOB_MODERATION, jobId, prompt, AiPrompts::normalizeJobModeration);
+    }
+
+    /**
+     * LOG_FEEDBACK: feedback on the weekly log draft in the student's form, against the job, the plan objectives and
+     * last week's submitted log (to spot copied weeks). Same rules as AI1: own placement only, masked, advice only.
+     */
+    public AiSuggestion reviewWeeklyLog(AuthPrincipal principal, UUID placementId, AiLogFeedbackRequest input) {
+        AiPlacementContext placement = repository.placement(placementId).orElseThrow(this::notFound);
+        if (!placement.studentProfileId().equals(principal.studentProfileId())) throw notFound();
+        if (placement.placementStatus() != PlacementStatus.STARTED) {
+            throw new AppException(ErrorType.CONFLICT, "AI_LOG_FEEDBACK_NOT_STARTED", "Chỉ nhận góp ý nhật ký khi kỳ thực tập đang diễn ra.");
+        }
+        if (blank(input.workSummary()) && blank(input.outcomes()) && blank(input.difficulties()) && blank(input.nextPlan())) {
+            throw new AppException(ErrorType.INVALID_INPUT, "AI_LOG_FEEDBACK_EMPTY", "Hãy viết nhật ký trước khi nhờ AI góp ý.");
+        }
+        List<String> known = personalValues(placement);
+        AiWeeklyLogEntry previous = repository.lastSubmittedLogs(placementId).stream()
+                .filter(log -> log.weekNumber() < input.weekNumber()).reduce((a, b) -> b).orElse(null);
+        AiWeeklyLogEntry maskedPrevious = previous == null ? null : new AiWeeklyLogEntry(previous.weekNumber(), previous.status(),
+                PiiMasker.mask(previous.workSummary(), known), PiiMasker.mask(previous.outcomes(), known),
+                PiiMasker.mask(previous.difficulties(), known), PiiMasker.mask(previous.nextPlan(), known));
+        AiPrompt prompt = AiPrompts.logFeedback(PiiMasker.mask(placement.jobTitle(), known),
+                PiiMasker.mask(repository.planObjectives(placementId).orElse(null), known), maskedPrevious, input.weekNumber(),
+                PiiMasker.mask(input.workSummary(), known), PiiMasker.mask(input.outcomes(), known),
+                PiiMasker.mask(input.difficulties(), known), PiiMasker.mask(input.nextPlan(), known));
+        return run(principal, AiFeature.LOG_FEEDBACK, placementId, prompt, AiPrompts::normalizeLogFeedback);
     }
 
     /**

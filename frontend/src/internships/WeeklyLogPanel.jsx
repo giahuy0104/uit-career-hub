@@ -23,6 +23,7 @@ import {
 import { useAuth } from "../auth/AuthContext.jsx";
 import { EmptyHint, Panel, Status } from "../shared/WorkspaceShell.jsx";
 import { AiWeeklyLogSummary } from "./AiAssistant.jsx";
+import { AiLogFeedback } from "./AiLogFeedback.jsx";
 import "./weekly-log.css";
 
 const statusCopy = {
@@ -334,6 +335,7 @@ export function WeeklyLogPanel({ role, placementId }) {
             </header>
             {selected.status === "COMPANY_REVISION_REQUIRED" && selected.latestNote && <div className="weekly-revision-note"><Warning /><div><strong>Nội dung cần chỉnh sửa</strong><p>{selected.latestNote}</p></div></div>}
             <LogFields form={form} setForm={setForm} editable={editable} journey />
+            {editable && <AiLogFeedback key={selected.id} placementId={placementId} weekNumber={selected.weekNumber} form={form} />}
             <footer className="student-journal-footer">
               <div className="student-journal-help"><Question size={25} weight="duotone" /><span><strong>Cần hỗ trợ?</strong><small>Xem hướng dẫn hoặc liên hệ cán bộ phụ trách thực tập.</small></span></div>
               <div className="student-journal-tip"><Lightbulb size={23} weight="duotone" /><span><strong>Mẹo hoàn thành nhật ký hiệu quả</strong><small>Ghi chép ngắn gọn, cụ thể và tập trung vào kết quả.</small></span></div>

@@ -76,6 +76,12 @@ public class AiRepository {
                 row.getString("next_plan"))).list();
     }
 
+    /** Objectives of the internship plan, if one exists (context for weekly log feedback). */
+    public Optional<String> planObjectives(UUID placementId) {
+        return database.sql("SELECT objectives FROM internship_plans WHERE placement_id=:id")
+                .param("id", placementId).query(String.class).optional();
+    }
+
     public boolean enabled() {
         return database.sql("SELECT enabled FROM ai_settings WHERE id=1").query(Boolean.class).optional().orElse(false);
     }

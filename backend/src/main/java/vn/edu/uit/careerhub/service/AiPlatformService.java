@@ -88,7 +88,7 @@ public class AiPlatformService {
         AiFeature feature = input.feature();
         UUID subject = input.subjectId();
         boolean allowed = switch (feature) {
-            case PLAN_REVIEW -> principal.role() == UserRole.STUDENT && suggestion(subject, feature)
+            case PLAN_REVIEW, LOG_FEEDBACK -> principal.role() == UserRole.STUDENT && suggestion(subject, feature)
                     .flatMap(s -> repository.placement(s.targetId())).map(AiPlacementContext::studentProfileId)
                     .filter(id -> id.equals(principal.studentProfileId())).isPresent();
             case JOB_MATCH -> principal.role() == UserRole.STUDENT && suggestion(subject, feature)
