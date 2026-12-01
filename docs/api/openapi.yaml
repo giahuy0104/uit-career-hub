@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: UIT Career Hub API
-  version: 1.20.0
+  version: 1.21.0
   description: Contract cho happy flow tuyển dụng, kế hoạch và nhật ký thực tập hằng tuần của một trường UIT.
 servers:
   - url: http://localhost:3000/api/v1
@@ -311,7 +311,7 @@ paths:
       operationId: updateAiFeature
       description: Bật/tắt từng chức năng AI và hạn mức riêng mỗi người/ngày (chỉ chức năng Gemini). Trả về trang thống kê.
       parameters:
-        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, DUPLICATE_JOBS, LOG_FEEDBACK, DOCUMENT_CHECK, INTERVIEW_SLOTS] } }
+        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, DUPLICATE_JOBS, LOG_FEEDBACK, DOCUMENT_CHECK, INTERVIEW_SLOTS, PLACEMENT_FORECAST] } }
       requestBody:
         required: true
         content:
@@ -402,6 +402,34 @@ paths:
         '200': { description: AiSuggestion }
         '403': { description: Không phải UIT }
         '404': { description: Không có kỳ thực tập }
+  /uit/reports/placement-forecast:
+    get:
+      tags: [Reports]
+      operationId: placementForecast
+      description: "Dự báo số sinh viên (đã nộp hồ sơ trong 120 ngày) có chỗ thực tập đến endDate (PLACEMENT_FORECAST). Sinh viên đã có chỗ tính là 1; còn lại mô hình học máy cho xác suất từ tiến độ hồ sơ. expected là tổng, low/high là khoảng 90% (tổng các biến Bernoulli độc lập). needSupport là 10 sinh viên khả năng thấp nhất kèm lý do."
+      parameters:
+        - { name: endDate, in: query, required: false, schema: { type: string, format: date }, description: "Mặc định 12 tuần tới; tối đa 16 tuần" }
+      responses:
+        '200':
+          description: Dự báo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      available: { type: boolean }
+                      endDate: { type: string, format: date }
+                      students: { type: integer }
+                      placed: { type: integer }
+                      expected: { type: number }
+                      low: { type: number }
+                      high: { type: number }
+                      needSupport: { type: array, items: { type: object, properties: { studentProfileId: { type: string, format: uuid }, fullName: { type: string }, studentCode: { type: string }, probability: { type: number }, applications: { type: integer } } } }
+        '400': { description: endDate đã qua hoặc quá 16 tuần }
+        '403': { description: Không phải UIT }
   /uit/student-documents/{documentId}/check:
     get:
       tags: [UIT]

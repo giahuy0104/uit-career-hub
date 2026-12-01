@@ -1,0 +1,14 @@
+.placement-forecast { display: grid; gap: 10px; }
+.forecast-headline { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: #eef4fe; }
+.forecast-headline svg { font-size: 30px; color: #1565d8; }
+.forecast-headline strong { display: block; font-size: 18px; color: #12366e; }
+.forecast-headline span { font-size: 13.5px; color: #475467; }
+.forecast-note { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: #475467; }
+.forecast-date { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.forecast-date input { border: 1px solid #d0d5dd; border-radius: 8px; padding: 4px 8px; font: inherit; }
+.placement-forecast h4 { margin: 4px 0 0; font-size: 14px; }
+.forecast-students { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.forecast-students li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 8px 10px; border: 1px solid #e4e7ec; border-radius: 10px; }
+.forecast-students li span small { display: block; color: #667085; font-size: 12.5px; }
+.forecast-students li > small { grid-column: 1 / -1; color: #475467; font-size: 12.5px; }
+.forecast-probability { font-weight: 700; color: #9a3412; align-self: center; }

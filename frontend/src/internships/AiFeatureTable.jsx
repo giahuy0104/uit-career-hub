@@ -21,6 +21,7 @@ export const featureNames = {
   LOG_FEEDBACK: "Góp ý nhật ký tuần",
   DOCUMENT_CHECK: "Kiểm tra loại tài liệu",
   INTERVIEW_SLOTS: "Gợi ý giờ phỏng vấn",
+  PLACEMENT_FORECAST: "Dự báo có chỗ thực tập",
 };
 
 const kindLabel = { LLM: "Gemini", MODEL: "Học máy", EMBEDDING: "Embedding + học máy", RULES: "Quy tắc, chạy trên máy chủ" };

@@ -20,15 +20,19 @@ public class MlModels {
 
     private final MlModel jobRanker;
     private final MlModel internshipRisk;
+    private final MlModel placementForecast;
 
     public MlModels(ObjectMapper mapper, @Value("${app.ml.enabled:true}") boolean enabled) {
         this.jobRanker = enabled ? load(mapper, "ml/job-ranker.json", JobRankingFeatures.NAMES) : null;
         this.internshipRisk = enabled ? load(mapper, "ml/internship-risk.json", InternshipRiskFeatures.NAMES) : null;
+        this.placementForecast = enabled ? load(mapper, "ml/placement-forecast.json", PlacementForecastFeatures.NAMES) : null;
     }
 
     public Optional<MlModel> jobRanker() { return Optional.ofNullable(jobRanker); }
 
     public Optional<MlModel> internshipRisk() { return Optional.ofNullable(internshipRisk); }
+
+    public Optional<MlModel> placementForecast() { return Optional.ofNullable(placementForecast); }
 
     private static MlModel load(ObjectMapper mapper, String path, java.util.List<String> expected) {
         ClassPathResource resource = new ClassPathResource(path);

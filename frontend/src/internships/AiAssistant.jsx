@@ -43,6 +43,7 @@ const featureLabel = {
   LOG_FEEDBACK: "Góp ý nhật ký tuần",
   DOCUMENT_CHECK: "Kiểm tra loại tài liệu (học máy)",
   INTERVIEW_SLOTS: "Gợi ý giờ phỏng vấn",
+  PLACEMENT_FORECAST: "Dự báo có chỗ thực tập (học máy)",
 };
 
 const roleBase = {

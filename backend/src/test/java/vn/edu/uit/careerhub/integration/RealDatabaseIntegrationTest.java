@@ -805,6 +805,36 @@ class RealDatabaseIntegrationTest {
         throw new AssertionError("Không có " + name);
     }
 
+    /** The forecast counts this season's applicants: placed ones as placed, the rest by the model. */
+    @Test
+    void uitGetsAPlacementForecastForThisSeason() throws Exception {
+        String admin = login(ADMIN, ADMIN_PASSWORD), vng = login(VNG, COMPANY_PASSWORD);
+        String student = login(studentEmail(), STUDENT_PASSWORD);
+        String job = recruitingJob(vng, admin, "Tin dự báo " + System.nanoTime());
+        String cv = verifiedDocument(student, admin, "CV");
+        call("POST", "/applications", student, Map.of("jobId", job, "documents", List.of(Map.of("documentId", cv)), "consentToShare", true), 201, true);
+
+        String end = LocalDate.now().plusWeeks(8).toString();
+        JsonNode forecast = call("GET", "/uit/reports/placement-forecast?endDate=" + end, admin, null, 200, false).at("/data");
+        assertThat(forecast.at("/available").asBoolean()).isTrue();
+        assertThat(forecast.at("/endDate").asText()).isEqualTo(end);
+        int students = forecast.at("/students").asInt();
+        assertThat(students).isPositive();
+        double expected = forecast.at("/expected").asDouble();
+        assertThat(expected).isBetween(forecast.at("/placed").asDouble(), (double) students);
+        assertThat(forecast.at("/low").asDouble()).isLessThanOrEqualTo(expected);
+        assertThat(forecast.at("/high").asDouble()).isGreaterThanOrEqualTo(expected);
+        assertThat(forecast.at("/needSupport/0/probability").asDouble()).isBetween(0.0, 1.0);
+        assertThat(forecast.at("/model/version").asText()).isNotBlank();
+
+        call("GET", "/uit/reports/placement-forecast", vng, null, 403, false);
+        call("GET", "/uit/reports/placement-forecast?endDate=" + LocalDate.now().minusDays(1), admin, null, 400, false);
+        call("GET", "/uit/reports/placement-forecast?endDate=" + LocalDate.now().plusWeeks(30), admin, null, 400, false);
+        call("PUT", "/uit/ai/features/PLACEMENT_FORECAST", admin, Map.of("enabled", false), 200, false);
+        assertThat(call("GET", "/uit/reports/placement-forecast", admin, null, 200, false).at("/data/available").asBoolean()).isFalse();
+        call("PUT", "/uit/ai/features/PLACEMENT_FORECAST", admin, Map.of("enabled", true), 200, false);
+    }
+
     /** Suggested interview times skip a booked interview; only the company that received the application asks. */
     @Test
     void companiesGetInterviewTimesThatAvoidBookedInterviews() throws Exception {
