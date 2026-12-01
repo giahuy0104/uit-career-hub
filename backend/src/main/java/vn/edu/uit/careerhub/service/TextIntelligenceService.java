@@ -187,6 +187,20 @@ public class TextIntelligenceService {
         }
     }
 
+    /** Stored or fresh document vectors of any kind (help sections use this). Throws AiClientException. */
+    Map<UUID, float[]> documentVectors(String kind, Map<UUID, String> texts) { return cached(kind, texts); }
+
+    /** A query vector, from the in-memory cache when the same text was asked before. Throws AiClientException. */
+    float[] queryVector(String query) {
+        String cacheKey = embeddings.model() + "\n" + query.strip().toLowerCase(java.util.Locale.ROOT);
+        float[] vector = queryCache.get(cacheKey);
+        if (vector == null) {
+            vector = embeddings.embed(List.of(TextFeatures.asQuery(query.strip()))).get(0);
+            queryCache.put(cacheKey, vector);
+        }
+        return vector;
+    }
+
     /** null when the call may go ahead, else the status explaining why not (a slot is taken here). */
     private String gate(AuthPrincipal principal, AiFeature feature) {
         if (!properties.configured() || !models.available()) return "NOT_CONFIGURED";

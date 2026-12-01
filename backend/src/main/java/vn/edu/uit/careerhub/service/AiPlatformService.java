@@ -94,6 +94,7 @@ public class AiPlatformService {
                     .filter(id -> id.equals(principal.studentProfileId())).isPresent();
             case JOB_MATCH -> principal.role() == UserRole.STUDENT && suggestion(subject, feature)
                     .filter(s -> s.targetId().equals(principal.studentProfileId())).isPresent();
+            case HELP_ASSISTANT -> suggestion(subject, feature).filter(s -> s.targetId().equals(principal.userId())).isPresent();
             case WEEKLY_LOG_SUMMARY -> suggestion(subject, feature).flatMap(s -> repository.placement(s.targetId()))
                     .filter(p -> principal.role() == UserRole.UIT_ADMIN
                             || principal.role() == UserRole.COMPANY && p.companyId().equals(principal.companyId())).isPresent();

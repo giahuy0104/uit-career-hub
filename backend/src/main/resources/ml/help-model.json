@@ -1,0 +1,15 @@
+{
+ "name": "help-retrieval",
+ "version": "gemini-questions-20261201",
+ "embedding": "gemini-embedding-2",
+ "threshold": 0.6856,
+ "topK": 3,
+ "test": {
+  "recall@1": 0.7714285714285715,
+  "recall@3": 1.0,
+  "answerableF1": 0.9577464788732395,
+  "answerablePrecision": 0.9444444444444444,
+  "answerableRecall": 0.9714285714285714,
+  "outOfScopeRefused": 0.8571428571428571
+ }
+}

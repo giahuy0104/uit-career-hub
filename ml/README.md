@@ -119,6 +119,32 @@ Giới hạn: mô hình học sở thích của sinh viên (có chọn tin hay k
 hồ sơ khai báo hợp với tin, không phải "ứng viên giỏi hơn". Khi có đủ hồ sơ được nhận / không nhận thật, có thể huấn
 luyện mô hình riêng với nhãn là kết quả tuyển dụng; đánh giá "Thứ tự này hợp lý?" của doanh nghiệp được lưu để đo việc đó.
 
+## Trợ lý hỏi đáp về quy trình (Đợt D)
+
+`HELP_ASSISTANT`, nút "Hỏi đáp" trên thanh trên cùng cho cả ba vai trò. Trợ lý chỉ trả lời từ tài liệu
+`backend/src/main/resources/help/huong-dan.md` (23 mục, mỗi mục bắt đầu bằng `## `; UIT có thể sửa, hệ thống tự
+tính lại vector của mục đã đổi). Cách làm (truy xuất rồi sinh câu trả lời, RAG):
+
+1. Câu hỏi được chuyển thành vector embedding và so với vector của từng mục.
+2. Nếu mục gần nhất có cosine dưới **0,686**, trợ lý trả lời "hướng dẫn chưa có thông tin" và **không gọi
+   Gemini**, nên không bịa câu trả lời ngoài tài liệu.
+3. Nếu không, 3 mục gần nhất được gửi cho Gemini; Gemini chỉ được trả lời từ các mục đó, nói rõ khi chúng không đủ,
+   và trả về số mục đã dùng để giao diện hiện nguồn.
+
+**Đánh giá** (`ml/evaluate_help.py`): Gemini viết 3 câu hỏi người dùng có thể hỏi cho mỗi mục (69 câu) và
+30 câu hỏi tài liệu không trả lời được (học phí, điểm thi, chuyện ngoài lề...), lưu ở
+`ml/datasets/help_questions_vi.jsonl`. Chia đôi: ngưỡng chọn theo F1 trên một nửa, kết quả trên nửa kia:
+
+| Chỉ số (nửa test) | Giá trị |
+|---|---|
+| Mục đúng nằm ở vị trí 1 (Recall@1) | 0,771 |
+| **Mục đúng nằm trong 3 mục gửi cho Gemini (Recall@3)** | **1,000** |
+| Nhận ra câu hỏi trả lời được: precision / recall / F1 | 0,944 / 0,971 / 0,958 |
+| Câu hỏi ngoài phạm vi bị từ chối ngay, không gọi Gemini | 86% |
+
+Câu hỏi ngoài phạm vi lọt qua ngưỡng vẫn được Gemini trả lời là không có trong hướng dẫn. Giới hạn: câu hỏi do AI viết;
+tài liệu hướng dẫn mô tả cách dùng hệ thống, chưa có quy chế thực tập chính thức của UIT.
+
 ## Dự báo số sinh viên có chỗ thực tập (Đợt D)
 
 `PLACEMENT_FORECAST`, khung đầu trang Báo cáo tuyển dụng. Với mỗi sinh viên đã nộp hồ sơ trong 120 ngày mà chưa có

@@ -190,6 +190,20 @@ public class AiAssistantService {
         return run(principal, AiFeature.EVALUATION_SUMMARY, placementId, prompt, AiPrompts::normalizeEvaluationSummary);
     }
 
+    /**
+     * HELP_ASSISTANT: answer from the help sections retrieved for this question. The question is masked; the cache
+     * is per user, so a repeated question costs nothing.
+     */
+    AiSuggestion answerHelp(AuthPrincipal principal, String question, List<String[]> sections) {
+        String role = switch (principal.role()) {
+            case STUDENT -> "sinh viên";
+            case COMPANY -> "người của doanh nghiệp đối tác";
+            case UIT_ADMIN -> "cán bộ UIT";
+        };
+        AiPrompt prompt = AiPrompts.helpAnswer(role, PiiMasker.mask(question, List.of()), sections);
+        return run(principal, AiFeature.HELP_ASSISTANT, principal.userId(), prompt, raw -> AiPrompts.normalizeHelpAnswer(raw, sections.size()));
+    }
+
     private static Integer number(Object value) { return value instanceof Number n ? n.intValue() : null; }
 
     private static String mask(Object value) { return value == null ? null : PiiMasker.mask(value.toString(), List.of()); }

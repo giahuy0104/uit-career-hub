@@ -11,6 +11,7 @@ import {
 
 import { useNotifications } from "../notifications/NotificationContext.jsx";
 import { findQuickNavigationTarget, getWorkspaceConfig } from "./workspace-config.js";
+import { HelpAssistant } from "./HelpAssistant.jsx";
 
 function Brand({ inverse = false }) {
   return <div className={`portal-brand ${inverse ? "inverse" : ""}`}><span><SealCheck size={27} weight="duotone" /></span><div><strong>UIT Career Hub</strong><small>Kết nối tri thức · Dẫn lối sự nghiệp</small></div></div>;
@@ -99,6 +100,7 @@ export function WorkspaceShell({ role, route, navigate, children, title, descrip
               <datalist id={quickListId}>{navigation.map(({ key, label }) => <option key={key} value={label} />)}</datalist>
               <button type="submit" aria-label="Mở màn hình đã nhập"><ArrowRight size={16} /></button>
             </form>}
+            <HelpAssistant role={role} />
             <button className="icon-button notification-bell" aria-label={`Thông báo${unreadCount ? `, ${unreadCount} chưa đọc` : ""}`} onClick={() => navigate(notificationRoute)}><Bell size={20} />{unreadCount > 0 && <span>{unreadCount > 99 ? "99+" : unreadCount}</span>}</button>
             <div className="workspace-account">
               <button ref={accountButtonRef} className="workspace-avatar" aria-label="Mở menu tài khoản" aria-expanded={accountOpen} aria-controls={accountMenuId} onClick={() => setAccountOpen((open) => !open)}>{identity.initials}</button>
