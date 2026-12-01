@@ -30,6 +30,13 @@ public class JobModerationController {
         return ApiEnvelope.of(service.review(principal, jobId, false));
     }
 
+    /** Posts of any company that look like the same job reposted (DUPLICATE_JOBS, embeddings). */
+    @PostMapping("/uit/jobs/{jobId}/similar")
+    ApiEnvelope<Map<String, Object>> similar(@AuthenticationPrincipal AuthPrincipal principal, @PathVariable UUID jobId) {
+        AuthContext.requireRole(principal, UserRole.UIT_ADMIN);
+        return ApiEnvelope.of(service.similar(principal, jobId));
+    }
+
     /** Rule checks plus a Gemini reading (JOB_MODERATION). Advice only; the post is not changed. */
     @PostMapping("/uit/jobs/{jobId}/ai-review")
     ApiEnvelope<Map<String, Object>> aiReview(@AuthenticationPrincipal AuthPrincipal principal, @PathVariable UUID jobId) {

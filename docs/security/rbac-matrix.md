@@ -45,7 +45,7 @@ Tài liệu này là nguồn đối chiếu quyền truy cập backend của UIT
 | Sinh viên | resubmit, withdraw, cancel interview, accept/decline offer | ✓ | — | — |
 | Sinh viên | xem/gửi phiếu kỳ thực tập của chính mình `/applications/{id}/internship-evaluations` | ✓ | — | — |
 | UIT | hàng đợi và quyết định duyệt tin `/uit/jobs/**` | — | ✓ | — |
-| UIT | `GET /uit/jobs/{jobId}/checks`, `POST /uit/jobs/{jobId}/ai-review` (chỉ tư vấn, không đổi trạng thái tin) | — | ✓ | — |
+| UIT | `GET /uit/jobs/{jobId}/checks`, `POST /uit/jobs/{jobId}/similar`, `POST /uit/jobs/{jobId}/ai-review` (chỉ tư vấn, không đổi trạng thái tin) | — | ✓ | — |
 | UIT | `GET /uit/applications/{applicationId}/profile-review` (CV đọc trên máy chủ, không gửi AI) | — | ✓ | — |
 | UIT | `POST /uit/placements/{placementId}/evaluation-summary` | — | ✓ | — |
 | UIT | danh sách, tải xuống và xác minh tài liệu `/uit/student-documents/**` | — | ✓ | — |

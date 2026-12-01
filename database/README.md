@@ -59,6 +59,8 @@ Migration `0026` thêm `text_embeddings` (vector embedding của tin, kỹ năng
 
 Migration `0027` gom danh mục tên chức năng AI cho mọi bảng AI (thêm `APPLICANT_RANKER`, `JOB_MODERATION`, `PROFILE_REVIEW`, `PROFILE_TIPS`, `EVALUATION_SUMMARY` của Đợt C) để các PR sau không phải sửa lại cùng ràng buộc; `ai_suggestions` nay dùng chung danh sách. Chỉ thêm dòng cài đặt cho `APPLICANT_RANKER`.
 
+Migration `0028` làm việc tương tự cho Đợt D (`DUPLICATE_JOBS`, `LOG_FEEDBACK`, `DOCUMENT_CHECK`, `INTERVIEW_SLOTS`, `PLACEMENT_FORECAST`, `HELP_ASSISTANT`) và cho `text_embeddings` thêm loại `HELP_CHUNK` (đoạn tài liệu hướng dẫn của trợ lý hỏi đáp).
+
 ## Lệnh
 
 ```powershell

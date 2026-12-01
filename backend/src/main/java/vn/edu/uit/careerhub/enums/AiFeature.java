@@ -25,7 +25,9 @@ public enum AiFeature {
     /** Skills worth adding to a student's profile, measured with the job ranker on the jobs they look at. */
     PROFILE_TIPS(Kind.MODEL),
     /** End-of-term summary for UIT from the evaluations and weekly logs of a finished internship. */
-    EVALUATION_SUMMARY(Kind.LLM);
+    EVALUATION_SUMMARY(Kind.LLM),
+    /** Posts that look like the same job reposted (any company), by embedding similarity. */
+    DUPLICATE_JOBS(Kind.EMBEDDING);
 
     /** LLM and EMBEDDING call Gemini and can have a per-user daily limit; MODEL and RULES run only in the backend. */
     public enum Kind { LLM, MODEL, EMBEDDING, RULES }

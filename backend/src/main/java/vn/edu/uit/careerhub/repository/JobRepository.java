@@ -2,6 +2,7 @@ package vn.edu.uit.careerhub.repository;
 
 import java.sql.Date;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -57,6 +58,26 @@ public class JobRepository {
               SELECT job_post_id,max(submitted_at) at FROM applications WHERE student_profile_id=:id GROUP BY job_post_id
             ) interest GROUP BY job_post_id ORDER BY max(at) DESC NULLS LAST LIMIT :limit
             """).param("id",studentProfileId).param("days",days).param("limit",limit).query(UUID.class).list();
+    }
+
+    /** Submitted posts of any company from the last year (id, title, company, status, description, requirements). */
+    public List<Map<String,Object>> duplicateCandidates(UUID excludeId, int limit) {
+        return database.sql("""
+            SELECT j.id,j.title,c.name company,j.company_id,j.status,coalesce(j.description,'') description,
+              coalesce(j.requirements,'') requirements FROM job_posts j JOIN companies c ON c.id=j.company_id
+            WHERE j.id<>:exclude AND j.status<>'DRAFT' AND j.created_at>now()-interval '365 days'
+            ORDER BY j.created_at DESC LIMIT :limit
+            """).param("exclude",excludeId).param("limit",limit).query((row,n)->{
+                Map<String,Object> item=new LinkedHashMap<>();
+                item.put("id",row.getObject("id",UUID.class));
+                item.put("title",row.getString("title"));
+                item.put("company",row.getString("company"));
+                item.put("companyId",row.getObject("company_id",UUID.class));
+                item.put("status",row.getString("status"));
+                item.put("description",row.getString("description"));
+                item.put("requirements",row.getString("requirements"));
+                return item;
+            }).list();
     }
 
     /** The company's other submitted posts (id, title, description + requirements), newest first, to spot copies. */

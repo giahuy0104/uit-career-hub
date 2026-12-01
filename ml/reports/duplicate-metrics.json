@@ -1,0 +1,30 @@
+{
+ "sample": {
+  "reposts": 80,
+  "posts": 253,
+  "validationPairs": 12827,
+  "testPairs": 13167
+ },
+ "threshold": 0.943,
+ "test": {
+  "embedding": {
+   "precision": 0.9024390243902439,
+   "recall": 0.8809523809523809,
+   "f1": 0.8915662650602411,
+   "falsePositives": 4,
+   "pairs": 13167
+  },
+  "jaccardRule": {
+   "precision": 1.0,
+   "recall": 0.19047619047619047,
+   "f1": 0.32,
+   "falsePositives": 0,
+   "pairs": 13167
+  }
+ },
+ "distribution": {
+  "repostCosineMedian": 0.9582788878451974,
+  "sameCategoryCosineP99": 0.9313962833140789,
+  "repostJaccardMedian": 0.5982456140350877
+ }
+}

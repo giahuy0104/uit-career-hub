@@ -19,6 +19,7 @@ import vn.edu.uit.careerhub.config.AiProperties;
 import vn.edu.uit.careerhub.entity.NamedRef;
 import vn.edu.uit.careerhub.enums.AiCallStatus;
 import vn.edu.uit.careerhub.enums.AiFeature;
+import vn.edu.uit.careerhub.ml.DuplicateModel;
 import vn.edu.uit.careerhub.ml.TextFeatures;
 import vn.edu.uit.careerhub.ml.TextModels;
 import vn.edu.uit.careerhub.repository.AiRepository;
@@ -36,6 +37,8 @@ import vn.edu.uit.careerhub.security.AuthPrincipal;
 public class TextIntelligenceService {
     static final int MAX_SUGGESTED_SKILLS = 8;
     static final int MAX_JOBS_EMBEDDED_PER_REQUEST = 60;
+    static final int MAX_DUPLICATE_CANDIDATES = 300;
+    static final int MAX_DUPLICATES_SHOWN = 5;
     private static final int QUERY_CACHE_SIZE = 500;
 
     private final EmbeddingClient embeddings;
@@ -45,12 +48,13 @@ public class TextIntelligenceService {
     private final TextEmbeddingRepository store;
     private final JobPreferenceRepository taxonomy;
     private final JobRepository jobs;
+    private final DuplicateModel duplicates;
     private final Map<String, float[]> queryCache = Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75f, true) {
         @Override protected boolean removeEldestEntry(Map.Entry<String, float[]> eldest) { return size() > QUERY_CACHE_SIZE; }
     });
 
     public TextIntelligenceService(EmbeddingClient embeddings, TextModels models, AiProperties properties, AiRepository ai,
-            TextEmbeddingRepository store, JobPreferenceRepository taxonomy, JobRepository jobs) {
+            TextEmbeddingRepository store, JobPreferenceRepository taxonomy, JobRepository jobs, DuplicateModel duplicates) {
         this.embeddings = embeddings;
         this.models = models;
         this.properties = properties;
@@ -58,6 +62,7 @@ public class TextIntelligenceService {
         this.store = store;
         this.taxonomy = taxonomy;
         this.jobs = jobs;
+        this.duplicates = duplicates;
     }
 
     public Map<String, Object> suggestTags(AuthPrincipal principal, String title, String description, String requirements) {
@@ -132,6 +137,53 @@ public class TextIntelligenceService {
             return result;
         } catch (AiClientException error) {
             return failed(principal, AiFeature.SEMANTIC_SEARCH, started, error);
+        }
+    }
+
+    /**
+     * DUPLICATE_JOBS: submitted posts of any company that read as the same job, by cosine of their document vectors.
+     * Vectors are stored per post and recomputed only when the text changes, so a repeat check costs no embedding.
+     */
+    public Map<String, Object> similarJobs(AuthPrincipal principal, Map<String, Object> job) {
+        String blocked = gate(principal, AiFeature.DUPLICATE_JOBS);
+        if (blocked != null) return unavailable(blocked, message(blocked));
+        long started = System.nanoTime();
+        try {
+            UUID jobId = UUID.fromString(job.get("id").toString());
+            List<Map<String, Object>> others = jobs.duplicateCandidates(jobId, MAX_DUPLICATE_CANDIDATES);
+            List<Map<String, Object>> all = new ArrayList<>(others);
+            all.add(0, job);
+            Map<UUID, float[]> vectors = jobDocuments(all);
+            float[] self = vectors.get(jobId);
+            double threshold = duplicates.threshold();
+            List<Map<String, Object>> items = new ArrayList<>();
+            int compared = 0;
+            for (Map<String, Object> other : others) {
+                float[] vector = vectors.get((UUID) other.get("id"));
+                if (self == null || vector == null) continue;
+                compared++;
+                double cosine = TextFeatures.dot(self, vector);
+                if (cosine < threshold) continue;
+                Map<String, Object> item = new LinkedHashMap<>();
+                item.put("jobId", other.get("id"));
+                item.put("title", other.get("title"));
+                item.put("company", other.get("company"));
+                item.put("sameCompany", other.get("companyId").toString().equals(((Map<?, ?>) job.get("company")).get("id").toString()));
+                item.put("status", other.get("status"));
+                item.put("similarity", cosine);
+                items.add(item);
+            }
+            items.sort(Comparator.comparingDouble((Map<String, Object> item) -> -(double) item.get("similarity")));
+            log(principal, AiFeature.DUPLICATE_JOBS, AiCallStatus.SUCCESS, started, null);
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("available", true);
+            result.put("model", Map.of("version", duplicates.version(), "embedding", embeddings.model(), "threshold", threshold));
+            result.put("compared", compared);
+            result.put("candidates", others.size());
+            result.put("items", items.subList(0, Math.min(MAX_DUPLICATES_SHOWN, items.size())));
+            return result;
+        } catch (AiClientException error) {
+            return failed(principal, AiFeature.DUPLICATE_JOBS, started, error);
         }
     }
 

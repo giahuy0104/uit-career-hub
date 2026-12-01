@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: UIT Career Hub API
-  version: 1.16.0
+  version: 1.17.0
   description: Contract cho happy flow tuyển dụng, kế hoạch và nhật ký thực tập hằng tuần của một trường UIT.
 servers:
   - url: http://localhost:3000/api/v1
@@ -311,7 +311,7 @@ paths:
       operationId: updateAiFeature
       description: Bật/tắt từng chức năng AI và hạn mức riêng mỗi người/ngày (chỉ chức năng Gemini). Trả về trang thống kê.
       parameters:
-        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY] } }
+        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, DUPLICATE_JOBS] } }
       requestBody:
         required: true
         content:
@@ -430,6 +430,41 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/JobReviewAssist' }
+        '403': { description: Không phải UIT }
+        '404': { description: Không có tin }
+  /uit/jobs/{jobId}/similar:
+    post:
+      tags: [UIT]
+      operationId: similarJobPosts
+      description: Tin đã gửi của mọi doanh nghiệp trong 12 tháng (tối đa 300) có nội dung gần như trùng tin này (DUPLICATE_JOBS). So cosine giữa vector embedding của tin; ngưỡng do ml/calibrate_duplicates.py chọn. Vector được lưu và chỉ tính lại khi nội dung đổi; mỗi lần gọi tính tối đa 60 tin mới (compared < candidates thì gọi lại để so tiếp). AI tắt, lỗi hoặc hết lượt thì available=false.
+      parameters:
+        - { name: jobId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Tối đa 5 tin, giống nhất ở đầu
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      available: { type: boolean }
+                      model: { type: object, properties: { version: { type: string }, embedding: { type: string }, threshold: { type: number } } }
+                      compared: { type: integer }
+                      candidates: { type: integer }
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            jobId: { type: string, format: uuid }
+                            title: { type: string }
+                            company: { type: string }
+                            sameCompany: { type: boolean }
+                            status: { type: string }
+                            similarity: { type: number }
         '403': { description: Không phải UIT }
         '404': { description: Không có tin }
   /uit/jobs/{jobId}/ai-review:

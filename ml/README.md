@@ -119,6 +119,26 @@ Giới hạn: mô hình học sở thích của sinh viên (có chọn tin hay k
 hồ sơ khai báo hợp với tin, không phải "ứng viên giỏi hơn". Khi có đủ hồ sơ được nhận / không nhận thật, có thể huấn
 luyện mô hình riêng với nhãn là kết quả tuyển dụng; đánh giá "Thứ tự này hợp lý?" của doanh nghiệp được lưu để đo việc đó.
 
+## Phát hiện tin tuyển dụng trùng lặp (Đợt D)
+
+`DUPLICATE_JOBS`, nút "Tìm tin tương tự" khi UIT duyệt tin. So vector embedding của tin đang duyệt với tin đã gửi của
+**mọi** doanh nghiệp trong 12 tháng; trùng khi cosine ≥ ngưỡng. Quy tắc trùng từ (Jaccard) ở phần duyệt tin chỉ so trong
+cùng doanh nghiệp và chỉ bắt được bản chép gần nguyên văn.
+
+**Chọn ngưỡng** (`ml/calibrate_duplicates.py`): Gemini viết lại 80 tin tổng hợp thành bản "đăng lại" (đổi tiêu đề, đảo
+câu, dùng từ khác; lưu ở `ml/datasets/job_reposts_vi.jsonl`). Cặp dương là (tin gốc, bản đăng lại); cặp âm là hai tin
+khác nhau, kể cả cùng nhóm ngành. Chia theo tin gốc thành hai nửa; ngưỡng chọn theo F1 trên nửa validation.
+
+| Tập test (13,167 cặp, 42 bản đăng lại) | Precision | Recall | F1 |
+|---|---|---|---|
+| Trùng từ, Jaccard ≥ 0,8 (quy tắc cũ) | 1,000 | 0,190 | 0,320 |
+| **Embedding, cosine ≥ 0,943 (đang dùng)** | **0,902** | **0,881** | **0,892** |
+
+Trung vị cosine của bản đăng lại là 0,958, còn 99% cặp tin khác nhau cùng nhóm ngành
+dưới 0,931: hai nhóm gần nhau nên ngưỡng cao, chấp nhận bỏ sót vài bản viết lại nhiều.
+
+Giới hạn: bản đăng lại do AI viết, chưa phải dữ liệu thật; mỗi lần gọi chỉ tính thêm tối đa 60 vector mới.
+
 ## Tóm tắt đánh giá cuối kỳ thực tập (Đợt C)
 
 `EVALUATION_SUMMARY`, nút "Tóm tắt bằng AI" dưới phần Phiếu đánh giá trong màn hình Quản lý kỳ thực tập của UIT.
