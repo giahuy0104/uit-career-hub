@@ -143,6 +143,8 @@ class RealDatabaseIntegrationTest {
             String text = prompt.user().contains("<tin so=") ? "{\"items\":[{\"index\":1,\"why\":\"Cùng dùng Java\",\"prepare\":\"Ôn kiểm thử\"}]}"
                     : prompt.user().contains("<tin_tuyen_dung>")
                     ? "{\"riskLevel\":\"HIGH\",\"summary\":\"Có dấu hiệu thu tiền\",\"issues\":[{\"type\":\"SCAM_SIGNAL\",\"detail\":\"Yêu cầu đặt cọc\",\"quote\":\"đặt cọc\"}],\"questions\":[\"Vì sao cần đặt cọc?\"]}"
+                    : prompt.user().contains("<cau_hoi>")
+                    ? "{\"covered\":true,\"answer\":\"Vào Hồ sơ & CV để tải tài liệu.\",\"sources\":[1]}"
                     : prompt.user().contains("<ban_nhap")
                     ? "{\"overall\":\"Nhật ký khá rõ\",\"strengths\":[\"Có số liệu\"],\"issues\":[{\"field\":\"outcomes\",\"severity\":\"MEDIUM\",\"comment\":\"Kết quả chưa đo được\",\"suggestion\":\"Nêu số liệu\"}]}"
                     : prompt.user().contains("<phieu_danh_gia")
@@ -803,6 +805,31 @@ class RealDatabaseIntegrationTest {
     private String id(JsonNode options, String name) {
         for (JsonNode option : options) if (name.equals(option.at("/name").asText())) return option.at("/id").asText();
         throw new AssertionError("Không có " + name);
+    }
+
+    /** Answers come only from the guide: a close question is answered with sources, an unrelated one never reaches Gemini. */
+    @Test
+    void theHelpAssistantAnswersOnlyFromTheGuide() throws Exception {
+        String student = login(studentEmail(), STUDENT_PASSWORD), vng = login(VNG, COMPANY_PASSWORD), admin = login(ADMIN, ADMIN_PASSWORD);
+        // The fake embeddings are word overlap, so a question made of a section's own words is close to it.
+        String close = "Sinh viên tải CV, bảng điểm, giấy xác nhận sinh viên ở Hồ sơ & CV. Chỉ nhận tệp PDF, tối đa 10 MB, UIT xác minh?";
+        JsonNode answered = call("POST", "/help/ask", student, Map.of("question", close), 200, false).at("/data");
+        assertThat(answered.at("/available").asBoolean()).isTrue();
+        assertThat(answered.at("/answered").asBoolean()).isTrue();
+        assertThat(answered.at("/suggestion/result/answer").asText()).contains("Hồ sơ & CV");
+        assertThat(answered.at("/sources/0").asText()).isEqualTo("Tải lên và xác minh tài liệu");
+        assertThat(db.sql("SELECT count(*) FROM text_embeddings WHERE kind='HELP_CHUNK'").query(Long.class).single()).isPositive();
+        int callsBefore = org.mockito.Mockito.mockingDetails(aiClient).getInvocations().size();
+        JsonNode refused = call("POST", "/help/ask", vng, Map.of("question", "Công thức nấu phở bò ngon nhất là gì?"), 200, false).at("/data");
+        assertThat(refused.at("/answered").asBoolean()).isFalse();
+        assertThat(refused.at("/sources")).isEmpty();
+        assertThat(org.mockito.Mockito.mockingDetails(aiClient).getInvocations().size()).as("Gemini is not asked").isEqualTo(callsBefore);
+        call("POST", "/help/ask", admin, Map.of("question", "a"), 400, false);
+        call("POST", "/ai/feedback", student, Map.of("feature", "HELP_ASSISTANT", "subjectId", answered.at("/suggestion/suggestionId").asText(), "helpful", true), 204, false);
+        call("POST", "/ai/feedback", vng, Map.of("feature", "HELP_ASSISTANT", "subjectId", answered.at("/suggestion/suggestionId").asText(), "helpful", true), 404, false);
+        call("PUT", "/uit/ai/features/HELP_ASSISTANT", admin, Map.of("enabled", false), 200, false);
+        assertThat(call("POST", "/help/ask", student, Map.of("question", close), 200, false).at("/data/available").asBoolean()).isFalse();
+        call("PUT", "/uit/ai/features/HELP_ASSISTANT", admin, Map.of("enabled", true), 200, false);
     }
 
     /** The forecast counts this season's applicants: placed ones as placed, the rest by the model. */

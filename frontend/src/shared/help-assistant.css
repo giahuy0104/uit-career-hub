@@ -1,0 +1,19 @@
+.help-assistant { position: relative; }
+.help-panel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: min(400px, 92vw); max-height: 70vh; display: flex; flex-direction: column;
+  background: #fff; border: 1px solid #e4e7ec; border-radius: 14px; box-shadow: 0 18px 40px rgba(16, 24, 40, .18); }
+.help-panel > header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid #eef0f3; }
+.help-panel > header strong { display: flex; gap: 6px; align-items: center; font-size: 14.5px; }
+.help-panel > header button { border: none; background: none; cursor: pointer; font-size: 18px; color: #667085; }
+.help-thread { flex: 1; overflow-y: auto; padding: 10px 14px; display: grid; gap: 10px; align-content: start; }
+.help-empty p { margin: 0 0 6px; font-size: 13px; color: #475467; }
+.help-empty button { display: block; width: 100%; text-align: left; margin-top: 6px; border: 1px solid #dbe6fb; background: #f6f9ff; border-radius: 10px; padding: 7px 10px; font-size: 13px; cursor: pointer; }
+.help-question { margin: 0 0 4px; justify-self: end; background: #1565d8; color: #fff; border-radius: 12px 12px 2px 12px; padding: 6px 10px; font-size: 13.5px; }
+.help-answer { background: #f2f4f7; border-radius: 12px 12px 12px 2px; padding: 8px 10px; font-size: 13.5px; }
+.help-answer p { margin: 0 0 4px; white-space: pre-line; }
+.help-answer small { display: block; color: #667085; font-size: 12px; }
+.help-note { display: flex; gap: 6px; align-items: center; margin: 0; font-size: 13px; color: #475467; background: #fffaeb; border-radius: 10px; padding: 7px 10px; }
+.help-panel form { display: flex; gap: 6px; padding: 10px 14px; border-top: 1px solid #eef0f3; }
+.help-panel form input { flex: 1; border: 1px solid #d0d5dd; border-radius: 10px; padding: 7px 10px; font: inherit; font-size: 14px; }
+.help-panel form button { border: none; background: #1565d8; color: #fff; border-radius: 10px; padding: 0 12px; cursor: pointer; }
+.help-panel form button:disabled { opacity: .5; cursor: default; }
+.help-disclaimer { padding: 0 14px 10px; color: #98a2b3; font-size: 11.5px; }

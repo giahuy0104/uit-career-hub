@@ -44,6 +44,7 @@ const featureLabel = {
   DOCUMENT_CHECK: "Kiểm tra loại tài liệu (học máy)",
   INTERVIEW_SLOTS: "Gợi ý giờ phỏng vấn",
   PLACEMENT_FORECAST: "Dự báo có chỗ thực tập (học máy)",
+  HELP_ASSISTANT: "Trợ lý hỏi đáp",
 };
 
 const roleBase = {

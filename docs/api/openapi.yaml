@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: UIT Career Hub API
-  version: 1.21.0
+  version: 1.22.0
   description: Contract cho happy flow tuyển dụng, kế hoạch và nhật ký thực tập hằng tuần của một trường UIT.
 servers:
   - url: http://localhost:3000/api/v1
@@ -294,7 +294,7 @@ paths:
               type: object
               required: [feature, subjectId, helpful]
               properties:
-                feature: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, LOG_FEEDBACK, DOCUMENT_CHECK] }
+                feature: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, LOG_FEEDBACK, DOCUMENT_CHECK, HELP_ASSISTANT] }
                 subjectId: { type: string, format: uuid }
                 helpful: { type: boolean }
                 modelVersion: { type: string, maxLength: 80 }
@@ -311,7 +311,7 @@ paths:
       operationId: updateAiFeature
       description: Bật/tắt từng chức năng AI và hạn mức riêng mỗi người/ngày (chỉ chức năng Gemini). Trả về trang thống kê.
       parameters:
-        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, DUPLICATE_JOBS, LOG_FEEDBACK, DOCUMENT_CHECK, INTERVIEW_SLOTS, PLACEMENT_FORECAST] } }
+        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, DUPLICATE_JOBS, LOG_FEEDBACK, DOCUMENT_CHECK, INTERVIEW_SLOTS, PLACEMENT_FORECAST, HELP_ASSISTANT] } }
       requestBody:
         required: true
         content:
@@ -402,6 +402,33 @@ paths:
         '200': { description: AiSuggestion }
         '403': { description: Không phải UIT }
         '404': { description: Không có kỳ thực tập }
+  /help/ask:
+    post:
+      tags: [Auth]
+      operationId: askHelp
+      description: "Trợ lý hỏi đáp cách dùng hệ thống (HELP_ASSISTANT), mọi vai trò đã đăng nhập. Câu hỏi được so với từng mục của tài liệu hướng dẫn (help/huong-dan.md) bằng embedding; nếu mục gần nhất dưới ngưỡng thì answered=false và không gọi Gemini; nếu không, 3 mục gần nhất được gửi cho Gemini, chỉ được trả lời từ các mục đó, kèm sources."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [question], properties: { question: { type: string, minLength: 3, maxLength: 300 } } }
+      responses:
+        '200':
+          description: Câu trả lời hoặc lý do không trả lời
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      available: { type: boolean }
+                      answered: { type: boolean }
+                      message: { type: string }
+                      suggestion: { type: object, description: "AiSuggestion; result gồm covered, answer, sources" }
+                      sources: { type: array, items: { type: string }, description: Tiêu đề các mục hướng dẫn đã dùng }
+        '400': { description: Câu hỏi quá ngắn hoặc quá dài }
   /uit/reports/placement-forecast:
     get:
       tags: [Reports]

@@ -43,6 +43,7 @@ Tài liệu này là nguồn đối chiếu quyền truy cập backend của UIT
 | Sinh viên | `GET /students/me/profile-tips` | ✓ | — | — |
 | Sinh viên | `POST /student/internships/{placementId}/weekly-logs/ai-feedback` (kỳ thực tập của chính mình) | ✓ | — | — |
 | Dùng chung | `POST /ai/feedback` (chỉ kết quả AI mà chính người gọi được xem) | ✓ | ✓ | ✓ |
+| Dùng chung | `POST /help/ask` (trợ lý hỏi đáp, chỉ từ tài liệu hướng dẫn) | ✓ | ✓ | ✓ |
 | Sinh viên | `GET/POST /applications` và `GET /applications/{id}` | ✓ | — | — |
 | Sinh viên | resubmit, withdraw, cancel interview, accept/decline offer | ✓ | — | — |
 | Sinh viên | xem/gửi phiếu kỳ thực tập của chính mình `/applications/{id}/internship-evaluations` | ✓ | — | — |

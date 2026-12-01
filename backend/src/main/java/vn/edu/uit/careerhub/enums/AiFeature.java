@@ -35,7 +35,9 @@ public enum AiFeature {
     /** Free interview times that avoid the student's and the company's booked interviews. */
     INTERVIEW_SLOTS(Kind.RULES),
     /** Expected number of students placed by the end of term, from where their applications stand. */
-    PLACEMENT_FORECAST(Kind.MODEL);
+    PLACEMENT_FORECAST(Kind.MODEL),
+    /** Answers about using the system, only from the help guide (embedding retrieval + Gemini). */
+    HELP_ASSISTANT(Kind.LLM);
 
     /** LLM and EMBEDDING call Gemini and can have a per-user daily limit; MODEL and RULES run only in the backend. */
     public enum Kind { LLM, MODEL, EMBEDDING, RULES }
