@@ -31,7 +31,9 @@ public enum AiFeature {
     /** Feedback on a weekly log draft before the student submits it. */
     LOG_FEEDBACK(Kind.LLM),
     /** Type of an uploaded document predicted from its text on the server, before UIT verifies it. */
-    DOCUMENT_CHECK(Kind.MODEL);
+    DOCUMENT_CHECK(Kind.MODEL),
+    /** Free interview times that avoid the student's and the company's booked interviews. */
+    INTERVIEW_SLOTS(Kind.RULES);
 
     /** LLM and EMBEDDING call Gemini and can have a per-user daily limit; MODEL and RULES run only in the backend. */
     public enum Kind { LLM, MODEL, EMBEDDING, RULES }

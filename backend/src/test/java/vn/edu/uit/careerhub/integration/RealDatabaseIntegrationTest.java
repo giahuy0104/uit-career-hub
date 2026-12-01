@@ -805,6 +805,37 @@ class RealDatabaseIntegrationTest {
         throw new AssertionError("Không có " + name);
     }
 
+    /** Suggested interview times skip a booked interview; only the company that received the application asks. */
+    @Test
+    void companiesGetInterviewTimesThatAvoidBookedInterviews() throws Exception {
+        String admin = login(ADMIN, ADMIN_PASSWORD), vng = login(VNG, COMPANY_PASSWORD), fpt = login(FPT, COMPANY_PASSWORD);
+        String student = login(studentEmail(), STUDENT_PASSWORD);
+        String job = recruitingJob(vng, admin, "Tin hẹn phỏng vấn " + System.nanoTime());
+        String cv = verifiedDocument(student, admin, "CV");
+        String app = call("POST", "/applications", student, Map.of("jobId", job, "documents", List.of(Map.of("documentId", cv)), "consentToShare", true), 201, true).at("/data/id").asText();
+        call("POST", "/uit/applications/" + app + "/forward", admin, null, 200, true);
+        call("POST", "/companies/me/applications/" + app + "/start-review", vng, null, 200, true);
+
+        String path = "/companies/me/applications/" + app + "/interview-slots";
+        JsonNode before = call("GET", path, vng, null, 200, false).at("/data");
+        assertThat(before.at("/available").asBoolean()).isTrue();
+        assertThat(before.at("/slots")).hasSizeBetween(1, 6);
+        String first = before.at("/slots/0/scheduledAt").asText();
+        call("POST", "/companies/me/applications/" + app + "/interviews", vng, Map.of("scheduledAt", first, "timeZone", "Asia/Ho_Chi_Minh",
+                "mode", "ONLINE", "meetingUrl", "https://meet.example/abc", "interviewerName", "Nguyễn Văn A"), 201, true);
+        JsonNode after = call("GET", path, vng, null, 200, false).at("/data");
+        List<String> times = new java.util.ArrayList<>();
+        after.at("/slots").forEach(slot -> times.add(slot.at("/scheduledAt").asText()));
+        assertThat(times).as("the booked time is no longer suggested").doesNotContain(first);
+        assertThat(after.at("/busyStudent").asLong()).isGreaterThanOrEqualTo(1);
+
+        call("GET", path, fpt, null, 404, false);
+        call("GET", path, student, null, 403, false);
+        call("PUT", "/uit/ai/features/INTERVIEW_SLOTS", admin, Map.of("enabled", false), 200, false);
+        assertThat(call("GET", path, vng, null, 200, false).at("/data/available").asBoolean()).isFalse();
+        call("PUT", "/uit/ai/features/INTERVIEW_SLOTS", admin, Map.of("enabled", true), 200, false);
+    }
+
     /** UIT sees the predicted type of an uploaded PDF, read and classified on the server. */
     @Test
     void uitSeesThePredictedTypeOfAnUploadedDocument() throws Exception {

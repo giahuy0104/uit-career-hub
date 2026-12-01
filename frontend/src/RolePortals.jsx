@@ -49,6 +49,7 @@ import { ApplicantFitBadge, ApplicantFitNote, ApplicantFitToggle, useApplicantRa
 import { JobReviewAssist } from "./uit/JobReviewAssist.jsx";
 import { ProfileReviewAssist } from "./uit/ProfileReviewAssist.jsx";
 import { DocumentCheckAssist } from "./uit/DocumentCheckAssist.jsx";
+import { InterviewSlotPicker } from "./company/InterviewSlotPicker.jsx";
 import { AdminPlacementLifecycle } from "./placements/AdminPlacementLifecycle.jsx";
 import { InternshipEvaluationPanel } from "./placements/InternshipEvaluationPanel.jsx";
 import { AdminTaxonomyManagement } from "./taxonomy/TaxonomyManagement.jsx";
@@ -1551,6 +1552,7 @@ function CompanyCandidateDecisionModal({ mode, application, busy, error, close, 
           <div className="modal-form two-cols interview-form">
             <label><span>Ngày *</span><input type="date" value={date} onChange={event => setDate(event.target.value)} /></label>
             <label><span>Giờ *</span><input type="time" value={time} onChange={event => setTime(event.target.value)} /></label>
+            <InterviewSlotPicker applicationId={application.id} date={date} time={time} onPick={(day, hour) => { setDate(day); setTime(hour); }} />
             <label><span>Hình thức *</span><select value={interviewMode} onChange={event => setInterviewMode(event.target.value)}><option value="ONLINE">Trực tuyến</option><option value="ONSITE">Tại văn phòng</option><option value="PHONE">Điện thoại</option></select></label>
             <label><span>Người phỏng vấn *</span><input value={interviewer} onChange={event => setInterviewer(event.target.value)} placeholder="Họ tên người phỏng vấn" /></label>
             {interviewMode === "ONLINE" && <label className="full"><span>Đường dẫn tham gia *</span><input value={meetingUrl} onChange={event => setMeetingUrl(event.target.value)} placeholder="https://meet.google.com/..." /></label>}

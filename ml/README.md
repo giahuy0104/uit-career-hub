@@ -119,6 +119,17 @@ Giới hạn: mô hình học sở thích của sinh viên (có chọn tin hay k
 hồ sơ khai báo hợp với tin, không phải "ứng viên giỏi hơn". Khi có đủ hồ sơ được nhận / không nhận thật, có thể huấn
 luyện mô hình riêng với nhãn là kết quả tuyển dụng; đánh giá "Thứ tự này hợp lý?" của doanh nghiệp được lưu để đo việc đó.
 
+## Gợi ý giờ phỏng vấn (Đợt D)
+
+`INTERVIEW_SLOTS`, hàng nút "Giờ trống gợi ý" trong form mời phỏng vấn của doanh nghiệp. Đây là **quy tắc**, không
+phải AI: ngày thường trong 10 ngày làm việc tới, các mốc 9:30, 14:30, 10:30, 15:30, 8:30, 13:30, 16:30 (ưu tiên theo
+thứ tự này), cách hiện tại ít nhất 20 giờ, tối đa 2 mốc mỗi ngày, 6 mốc tất cả. Mốc bị bỏ nếu cách buổi phỏng vấn đang
+hiệu lực của ứng viên (ở bất kỳ doanh nghiệp nào) dưới 2 giờ, hoặc của chính doanh nghiệp dưới 1 giờ. Chỉ so thời gian
+đã đặt, không cho doanh nghiệp biết ứng viên đang phỏng vấn ở đâu. Bấm một mốc chỉ điền vào form, chưa đặt lịch.
+
+Giới hạn: hệ thống chưa biết lịch học của sinh viên và thời lượng buổi phỏng vấn (mặc định coi mỗi buổi chiếm khoảng
+1 giờ).
+
 ## Kiểm tra loại tài liệu khi xác minh (Đợt D)
 
 `DOCUMENT_CHECK`, khung "Kiểm tra tài liệu tự động" ở màn hình Xác minh tài liệu (thay dòng cố định "Cần đối chiếu nội

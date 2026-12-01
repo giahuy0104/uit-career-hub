@@ -38,6 +38,7 @@ Tài liệu này là nguồn đối chiếu quyền truy cập backend của UIT
 | UIT | `PUT /uit/ai/features/{feature}` | — | ✓ | — |
 | Doanh nghiệp | `POST /companies/me/jobs/tag-suggestions` | — | — | ✓ |
 | Doanh nghiệp | `GET /companies/me/jobs/{jobId}/applicant-ranking` (chỉ tin của chính doanh nghiệp) | — | — | ✓ |
+| Doanh nghiệp | `GET /companies/me/applications/{applicationId}/interview-slots` (chỉ hồ sơ gửi cho doanh nghiệp) | — | — | ✓ |
 | Sinh viên | `POST /students/me/job-search` | ✓ | — | — |
 | Sinh viên | `GET /students/me/profile-tips` | ✓ | — | — |
 | Sinh viên | `POST /student/internships/{placementId}/weekly-logs/ai-feedback` (kỳ thực tập của chính mình) | ✓ | — | — |

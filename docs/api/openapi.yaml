@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: UIT Career Hub API
-  version: 1.19.0
+  version: 1.20.0
   description: Contract cho happy flow tuyển dụng, kế hoạch và nhật ký thực tập hằng tuần của một trường UIT.
 servers:
   - url: http://localhost:3000/api/v1
@@ -311,7 +311,7 @@ paths:
       operationId: updateAiFeature
       description: Bật/tắt từng chức năng AI và hạn mức riêng mỗi người/ngày (chỉ chức năng Gemini). Trả về trang thống kê.
       parameters:
-        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, DUPLICATE_JOBS, LOG_FEEDBACK, DOCUMENT_CHECK] } }
+        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, DUPLICATE_JOBS, LOG_FEEDBACK, DOCUMENT_CHECK, INTERVIEW_SLOTS] } }
       requestBody:
         required: true
         content:
@@ -576,6 +576,30 @@ paths:
                             newMatches: { type: integer }
                             examples: { type: array, items: { type: string } }
         '403': { description: Không phải sinh viên }
+  /companies/me/applications/{applicationId}/interview-slots:
+    get:
+      tags: [Companies]
+      operationId: interviewSlots
+      description: "Tối đa 6 giờ phỏng vấn gợi ý (INTERVIEW_SLOTS, quy tắc): ngày thường trong 10 ngày làm việc tới, giờ hành chính, cách hiện tại ít nhất 20 giờ, tối đa 2 giờ mỗi ngày; cách các buổi phỏng vấn đang hiệu lực của ứng viên (mọi doanh nghiệp) ít nhất 2 giờ và của doanh nghiệp ít nhất 1 giờ. Chỉ so thời gian đã đặt, không lộ doanh nghiệp hay ứng viên khác. Không đặt lịch."
+      parameters:
+        - { name: applicationId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Giờ gợi ý theo thứ tự thời gian
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      available: { type: boolean }
+                      busyStudent: { type: integer }
+                      busyCompany: { type: integer }
+                      slots: { type: array, items: { type: object, properties: { scheduledAt: { type: string, format: date-time }, date: { type: string, format: date }, time: { type: string } } } }
+        '403': { description: Không phải doanh nghiệp }
+        '404': { description: Hồ sơ không thuộc doanh nghiệp }
   /companies/me/jobs/tag-suggestions:
     post:
       tags: [Companies]
