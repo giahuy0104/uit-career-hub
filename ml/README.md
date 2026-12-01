@@ -119,6 +119,29 @@ Giới hạn: mô hình học sở thích của sinh viên (có chọn tin hay k
 hồ sơ khai báo hợp với tin, không phải "ứng viên giỏi hơn". Khi có đủ hồ sơ được nhận / không nhận thật, có thể huấn
 luyện mô hình riêng với nhãn là kết quả tuyển dụng; đánh giá "Thứ tự này hợp lý?" của doanh nghiệp được lưu để đo việc đó.
 
+## Kiểm tra loại tài liệu khi xác minh (Đợt D)
+
+`DOCUMENT_CHECK`, khung "Kiểm tra tài liệu tự động" ở màn hình Xác minh tài liệu (thay dòng cố định "Cần đối chiếu nội
+dung PDF thủ công"). PDF được đọc trên máy chủ bằng PDFBox, rồi một mô hình **Logistic Regression đa lớp** trong backend
+đoán loại: CV, bảng điểm, giấy xác nhận sinh viên, hay tài liệu khác. Kèm theo: tệp có họ tên sinh viên không, bảng
+điểm/giấy xác nhận có MSSV không. Không gửi gì cho dịch vụ AI, không lưu nội dung.
+
+- **Dữ liệu** (`ml/train_documents.py`): chưa có bộ tài liệu thật có giấy phép, nên Gemini viết 30 tài liệu mỗi loại với
+  tên và mã số hư cấu (`ml/datasets/documents_synthetic_vi.jsonl`). Chia 60/20/20 theo từng loại
+  (72/24/24).
+- **Đặc trưng**: có/không có từng từ (chữ thường, `\w+`), 400 từ chọn bằng chi-squared trên tập train.
+- **Chọn mô hình**: C theo macro-F1 trên validation; hòa thì lấy log-loss thấp hơn để xác suất dùng được (C = 10.0).
+- **Tin cậy**: loại đoán khác loại khai và xác suất ≥ 60% thì báo "không khớp", dưới 60% thì báo "chưa chắc".
+- Java chạy cùng mô hình; `DocumentClassifierParityTest` so xác suất với Python đến 1e-9.
+
+| Tập test (24 tài liệu) | Độ chính xác | Macro F1 |
+|---|---|---|
+| Từ khóa | 0,625 | 0,604 |
+| **Logistic Regression (đang dùng)** | **0,958** | **0,958** |
+
+Giới hạn: tài liệu do AI viết sạch hơn bản scan thật; tập test nhỏ (6 tài liệu mỗi loại) nên con số chỉ để tham khảo;
+PDF dạng ảnh scan không có chữ để đọc. Trên Render hiện chưa bật kho lưu trữ R2 nên chức năng báo chưa đọc được tệp.
+
 ## Góp ý nhật ký tuần cho sinh viên (Đợt D)
 
 `LOG_FEEDBACK`, nút "Nhờ AI góp ý" dưới form nhật ký tuần của sinh viên (giống AI1 với kế hoạch). Gemini đọc bản nháp

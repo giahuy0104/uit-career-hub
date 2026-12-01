@@ -100,6 +100,7 @@ public class AiPlatformService {
             case INTERNSHIP_RISK -> principal.role() == UserRole.UIT_ADMIN && repository.placement(subject).isPresent();
             case JOB_MODERATION, EVALUATION_SUMMARY -> principal.role() == UserRole.UIT_ADMIN && suggestion(subject, feature).isPresent();
             case PROFILE_TIPS -> principal.role() == UserRole.STUDENT && repository.skillExists(subject);
+            case DOCUMENT_CHECK -> principal.role() == UserRole.UIT_ADMIN && repository.studentDocumentExists(subject);
             case PROFILE_REVIEW -> principal.role() == UserRole.UIT_ADMIN && repository.applicationCompany(subject).isPresent();
             case APPLICANT_RANKER -> principal.role() == UserRole.COMPANY && principal.companyId() != null
                     && repository.applicationCompany(subject).filter(principal.companyId()::equals).isPresent();

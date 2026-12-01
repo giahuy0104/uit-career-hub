@@ -805,6 +805,41 @@ class RealDatabaseIntegrationTest {
         throw new AssertionError("Không có " + name);
     }
 
+    /** UIT sees the predicted type of an uploaded PDF, read and classified on the server. */
+    @Test
+    void uitSeesThePredictedTypeOfAnUploadedDocument() throws Exception {
+        String admin = login(ADMIN, ADMIN_PASSWORD), vng = login(VNG, COMPANY_PASSWORD);
+        String student = login(studentEmail(), STUDENT_PASSWORD);
+        byte[] pdf = vn.edu.uit.careerhub.service.TestPdfs.withLines("Ho ten: Nguyen Van Test", "Ky nang: Java, Spring Boot, Docker",
+                "Du an: he thong dat ve xe, xay dung REST API, viet kiem thu tu dong va trien khai bang Docker.");
+        when(storage.readObjectPrefix(anyString(), org.mockito.ArgumentMatchers.intThat(n -> n >= 1000))).thenReturn(pdf);
+        String upload = call("POST", "/students/me/documents/uploads", student, Map.of("documentType", "TRANSCRIPT", "fileName", "bang-diem.pdf",
+                "mimeType", "application/pdf", "fileSizeBytes", 1000), 201, false).at("/data/uploadId").asText();
+        call("POST", "/students/me/documents/uploads/" + upload + "/complete", student, null, 201, false);
+        String document = db.sql("SELECT student_document_id FROM student_document_uploads WHERE id=:id")
+                .param("id", UUID.fromString(upload)).query(UUID.class).single().toString();
+
+        JsonNode check = call("GET", "/uit/student-documents/" + document + "/check", admin, null, 200, false).at("/data");
+        assertThat(check.at("/available").asBoolean()).isTrue();
+        assertThat(check.at("/readable").asBoolean()).isTrue();
+        assertThat(check.at("/declaredType").asText()).isEqualTo("TRANSCRIPT");
+        assertThat(check.at("/predictedType").asText()).isIn("CV", "TRANSCRIPT", "STUDENT_CONFIRMATION", "OTHER");
+        assertThat(check.at("/probabilities").size()).isEqualTo(4);
+        assertThat(check.at("/checks").toString()).as("the student's name is not in this file").contains("NAME_MISSING");
+        org.mockito.Mockito.verify(aiClient, org.mockito.Mockito.never()).generate(org.mockito.ArgumentMatchers.<AiPrompt>argThat(
+                prompt -> prompt.user().contains("Nguyen Van Test")));
+
+        call("GET", "/uit/student-documents/" + document + "/check", vng, null, 403, false);
+        call("GET", "/uit/student-documents/" + document + "/check", student, null, 403, false);
+        call("GET", "/uit/student-documents/" + UUID.randomUUID() + "/check", admin, null, 404, false);
+        call("POST", "/ai/feedback", admin, Map.of("feature", "DOCUMENT_CHECK", "subjectId", document, "helpful", true), 204, false);
+        call("POST", "/ai/feedback", vng, Map.of("feature", "DOCUMENT_CHECK", "subjectId", document, "helpful", true), 404, false);
+
+        call("PUT", "/uit/ai/features/DOCUMENT_CHECK", admin, Map.of("enabled", false), 200, false);
+        assertThat(call("GET", "/uit/student-documents/" + document + "/check", admin, null, 200, false).at("/data/available").asBoolean()).isFalse();
+        call("PUT", "/uit/ai/features/DOCUMENT_CHECK", admin, Map.of("enabled", true), 200, false);
+    }
+
     /** A repost of the same job is found across companies; an unrelated post is not. */
     @Test
     void uitFindsTheSameJobRepostedByEmbeddings() throws Exception {

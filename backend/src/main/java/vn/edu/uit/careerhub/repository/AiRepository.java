@@ -183,6 +183,10 @@ public class AiRepository {
                         row.getObject("created_at", OffsetDateTime.class))).single();
     }
 
+    public boolean studentDocumentExists(UUID documentId) {
+        return database.sql("SELECT count(*) FROM student_documents WHERE id=:id").param("id", documentId).query(Long.class).single() > 0;
+    }
+
     public boolean skillExists(UUID skillId) {
         return database.sql("SELECT count(*) FROM skills WHERE id=:id").param("id", skillId).query(Long.class).single() > 0;
     }
