@@ -80,7 +80,7 @@ public class TextIntelligenceService {
             Map<UUID, float[]> categoryVectors = labelVectors("CATEGORY", categories);
             List<Map<String, Object>> skillItems = new ArrayList<>();
             for (NamedRef skill : skills) {
-                double[] features = features(text, skill.name(), post, skillVectors.get(skill.id()), models.skillReference());
+                double[] features = features(text, skill.name(), post, skillVectors.get(skill.id()), models.skillReference(), models.postReference());
                 double probability = models.skillProbability(features);
                 if (probability >= models.skillThreshold()) skillItems.add(item(skill, probability, features[2] == 1));
             }
@@ -88,7 +88,7 @@ public class TextIntelligenceService {
             List<Map<String, Object>> categoryItems = new ArrayList<>();
             boolean byCosine = "embedding_cosine".equals(models.categoryMethod());
             for (NamedRef category : categories) {
-                double[] features = features(text, category.name(), post, categoryVectors.get(category.id()), models.categoryReference());
+                double[] features = features(text, category.name(), post, categoryVectors.get(category.id()), models.categoryReference(), models.postReference());
                 categoryItems.add(item(category, byCosine ? features[0] : models.categoryProbability(features), features[2] == 1));
             }
             categoryItems.sort(Comparator.comparingDouble((Map<String, Object> item) -> -(double) item.get("probability")));
@@ -249,12 +249,13 @@ public class TextIntelligenceService {
         return result;
     }
 
-    static double[] features(String text, String label, List<float[]> post, float[] labelVector, float[][] reference) {
+    static double[] features(String text, String label, List<float[]> post, float[] labelVector, float[][] reference, float[][] posts) {
         double[] mention = TextFeatures.mention(text, label);
         double full = labelVector == null ? 0 : TextFeatures.dot(post.get(0), labelVector);
         double title = labelVector == null ? 0 : TextFeatures.dot(post.get(1), labelVector);
         double[] relative = TextFeatures.relative(full, post.get(0), reference);
-        return new double[] {full, title, mention[0], mention[1], relative[0], relative[1]};
+        double z = labelVector == null ? 0 : TextFeatures.labelZ(full, labelVector, posts);
+        return new double[] {full, title, mention[0], mention[1], relative[0], relative[1], z};
     }
 
     private static Map<String, Object> item(NamedRef ref, double probability, boolean mentioned) {

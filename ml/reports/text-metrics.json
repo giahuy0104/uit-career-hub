@@ -24,7 +24,7 @@
       },
       "implied_only_recall": 0.27631578947368424
     },
-    "logistic_regression": {
+    "logistic_regression_without_label_z": {
       "all": {
         "precision": 0.7218045112781954,
         "recall": 0.6713286713286714,
@@ -32,24 +32,55 @@
       },
       "implied_only_recall": 0.3815789473684211
     },
+    "logistic_regression": {
+      "all": {
+        "precision": 0.7520661157024794,
+        "recall": 0.6363636363636364,
+        "f1": 0.6893939393939394
+      },
+      "implied_only_recall": 0.3157894736842105
+    },
     "thresholds": {
-      "logistic_regression": 0.741,
+      "logistic_regression": 0.81,
       "embedding_cosine": 0.782
     },
     "implied_share_of_true_skills": 0.5314685314685315,
     "coefficients": {
-      "cos_full": 3.26,
-      "cos_title": 0.703,
-      "exact_mention": 3.526,
-      "token_share": 0.107,
-      "cos_vs_reference": 2.718,
-      "share_below": 5.818
+      "cos_full": 0.048,
+      "cos_title": -0.547,
+      "exact_mention": 3.032,
+      "token_share": 0.145,
+      "cos_vs_reference": 1.501,
+      "share_below": 4.306,
+      "label_z": 0.825
+    },
+    "validation_f1": {
+      "with_label_z": 0.7345454545454545,
+      "without_label_z": 0.701492537313433
+    },
+    "false_positives_test": {
+      "without_label_z": {
+        "Kiểm thử tự động": 9,
+        "Vue.js": 6,
+        "Java": 5,
+        "Docker": 2,
+        "Kotlin": 2,
+        "Machine Learning": 2
+      },
+      "with_label_z": {
+        "Vue.js": 8,
+        "TypeScript": 5,
+        "Kubernetes": 5,
+        "MongoDB": 3,
+        "Flutter": 2,
+        "PostgreSQL": 1
+      }
     }
   },
   "category_accuracy": {
     "keyword_exact": 0.34,
     "embedding_cosine": 0.78,
-    "logistic_regression": 0.72,
+    "logistic_regression": 0.78,
     "chosen_on_validation": "embedding_cosine"
   },
   "search": {

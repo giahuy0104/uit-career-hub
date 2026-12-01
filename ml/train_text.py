@@ -29,9 +29,12 @@ CACHE = os.path.join(HERE, "data", "text-embeddings.json")
 RESOURCES = os.path.join(ROOT, "backend", "src", "main", "resources", "ml")
 REPORT_DIR = os.path.join(HERE, "reports")
 SEED = 20261128
-TAG_FEATURES = ["cos_full", "cos_title", "exact_mention", "token_share", "cos_vs_reference", "share_below"]
-# The last two compare the label with a fixed reference set (the training labels), shipped with the model,
-# so they mean the same thing at runtime whatever skills UIT has in its taxonomy.
+TAG_FEATURES = ["cos_full", "cos_title", "exact_mention", "token_share", "cos_vs_reference", "share_below", "label_z"]
+# cos_vs_reference / share_below compare the post with a fixed set of reference labels; label_z compares the label
+# with a fixed set of reference posts (how unusually close this post is, for this label). Some labels (Java, Python,
+# "Kiểm thử tự động") are close to almost every IT post; label_z stops them being suggested everywhere. Both
+# reference sets ship with the model, so a skill UIT adds later gets the same treatment.
+POST_REFERENCE_SIZE = 40
 from generate_jobs import CATEGORIES, SKILLS  # noqa: E402
 
 
@@ -86,15 +89,23 @@ def relative(cos, reference_cos):
     return [cos - float(np.mean(reference_cos)), float(np.mean(reference_cos < cos))]
 
 
-def pair_rows(jobs, labels, job_vectors, title_vectors, label_vectors, truth, reference_vectors):
+def label_prior(label_vector, post_reference):
+    """Mean and spread of a label's similarity to the reference posts."""
+    cos = post_reference @ label_vector
+    return float(np.mean(cos)), max(float(np.std(cos)), 1e-6)
+
+
+def pair_rows(jobs, labels, job_vectors, title_vectors, label_vectors, truth, reference_vectors, post_reference):
     rows, ys = [], []
+    priors = [label_prior(v, post_reference) for v in label_vectors]
     for j, job in enumerate(jobs):
         text = job_text(job)
         reference_cos = reference_vectors @ job_vectors[j]
         for l, label in enumerate(labels):
             cos = float(job_vectors[j] @ label_vectors[l])
+            mean, sd = priors[l]
             rows.append([cos, float(title_vectors[j] @ label_vectors[l]), *mention_features(text, label),
-                         *relative(cos, reference_cos)])
+                         *relative(cos, reference_cos), (cos - mean) / sd])
             ys.append(1 if label in truth(job) else 0)
     return np.array(rows), np.array(ys)
 
@@ -150,9 +161,13 @@ def main():
     report = {"jobs": len(jobs), "skills": len(SKILLS), "categories": len(CATEGORIES),
               "split": {"train": len(train), "valid": len(valid), "test": len(test)}}
 
+    # Reference posts for label_z: the first training posts, rounded as shipped so Java computes the same priors.
+    post_reference = np.round(full[train[:POST_REFERENCE_SIZE]], 6)
+
     # ---- skill tagging ------------------------------------------------------------------
     def skill_pairs(idx):
-        return pair_rows(split(idx), SKILLS, full[idx], titles[idx], skill_vectors, lambda job: job["skills"], skill_vectors)
+        return pair_rows(split(idx), SKILLS, full[idx], titles[idx], skill_vectors, lambda job: job["skills"], skill_vectors,
+                         post_reference)
     x_train, y_train = skill_pairs(train)
     x_valid, y_valid = skill_pairs(valid)
     x_test, y_test = skill_pairs(test)
@@ -160,9 +175,17 @@ def main():
     tagger = LogisticRegression(max_iter=2000, class_weight="balanced").fit(x_train, y_train)
     threshold = best_threshold(tagger.predict_proba(x_valid)[:, 1], y_valid)
     cos_threshold = best_threshold(x_valid[:, 0], y_valid)
+    # The previous model (without label_z), kept for comparison; the deployed one must beat it on validation.
+    six = slice(0, 6)
+    previous = LogisticRegression(max_iter=2000, class_weight="balanced").fit(x_train[:, six], y_train)
+    previous_threshold = best_threshold(previous.predict_proba(x_valid[:, six])[:, 1], y_valid)
+    valid_f1 = {"with_label_z": prf(tagger.predict_proba(x_valid)[:, 1] >= threshold, y_valid)["f1"],
+                "without_label_z": prf(previous.predict_proba(x_valid[:, six])[:, 1] >= previous_threshold, y_valid)["f1"]}
+    assert valid_f1["with_label_z"] >= valid_f1["without_label_z"], valid_f1
     methods = {
         "keyword_exact": x_test[:, 2] == 1,
         "embedding_cosine": x_test[:, 0] >= cos_threshold,
+        "logistic_regression_without_label_z": previous.predict_proba(x_test[:, six])[:, 1] >= previous_threshold,
         "logistic_regression": tagger.predict_proba(x_test)[:, 1] >= threshold,
     }
     report["skill_tagging"] = {name: {"all": prf(p, y_test), "implied_only_recall": prf(p, y_test, implied_test)["recall"]}
@@ -170,10 +193,20 @@ def main():
     report["skill_tagging"]["thresholds"] = {"logistic_regression": threshold, "embedding_cosine": cos_threshold}
     report["skill_tagging"]["implied_share_of_true_skills"] = float(((y_test == 1) & implied_test).sum() / max(1, y_test.sum()))
     report["skill_tagging"]["coefficients"] = dict(zip(TAG_FEATURES, np.round(tagger.coef_[0], 3).tolist()))
+    report["skill_tagging"]["validation_f1"] = valid_f1
+    # False positives per skill on test, before and after label_z (generic skills were suggested everywhere).
+    n_skills = len(SKILLS)
+    def false_positives(predicted):
+        wrong = (predicted & (y_test == 0)).reshape(-1, n_skills).sum(0)
+        return {SKILLS[i]: int(wrong[i]) for i in np.argsort(-wrong)[:6]}
+    report["skill_tagging"]["false_positives_test"] = {
+        "without_label_z": false_positives(methods["logistic_regression_without_label_z"]),
+        "with_label_z": false_positives(methods["logistic_regression"])}
 
     # ---- category tagging: one label per post ---------------------------------------------
     def category_pairs(idx):
-        return pair_rows(split(idx), CATEGORIES, full[idx], titles[idx], category_vectors, lambda job: [job["category"]], category_vectors)
+        return pair_rows(split(idx), CATEGORIES, full[idx], titles[idx], category_vectors, lambda job: [job["category"]], category_vectors,
+                         post_reference)
     cx_train, cy_train = category_pairs(train)
     cx_valid, cy_valid = category_pairs(valid)
     cx_test, cy_test = category_pairs(test)
@@ -220,8 +253,9 @@ def main():
         "categoryTagger": {"type": "logistic", "features": TAG_FEATURES, "coef": category_model.coef_[0].tolist(),
                            "intercept": float(category_model.intercept_[0]), "method": category_method},
         "skillReference": np.round(skill_vectors, 6).tolist(), "categoryReference": np.round(category_vectors, 6).tolist(),
+        "postReference": post_reference.tolist(),
         "search": {"alpha": best_alpha}, **meta,
-        "version": f"gemini-generated-{SEED}", "test": {"skillF1": report["skill_tagging"]["logistic_regression"]["all"]["f1"],
+        "version": f"gemini-generated-{SEED}-label-z", "test": {"skillF1": report["skill_tagging"]["logistic_regression"]["all"]["f1"],
                                                         "searchMrr": report["search"]["hybrid"]["mrr"]}})
     os.makedirs(REPORT_DIR, exist_ok=True)
     json.dump(report, open(os.path.join(REPORT_DIR, "text-metrics.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
@@ -231,11 +265,13 @@ def main():
              for i in test[:12] for label in ("Java", "Spring Boot", "HTML/CSS", "Vue.js", "CI/CD", "Kiểm thử tự động")]
     keyword_cases = [{"query": jobs[i]["query"], "text": job_text(jobs[j]), "score": keyword_score(jobs[i]["query"], job_text(jobs[j]))}
                      for i in test[:6] for j in test[:6]]
-    probe = [[0.71, 0.55, 1.0, 1.0, 0.08, 0.95], [0.62, 0.48, 0.0, 0.0, -0.01, 0.4], [0.58, 0.60, 0.0, 0.5, 0.03, 0.7]]
+    probe = [[0.71, 0.55, 1.0, 1.0, 0.08, 0.95, 2.1], [0.62, 0.48, 0.0, 0.0, -0.01, 0.4, -0.7], [0.58, 0.60, 0.0, 0.5, 0.03, 0.7, 0.4]]
     # Reference-relative features from a real post, replayed with the shipped reference vectors.
     i = int(test[0])
     reference_cases = [{"job": full[i].tolist(), "label": skill_vectors[s].tolist(),
-                        "relative": relative(float(full[i] @ skill_vectors[s]), np.round(skill_vectors, 6) @ full[i])}
+                        "relative": relative(float(full[i] @ skill_vectors[s]), np.round(skill_vectors, 6) @ full[i]),
+                        "labelZ": (float(full[i] @ skill_vectors[s]) - label_prior(skill_vectors[s], post_reference)[0])
+                                  / label_prior(skill_vectors[s], post_reference)[1]}
                        for s in (0, 5, 10)]
     write(os.path.join(ROOT, "backend", "src", "test", "resources", "ml", "text-cases.json"), {
         "mention": cases, "keyword": keyword_cases,
