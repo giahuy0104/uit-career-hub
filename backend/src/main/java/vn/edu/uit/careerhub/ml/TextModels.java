@@ -16,6 +16,7 @@ public class TextModels {
     private final JsonNode json;
     private final float[][] skillReference;
     private final float[][] categoryReference;
+    private final float[][] postReference;
 
     public TextModels(ObjectMapper mapper) {
         JsonNode loaded = null;
@@ -31,11 +32,15 @@ public class TextModels {
         this.json = loaded;
         this.skillReference = loaded == null ? new float[0][] : vectors(loaded.path("skillReference"));
         this.categoryReference = loaded == null ? new float[0][] : vectors(loaded.path("categoryReference"));
+        this.postReference = loaded == null ? new float[0][] : vectors(loaded.path("postReference"));
     }
 
     public float[][] skillReference() { return skillReference; }
 
     public float[][] categoryReference() { return categoryReference; }
+
+    /** Reference posts for label_z. */
+    public float[][] postReference() { return postReference; }
 
     /** "embedding_cosine" or "logistic_regression", whichever won on the validation split. */
     public String categoryMethod() { return json.path("categoryTagger").path("method").asText("logistic_regression"); }

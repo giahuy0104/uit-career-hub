@@ -33,8 +33,8 @@ class TextParityTest {
     @Test void skillTaggerMatchesPython() throws Exception {
         assertThat(models.available()).isTrue();
         for (JsonNode c : cases().path("tagger")) {
-            double[] features = new double[6];
-            for (int i = 0; i < 6; i++) features[i] = c.path("features").get(i).asDouble();
+            double[] features = new double[TextFeatures.TAG_FEATURES.size()];
+            for (int i = 0; i < features.length; i++) features[i] = c.path("features").get(i).asDouble();
             assertThat(models.skillProbability(features)).isCloseTo(c.path("probability").asDouble(), within(1e-9));
         }
     }
@@ -46,6 +46,8 @@ class TextParityTest {
             double[] relative = TextFeatures.relative(cos, post, models.skillReference());
             assertThat(relative[0]).isCloseTo(c.path("relative").get(0).asDouble(), within(1e-4));
             assertThat(relative[1]).isCloseTo(c.path("relative").get(1).asDouble(), within(1e-9));
+            assertThat(TextFeatures.labelZ(cos, floats(c.path("label")), models.postReference()))
+                    .isCloseTo(c.path("labelZ").asDouble(), within(1e-3));
         }
     }
 

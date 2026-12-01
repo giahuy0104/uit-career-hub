@@ -307,10 +307,15 @@ khác (ví dụ "SpringBoot") có thể bị bỏ sót.
 8 nhóm ngành. 53% số kỹ năng đúng được nhắc **gián tiếp** (không ghi đúng tên), để so cách hiểu nghĩa với cách khớp
 từ khóa. Mỗi tin kèm một câu sinh viên có thể gõ để tìm. Chia 152 / 51 / 50 tin (train / validation / test).
 
-**Đặc trưng của cặp (tin, nhãn) — 6:** độ giống ngữ nghĩa của cả tin và của tiêu đề với tên nhãn, có nhắc đúng tên,
-tỉ lệ từ của nhãn xuất hiện, độ giống so với trung bình **bộ 30 nhãn tham chiếu** và tỉ lệ nhãn tham chiếu kém giống hơn.
-Bộ tham chiếu được lưu cùng mô hình, nên hai đặc trưng cuối có cùng ý nghĩa dù danh mục kỹ năng của UIT có 5 hay 50 mục,
+**Đặc trưng của cặp (tin, nhãn) — 7:** độ giống ngữ nghĩa của cả tin và của tiêu đề với tên nhãn, có nhắc đúng tên,
+tỉ lệ từ của nhãn xuất hiện, độ giống so với trung bình **bộ 30 nhãn tham chiếu**, tỉ lệ nhãn tham chiếu kém giống hơn,
+và `label_z`: tin này giống nhãn hơn mức nhãn đó thường giống một tin bao nhiêu (z-score trên **40 tin tham chiếu**).
+Hai bộ tham chiếu được lưu cùng mô hình, nên các đặc trưng có cùng ý nghĩa dù danh mục kỹ năng của UIT có 5 hay 50 mục,
 và kỹ năng UIT thêm sau vẫn được gợi ý mà không phải huấn luyện lại.
+
+**Vì sao thêm `label_z` (1/12/2026):** khi chạy thật, tin Backend chỉ nói Java vẫn được gợi ý Python 75%. Nguyên nhân:
+vài nhãn chung (Java, Python, "Kiểm thử tự động", Node.js, Docker) giống **mọi** tin CNTT (cosine trung bình ~0,765 so với
+~0,745 của Kotlin, Vue.js), nên đặc trưng so theo từng tin không đủ. `label_z` chuẩn hóa theo từng nhãn.
 
 ### Kết quả (tập test)
 
@@ -318,7 +323,13 @@ và kỹ năng UIT thêm sau vẫn được gợi ý mà không phải huấn lu
 |---|---|---|---|---|
 | Khớp từ khóa (cách hiện tại) | 1,000 | 0,469 | 0,638 | 0% |
 | Chỉ độ giống embedding | 0,567 | 0,559 | 0,563 | 28% |
-| **Logistic Regression (đang dùng)** | 0,722 | 0,671 | **0,696** | **38%** |
+| Logistic Regression 6 đặc trưng (bản trước) | 0,722 | 0,671 | 0,696 | 38% |
+| **Logistic Regression 7 đặc trưng, thêm `label_z` (đang dùng)** | **0,752** | 0,636 | 0,689 | 32% |
+
+Chọn bản mới vì F1 trên validation cao hơn (0,735 so với 0,701) và precision cao hơn: gợi ý sai các nhãn chung trên tập
+test giảm hẳn ("Kiểm thử tự động" 9 → 0, Java 5 → 0). Đổi lại recall giảm nhẹ và vài nhãn hẹp (Vue.js, TypeScript,
+Kubernetes) bị gợi ý sai thêm vài lần; F1 trên test gần như không đổi. Thử trên local với Gemini thật: tin Backend Java
+không còn gợi ý Python, vẫn suy ra được Spring Boot (86%).
 
 Thử thêm: không có hai đặc trưng tham chiếu F1 0,658 (gián tiếp 9%); LightGBM với cùng đặc trưng ngang Logistic
 Regression (0,71), nên giữ mô hình đơn giản hơn.

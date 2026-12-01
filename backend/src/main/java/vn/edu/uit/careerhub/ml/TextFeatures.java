@@ -7,7 +7,7 @@ import java.util.Set;
 /** Java twin of the text helpers in ml/train_text.py; TextParityTest keeps them identical. */
 public final class TextFeatures {
     public static final List<String> TAG_FEATURES = List.of("cos_full", "cos_title", "exact_mention", "token_share",
-            "cos_vs_reference", "share_below");
+            "cos_vs_reference", "share_below", "label_z");
 
     private TextFeatures() {}
 
@@ -62,6 +62,23 @@ public final class TextFeatures {
             if (value < cos) below++;
         }
         return reference.length == 0 ? new double[] {0, 0} : new double[] {cos - sum / reference.length, (double) below / reference.length};
+    }
+
+    /**
+     * label_z: how much closer this post is to the label than the label usually is to a post (z-score over the
+     * reference posts shipped with the model). Labels close to every IT post (Java, Python) get a low score unless
+     * the post is unusually close to them.
+     */
+    public static double labelZ(double cos, float[] label, float[][] posts) {
+        if (posts.length == 0) return 0;
+        double[] values = new double[posts.length];
+        double mean = 0;
+        for (int i = 0; i < posts.length; i++) { values[i] = dot(posts[i], label); mean += values[i]; }
+        mean /= posts.length;
+        double variance = 0;
+        for (double value : values) variance += (value - mean) * (value - mean);
+        double sd = Math.max(Math.sqrt(variance / posts.length), 1e-6);
+        return (cos - mean) / sd;
     }
 
     public static double dot(float[] a, float[] b) {
