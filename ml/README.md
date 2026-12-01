@@ -119,6 +119,32 @@ Giới hạn: mô hình học sở thích của sinh viên (có chọn tin hay k
 hồ sơ khai báo hợp với tin, không phải "ứng viên giỏi hơn". Khi có đủ hồ sơ được nhận / không nhận thật, có thể huấn
 luyện mô hình riêng với nhãn là kết quả tuyển dụng; đánh giá "Thứ tự này hợp lý?" của doanh nghiệp được lưu để đo việc đó.
 
+## Dự báo số sinh viên có chỗ thực tập (Đợt D)
+
+`PLACEMENT_FORECAST`, khung đầu trang Báo cáo tuyển dụng. Với mỗi sinh viên đã nộp hồ sơ trong 120 ngày mà chưa có
+chỗ, mô hình cho xác suất có chỗ trước ngày UIT chọn. Báo cáo cộng các xác suất (cộng số đã có chỗ) thành số dự kiến,
+khoảng 90% tính từ phương sai tổng các biến Bernoulli độc lập, và liệt kê 10 sinh viên khả năng thấp nhất để hỗ trợ trước.
+
+- **12 đặc trưng** (`PlacementForecastFeatures`): số hồ sơ, còn đang xét, đã chuyển doanh nghiệp, đã phỏng vấn, có offer,
+  không đạt, giai đoạn xa nhất, số tuần từ hồ sơ đầu, số tuần còn lại, GPA, số kỹ năng, có CV đã xác minh.
+- **Dữ liệu** (`ml/train_forecast.py`): mô phỏng mùa tuyển 16 tuần (6.000 sinh viên, 0,330 có chỗ):
+  mỗi sinh viên có "mức sẵn sàng" ẩn quyết định GPA, kỹ năng, tốc độ nộp hồ sơ và khả năng qua từng vòng; chụp lại
+  tại một tuần ngẫu nhiên. Có `--data` để huấn luyện lại bằng mùa tuyển thật.
+- **Chọn mô hình** theo Brier score trên validation (tổng xác suất cần xác suất đúng, không chỉ thứ tự): lightgbm.
+
+| Tập test | AUC | Brier |
+|---|---|---|
+| "Đã có phỏng vấn thì có chỗ" | 0,666 | 0,297 |
+| Logistic Regression | 0,898 | 0,120 |
+| **LightGBM (đang dùng)** | **0,905** | **0,116** |
+
+Kiểm tra cả nhóm: 200 nhóm 150 sinh viên lấy từ tập test, khoảng 90% chứa đúng số thật
+**94%** số lần, sai số trung bình **2,102%** số sinh viên.
+
+Giới hạn: quy luật mô phỏng do nhóm đặt nên số liệu trên chỉ chứng minh cách làm, chưa phải độ chính xác với dữ liệu
+UIT; khoảng tin cậy giả định các sinh viên độc lập (thực tế cùng cạnh tranh một số vị trí). Kết quả chỉ dùng để lập kế
+hoạch hỗ trợ, không đánh giá sinh viên.
+
 ## Gợi ý giờ phỏng vấn (Đợt D)
 
 `INTERVIEW_SLOTS`, hàng nút "Giờ trống gợi ý" trong form mời phỏng vấn của doanh nghiệp. Đây là **quy tắc**, không

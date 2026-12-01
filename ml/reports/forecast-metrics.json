@@ -1,0 +1,42 @@
+{
+ "source": "simulated",
+ "rows": 6000,
+ "positive_rate": 0.32966666666666666,
+ "results": {
+  "baseline_has_interview": {
+   "auc": 0.6658957405147705,
+   "brier": 0.2975
+  },
+  "logistic_regression": {
+   "auc": 0.8976985726042169,
+   "brier": 0.11955260004194386
+  },
+  "lightgbm": {
+   "auc": 0.9046794744459263,
+   "brier": 0.11575440853152491
+  },
+  "cohorts": {
+   "intervalCoverage90": 0.94,
+   "meanAbsErrorShare": 0.021015655942262592
+  }
+ },
+ "validation_brier": {
+  "logistic_regression": 0.12912653004403535,
+  "lightgbm": 0.12399113570058513
+ },
+ "deployed": "lightgbm",
+ "logistic_coefficients": {
+  "applications": -0.299,
+  "active_applications": 0.064,
+  "forwarded": 0.294,
+  "interviews": 0.278,
+  "offers": 0.15,
+  "rejections": -0.41,
+  "best_stage": 0.6,
+  "weeks_since_first": 0.142,
+  "weeks_left": 0.765,
+  "gpa": 0.715,
+  "skills": 0.573,
+  "has_verified_cv": 0.554
+ }
+}

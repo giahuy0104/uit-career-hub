@@ -16,6 +16,7 @@ import {
 
 import { useAuth } from "../auth/AuthContext.jsx";
 import { EmptyHint, MetricCard, Panel, Status } from "../shared/WorkspaceShell.jsx";
+import { PlacementForecast } from "./PlacementForecast.jsx";
 
 const emptyFilters = {
   fromDate: "",
@@ -165,6 +166,7 @@ export function AdminReports() {
   return (
     <>
       {message && <div className="toast" role="status"><CheckCircle weight="fill" />{message}</div>}
+      <PlacementForecast />
       <div className="metric-grid report-metrics">
         <MetricCard label="Tổng hồ sơ" value={summary.totalApplications.toLocaleString("vi-VN")} helper="Theo bộ lọc đang áp dụng" Icon={FileText} />
         <MetricCard label="Sinh viên" value={summary.uniqueStudents.toLocaleString("vi-VN")} helper="Không tính trùng sinh viên" Icon={UsersThree} tone="green" />

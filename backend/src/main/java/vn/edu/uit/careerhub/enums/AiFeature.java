@@ -33,7 +33,9 @@ public enum AiFeature {
     /** Type of an uploaded document predicted from its text on the server, before UIT verifies it. */
     DOCUMENT_CHECK(Kind.MODEL),
     /** Free interview times that avoid the student's and the company's booked interviews. */
-    INTERVIEW_SLOTS(Kind.RULES);
+    INTERVIEW_SLOTS(Kind.RULES),
+    /** Expected number of students placed by the end of term, from where their applications stand. */
+    PLACEMENT_FORECAST(Kind.MODEL);
 
     /** LLM and EMBEDDING call Gemini and can have a per-user daily limit; MODEL and RULES run only in the backend. */
     public enum Kind { LLM, MODEL, EMBEDDING, RULES }
