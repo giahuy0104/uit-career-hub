@@ -1,0 +1,46 @@
+{
+ "classes": [
+  "CV",
+  "TRANSCRIPT",
+  "STUDENT_CONFIRMATION",
+  "OTHER"
+ ],
+ "cases": [
+  {
+   "text": "TRẦN THỊ BÍCH NGỌC. Frontend Intern. Contact: 0988765432 | ngoc.tran@devmail.io | Ha Noi, Vietnam. Objective: Apply skills in ReactJS to build responsive web interfaces at Vingroup IT. Education: Hanoi University of Science and Technology, Major in IT (2021-2025). Skills: HTML5, CSS3, JavaScript (ES6+), ReactJS, TailwindCSS, Git. Projects: E-commerce Landing Page (React, Tailwind) - Designed user-friendly UI and integrated payment gateway; Portfolio Website - Personal showcase with dark mode. Experience: Freelance Web Developer (2023-Present), completed 5 projects for small local businesses. Activities: Volunteer teacher for Basic Computer Skills program at Green Summer Campaign.",
+   "probabilities": [
+    0.994306908698501,
+    0.0024323849512373923,
+    0.0004020048707506072,
+    0.0028587014795111725
+   ]
+  },
+  {
+   "text": "TRUONG DAI HOC CONG NGHE THONG TIN - DHQG. GIAY CHUNG NHAN KET QUA HOC TAP. Ho ten: Pham Minh Quan. Ma sinh vien: SEV65432. Khoa: He thong thong tin. Hoc ky 1, Nam hoc 2022-2023. Thong tin cac mon: IS201 - He thong thong tin quan ly - 3 tin chi - Diem 10: 6.8 - Diem 4: 2.0. IS207 - Phan tich thiet ke he thong - 4 tin chi - Diem 10: 7.2 - Diem 4: 2.5. MAI202 - Xac suat thong ke - 3 tin chi - Diem 10: 5.5 - Diem 4: 1.5. PRF192 - Ky thuat lap trinh - 3 tin chi - Diem 10: 8.0 - Diem 4: 3.0. Tong ket: DTB hoc ky: 6.85 (he 10), 2.25 (he 4). So tin chi tich luy: 45. Xep loai: Trung binh.",
+   "probabilities": [
+    0.0005112067428852028,
+    0.9990298691132542,
+    4.529895319934084e-05,
+    0.00041362519066112587
+   ]
+  },
+  {
+   "text": "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM Độc lập - Tự do - Hạnh phúc TRƯỜNG CAO ĐẲNG CÔNG NGHỆ BÁCH KHOA VIỆT PHÒNG CÔNG TÁC CHÍNH TRỊ VÀ HỌC SINH SINH VIÊN GIẤY XÁC NHẬN SINH VIÊN Xác nhận em: Hoàng Minh Tuấn, Mã số sinh viên: CDV2023045, Ngày sinh: 10/12/2005, Nơi sinh: Hải Phòng. Hiện là học sinh sinh viên đang theo học hệ Cao đẳng chính quy tại trường. Ngành: Kỹ thuật Điện - Điện tử, Khóa học: 2023 - 2026, Lớp: D16-EE02. Lý do cấp giấy: Xin tạm hoãn nghĩa vụ quân sự năm học 2023 - 2024 theo quy định hiện hành của Nhà nước. Đề nghị Ban chỉ huy Quân sự các cấp tạo điều kiện cho sinh viên trên theo quy định. Đà Nẵng, ngày 18 tháng 11 năm 2023 K.T TRƯỞNG PHÒNG PHÓ TRƯỞNG PHÒNG (Đã ký, đóng dấu) Thầy Nguyễn Đình Phúc",
+   "probabilities": [
+    0.0006337843468010835,
+    0.0003290038870367307,
+    0.9968850120734982,
+    0.0021521996926639076
+   ]
+  },
+  {
+   "text": "TRƯỜNG ĐẠI HỌC KINH TẾ QUỐC DÂN. VIỆN ĐÀO TẠO QUỐC TẾ. THỜI KHÓA BIỂU HỌC KỲ I - NĂM HỌC 2023 - 2024. Họ và tên sinh viên: Ngô Bảo Châu. Mã sinh viên: CQ651234. Ngành: Quản trị Kinh doanh Quốc tế. Lớp học phần: 1. STT | Tên học phần | Mã HP | Số tín chỉ | Thứ | Tiết học | Phòng học | Giảng viên. 1 | Kinh tế vi mô nâng cao | ECO101 | 3 | Thứ Hai | 1 - 3 | A2-301 | TS. Trần Minh Tâm. 2 | Nguyên lý kế toán | ACC202 | 3 | Thứ Tư | 4 - 6 | B1-204 | ThS. Lê Hoài Nam. 3 | Quản trị học đại cương | MGT101 | 3 | Thứ Sáu | 7 - 9 | A1-502 | PGS.TS Nguyễn Thị Thu. Chú ý: Sinh viên có mặt đúng giờ và mang theo tài liệu học tập đầy đủ theo yêu cầu của từng bộ môn.",
+   "probabilities": [
+    0.0014338441951435073,
+    0.03772743745698617,
+    0.0034678829465240525,
+    0.9573708354013464
+   ]
+  }
+ ]
+}

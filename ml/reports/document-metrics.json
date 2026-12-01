@@ -1,0 +1,66 @@
+{
+ "rows": {
+  "train": 72,
+  "val": 24,
+  "test": 24
+ },
+ "chosenC": 10.0,
+ "validation": {
+  "macroF1": 0.958042,
+  "logLoss": 0.08285166985018319
+ },
+ "test": {
+  "keywords": {
+   "accuracy": 0.625,
+   "macroF1": 0.6038461538461539,
+   "perClass": {
+    "CV": {
+     "precision": 1.0,
+     "recall": 0.6666666666666666,
+     "f1": 0.8
+    },
+    "TRANSCRIPT": {
+     "precision": 0.5714285714285714,
+     "recall": 0.6666666666666666,
+     "f1": 0.6153846153846153
+    },
+    "STUDENT_CONFIRMATION": {
+     "precision": 0.6666666666666666,
+     "recall": 1.0,
+     "f1": 0.8
+    },
+    "OTHER": {
+     "precision": 0.25,
+     "recall": 0.16666666666666666,
+     "f1": 0.2
+    }
+   }
+  },
+  "logisticRegression": {
+   "accuracy": 0.9583333333333334,
+   "macroF1": 0.958041958041958,
+   "perClass": {
+    "CV": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "TRANSCRIPT": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "STUDENT_CONFIRMATION": {
+     "precision": 0.8571428571428571,
+     "recall": 1.0,
+     "f1": 0.923076923076923
+    },
+    "OTHER": {
+     "precision": 1.0,
+     "recall": 0.8333333333333334,
+     "f1": 0.9090909090909091
+    }
+   }
+  }
+ }
+}

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: UIT Career Hub API
-  version: 1.18.0
+  version: 1.19.0
   description: Contract cho happy flow tuyển dụng, kế hoạch và nhật ký thực tập hằng tuần của một trường UIT.
 servers:
   - url: http://localhost:3000/api/v1
@@ -294,7 +294,7 @@ paths:
               type: object
               required: [feature, subjectId, helpful]
               properties:
-                feature: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, LOG_FEEDBACK] }
+                feature: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, LOG_FEEDBACK, DOCUMENT_CHECK] }
                 subjectId: { type: string, format: uuid }
                 helpful: { type: boolean }
                 modelVersion: { type: string, maxLength: 80 }
@@ -311,7 +311,7 @@ paths:
       operationId: updateAiFeature
       description: Bật/tắt từng chức năng AI và hạn mức riêng mỗi người/ngày (chỉ chức năng Gemini). Trả về trang thống kê.
       parameters:
-        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, DUPLICATE_JOBS, LOG_FEEDBACK] } }
+        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, DUPLICATE_JOBS, LOG_FEEDBACK, DOCUMENT_CHECK] } }
       requestBody:
         required: true
         content:
@@ -402,6 +402,41 @@ paths:
         '200': { description: AiSuggestion }
         '403': { description: Không phải UIT }
         '404': { description: Không có kỳ thực tập }
+  /uit/student-documents/{documentId}/check:
+    get:
+      tags: [UIT]
+      operationId: checkStudentDocument
+      description: Đọc PDF sinh viên tải lên ngay trên máy chủ (PDFBox) và đoán loại tài liệu (CV, TRANSCRIPT, STUDENT_CONFIRMATION, OTHER) bằng mô hình Logistic Regression trong backend (DOCUMENT_CHECK); kiểm tra tệp có họ tên và MSSV của sinh viên. Không gửi cho dịch vụ AI, không lưu nội dung. Chức năng tắt, không phải PDF hoặc chưa bật kho lưu trữ thì available=false.
+      parameters:
+        - { name: documentId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Kết quả kiểm tra
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      available: { type: boolean }
+                      message: { type: string }
+                      declaredType: { type: string }
+                      readable: { type: boolean }
+                      predictedType: { type: string, enum: [CV, TRANSCRIPT, STUDENT_CONFIRMATION, OTHER] }
+                      confidence: { type: number }
+                      probabilities: { type: object, additionalProperties: { type: number } }
+                      checks:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            code: { type: string, enum: [UNREADABLE, TYPE_MISMATCH, TYPE_UNCERTAIN, NAME_MISSING, CODE_MISSING] }
+                            severity: { type: string, enum: [HIGH, MEDIUM, LOW] }
+                            message: { type: string }
+        '403': { description: Không phải UIT }
+        '404': { description: Không có tài liệu }
   /uit/applications/{applicationId}/profile-review:
     get:
       tags: [UIT]
