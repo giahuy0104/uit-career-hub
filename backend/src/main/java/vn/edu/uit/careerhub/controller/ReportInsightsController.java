@@ -18,16 +18,19 @@ import vn.edu.uit.careerhub.security.AuthContext;
 import vn.edu.uit.careerhub.security.AuthPrincipal;
 import vn.edu.uit.careerhub.service.ReportInsightsService;
 import vn.edu.uit.careerhub.service.SkillGapService;
+import vn.edu.uit.careerhub.service.StalledApplicationService;
 
 @RestController
 @RequestMapping("/api/v1")
 public class ReportInsightsController {
     private final ReportInsightsService service;
     private final SkillGapService skillGap;
+    private final StalledApplicationService stalled;
 
-    public ReportInsightsController(ReportInsightsService service, SkillGapService skillGap) {
+    public ReportInsightsController(ReportInsightsService service, SkillGapService skillGap, StalledApplicationService stalled) {
         this.service = service;
         this.skillGap = skillGap;
+        this.stalled = stalled;
     }
 
     /** Gemini's reading of the report for the given filters (REPORT_NARRATIVE). Only aggregates are sent. */
@@ -43,5 +46,12 @@ public class ReportInsightsController {
             @RequestParam(required = false) String faculty, @RequestParam(required = false) String cohort) {
         AuthContext.requireRole(principal, UserRole.UIT_ADMIN);
         return ApiEnvelope.of(skillGap.gap(faculty, cohort));
+    }
+
+    /** Applications waiting on companies, most likely to be left undecided for 14 more days first (STALLED_APPLICATIONS). */
+    @GetMapping("/uit/applications/stalled")
+    ApiEnvelope<Map<String, Object>> stalled(@AuthenticationPrincipal AuthPrincipal principal) {
+        AuthContext.requireRole(principal, UserRole.UIT_ADMIN);
+        return ApiEnvelope.of(stalled.assess());
     }
 }

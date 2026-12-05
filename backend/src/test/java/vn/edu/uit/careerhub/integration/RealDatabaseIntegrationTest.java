@@ -1044,6 +1044,30 @@ class RealDatabaseIntegrationTest {
         call("POST", "/ai/feedback", vng, Map.of("feature", "REJECTION_NOTE", "subjectId", result.at("/suggestionId").asText(), "helpful", true), 204, false);
     }
 
+    /** Stalled applications: the model scores every application waiting on a company, for UIT only. */
+    @Test
+    void uitSeesApplicationsLikelyToBeLeftUndecided() throws Exception {
+        String admin = login(ADMIN, ADMIN_PASSWORD), vng = login(VNG, COMPANY_PASSWORD);
+        String student = login(studentEmail(), STUDENT_PASSWORD);
+        String app = applicationAtCompany(student, vng, admin, "Tin hồ sơ chờ lâu");
+
+        JsonNode result = call("GET", "/uit/applications/stalled", admin, null, 200, false).at("/data");
+        assertThat(result.at("/available").asBoolean()).isTrue();
+        assertThat(result.at("/model/name").asText()).isEqualTo("stalled-applications");
+        assertThat(result.at("/waiting").asInt()).isPositive();
+        assertThat(result.at("/items")).isNotEmpty();
+        double previous = 1;
+        for (JsonNode item : result.at("/items")) {
+            assertThat(item.at("/probability").asDouble()).isBetween(0.0, previous);
+            assertThat(item.at("/level").asText()).isIn("HIGH", "MEDIUM", "LOW");
+            previous = item.at("/probability").asDouble();
+        }
+        call("GET", "/uit/applications/stalled", vng, null, 403, false);
+        call("GET", "/uit/applications/stalled", student, null, 403, false);
+        call("POST", "/ai/feedback", admin, Map.of("feature", "STALLED_APPLICATIONS", "subjectId", app, "helpful", true), 204, false);
+        call("POST", "/ai/feedback", vng, Map.of("feature", "STALLED_APPLICATIONS", "subjectId", app, "helpful", true), 404, false);
+    }
+
     /** Suggested interview times skip a booked interview; only the company that received the application asks. */
     @Test
     void companiesGetInterviewTimesThatAvoidBookedInterviews() throws Exception {

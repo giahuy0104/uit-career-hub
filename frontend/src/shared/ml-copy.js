@@ -37,6 +37,18 @@ export const riskFactorCopy = {
   plan_revisions: (v) => `Kế hoạch bị yêu cầu sửa ${whole(v)} lần`,
 };
 
+export const stalledFactorCopy = {
+  days_waiting: (v) => `Đã chờ doanh nghiệp ${whole(v)} ngày`,
+  opened: () => "Doanh nghiệp đã mở hồ sơ nhưng chưa quyết định",
+  company_waiting: (v) => `Doanh nghiệp đang tồn ${whole(v)} hồ sơ`,
+  company_answers: (v) => v < 3 ? "Doanh nghiệp ít lịch sử xử lý hồ sơ" : `Doanh nghiệp đã nhận ${whole(v)} hồ sơ gần đây`,
+  company_median_days: (v) => `Doanh nghiệp thường trả lời sau ${whole(v)} ngày`,
+  company_slow_share: (v) => `${percent(v)} hồ sơ trước đây phải chờ quá 14 ngày`,
+  days_since_company_action: (v) => v >= 90 ? "Doanh nghiệp chưa thao tác trên hệ thống" : `Doanh nghiệp không thao tác ${whole(v)} ngày`,
+  days_to_deadline: (v) => v < 0 ? "Tin đã quá hạn nhận hồ sơ" : `Còn ${whole(v)} ngày đến hạn tin`,
+  positions: (v) => `Tin tuyển ${whole(v)} vị trí`,
+};
+
 export function describeFactor(copy, factor) {
   const text = copy[factor.feature];
   return text ? text(factor.value) : factor.feature;

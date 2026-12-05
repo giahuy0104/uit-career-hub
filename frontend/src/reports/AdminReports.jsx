@@ -19,6 +19,7 @@ import { EmptyHint, MetricCard, Panel, Status } from "../shared/WorkspaceShell.j
 import { PlacementForecast } from "./PlacementForecast.jsx";
 import { ReportNarrative } from "./ReportNarrative.jsx";
 import { SkillGap } from "./SkillGap.jsx";
+import { StalledApplications } from "./StalledApplications.jsx";
 
 const emptyFilters = {
   fromDate: "",
@@ -177,6 +178,7 @@ export function AdminReports() {
       </div>
       <ReportNarrative filters={activeFilters(applied)} disabled={loading || summary.totalApplications === 0} />
       <SkillGap faculty={applied.faculty} cohort={applied.cohort} />
+      <StalledApplications />
 
       <Panel title="Bộ lọc báo cáo" className="report-filter-panel">
         <form className="report-filters" onSubmit={applyFilters}>

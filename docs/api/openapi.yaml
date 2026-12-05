@@ -294,7 +294,7 @@ paths:
               type: object
               required: [feature, subjectId, helpful]
               properties:
-                feature: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, LOG_FEEDBACK, DOCUMENT_CHECK, HELP_ASSISTANT, REPORT_NARRATIVE, JOB_DRAFT_REVIEW, INTERVIEW_QUESTIONS, REJECTION_NOTE] }
+                feature: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, LOG_FEEDBACK, DOCUMENT_CHECK, HELP_ASSISTANT, REPORT_NARRATIVE, JOB_DRAFT_REVIEW, INTERVIEW_QUESTIONS, REJECTION_NOTE, STALLED_APPLICATIONS] }
                 subjectId: { type: string, format: uuid }
                 helpful: { type: boolean }
                 modelVersion: { type: string, maxLength: 80 }
@@ -311,7 +311,7 @@ paths:
       operationId: updateAiFeature
       description: Bật/tắt từng chức năng AI và hạn mức riêng mỗi người/ngày (chỉ chức năng Gemini). Trả về trang thống kê.
       parameters:
-        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, DUPLICATE_JOBS, LOG_FEEDBACK, DOCUMENT_CHECK, INTERVIEW_SLOTS, PLACEMENT_FORECAST, HELP_ASSISTANT, REPORT_NARRATIVE, SKILL_GAP, JOB_DRAFT_REVIEW, INTERVIEW_QUESTIONS, LOG_SIMILARITY, SKILL_DUPLICATES, REJECTION_NOTE] } }
+        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, DUPLICATE_JOBS, LOG_FEEDBACK, DOCUMENT_CHECK, INTERVIEW_SLOTS, PLACEMENT_FORECAST, HELP_ASSISTANT, REPORT_NARRATIVE, SKILL_GAP, JOB_DRAFT_REVIEW, INTERVIEW_QUESTIONS, LOG_SIMILARITY, SKILL_DUPLICATES, REJECTION_NOTE, STALLED_APPLICATIONS] } }
       requestBody:
         required: true
         content:
@@ -490,6 +490,14 @@ paths:
         '400': { description: stage không hợp lệ }
         '403': { description: Không phải doanh nghiệp }
         '404': { description: Hồ sơ không thuộc doanh nghiệp }
+  /uit/applications/stalled:
+    get:
+      tags: [UIT]
+      operationId: stalledApplications
+      description: "Hồ sơ đang chờ doanh nghiệp (FORWARDED_TO_COMPANY, COMPANY_REVIEWING) xếp theo khả năng vẫn chưa được quyết định sau 14 ngày nữa (STALLED_APPLICATIONS, mô hình ml/train_stalled.py). Mỗi mục có probability, level HIGH|MEDIUM|LOW theo ngưỡng trong mô hình, tối đa 3 factors. Tối đa 30 mục. Không thay đổi hồ sơ."
+      responses:
+        '200': { description: "{available, model, horizonDays, waiting, items[{applicationId, studentName, studentCode, companyId, company, jobTitle, status, daysWaiting, probability, level, factors}]}" }
+        '403': { description: Không phải UIT }
   /help/ask:
     post:
       tags: [Auth]

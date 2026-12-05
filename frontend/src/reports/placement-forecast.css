@@ -26,3 +26,11 @@
 .skill-gap-legend i { display: inline-block; width: 14px; margin-left: 8px; }
 .skill-gap-panel i.demand { background: #1565d8; }
 .skill-gap-panel i.supply { background: #12b76a; }
+
+.stalled-panel { margin-top: 16px; }
+.stalled-hint { display: flex; gap: 6px; align-items: center; color: var(--muted); margin: 0 0 10px; }
+.stalled-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.stalled-list li { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.stalled-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.stalled-head span { color: var(--muted); flex: 1; }
+.stalled-list small { color: var(--muted); }
