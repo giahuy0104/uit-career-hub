@@ -37,7 +37,9 @@ public enum AiFeature {
     /** Expected number of students placed by the end of term, from where their applications stand. */
     PLACEMENT_FORECAST(Kind.MODEL),
     /** Answers about using the system, only from the help guide (embedding retrieval + Gemini). */
-    HELP_ASSISTANT(Kind.LLM);
+    HELP_ASSISTANT(Kind.LLM),
+    /** Short written reading of the application report (totals, faculties, companies) for UIT. */
+    REPORT_NARRATIVE(Kind.LLM);
 
     /** LLM and EMBEDDING call Gemini and can have a per-user daily limit; MODEL and RULES run only in the backend. */
     public enum Kind { LLM, MODEL, EMBEDDING, RULES }

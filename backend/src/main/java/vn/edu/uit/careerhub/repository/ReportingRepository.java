@@ -53,6 +53,39 @@ public class ReportingRepository {
         List<Map<String,Object>> counts=database.sql("SELECT a.status,count(*) count "+base+" GROUP BY a.status ORDER BY count(*) DESC,a.status").params(w.params()).query((r,n)->Map.<String,Object>of("status",r.getString("status"),"count",r.getLong("count"))).list();
         long total=((Number)totals.get("total")).longValue(),hired=((Number)totals.get("hired")).longValue();Map<String,Object> result=new LinkedHashMap<>();result.put("totalApplications",total);result.put("uniqueStudents",totals.get("students"));result.put("companyCount",totals.get("companies"));result.put("hiredCount",hired);result.put("hiredRate",total==0?0d:(double)hired/total);result.put("statusCounts",counts);return result;}
 
+    /** Groups behind the report totals, for REPORT_NARRATIVE: per faculty, per company (top 8) and per opportunity type. */
+    public Map<String, Object> breakdowns(ReportFilters filters) {
+        Where w = where(filters);
+        String base = """
+          FROM applications a JOIN student_profiles sp ON sp.id=a.student_profile_id JOIN job_posts j ON j.id=a.job_post_id
+          JOIN companies c ON c.id=j.company_id
+          """ + w.sql();
+        String counts = """
+          count(*) applications,count(DISTINCT a.student_profile_id) students,count(*) FILTER(WHERE a.status='HIRED') hired,
+          count(*) FILTER(WHERE a.status IN ('FORWARDED_TO_COMPANY','COMPANY_REVIEWING') AND a.last_transition_at<now()-interval '14 days') stalled
+          """;
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("faculties", group(w, "SELECT sp.faculty label," + counts + base + " GROUP BY sp.faculty ORDER BY count(*) DESC,sp.faculty LIMIT 8"));
+        result.put("companies", group(w, "SELECT c.name label," + counts + base + " GROUP BY c.name ORDER BY count(*) DESC,c.name LIMIT 8"));
+        result.put("opportunityTypes", group(w, "SELECT j.opportunity_type label," + counts + base + " GROUP BY j.opportunity_type ORDER BY count(*) DESC"));
+        result.put("waitingAtUitOver3Days", database.sql("SELECT count(*) " + base
+                + (w.sql().isEmpty() ? " WHERE " : " AND ") + "a.status='UIT_REVIEWING' AND a.last_transition_at<now()-interval '3 days'")
+                .params(w.params()).query(Long.class).single());
+        return result;
+    }
+
+    private List<Map<String, Object>> group(Where w, String sql) {
+        return database.sql(sql).params(w.params()).query((r, n) -> {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("label", r.getString("label"));
+            row.put("applications", r.getLong("applications"));
+            row.put("students", r.getLong("students"));
+            row.put("hired", r.getLong("hired"));
+            row.put("stalled", r.getLong("stalled"));
+            return row;
+        }).list();
+    }
+
     public Map<String,Object> filterOptions(){List<String> faculties=database.sql("SELECT DISTINCT faculty FROM student_profiles ORDER BY faculty").query(String.class).list();List<String> majors=database.sql("SELECT DISTINCT major FROM student_profiles ORDER BY major").query(String.class).list();List<String> cohorts=database.sql("SELECT DISTINCT cohort FROM student_profiles ORDER BY cohort").query(String.class).list();List<Map<String,Object>> companies=database.sql("""
       SELECT DISTINCT c.id,c.code,c.name FROM applications a JOIN job_posts j ON j.id=a.job_post_id JOIN companies c ON c.id=j.company_id ORDER BY c.name,c.id
       """).query((r,n)->Map.<String,Object>of("id",r.getObject("id",UUID.class),"code",r.getString("code"),"name",r.getString("name"))).list();return Map.of("faculties",faculties,"majors",majors,"cohorts",cohorts,"companies",companies);}
