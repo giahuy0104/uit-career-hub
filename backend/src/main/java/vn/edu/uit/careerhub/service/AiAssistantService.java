@@ -216,6 +216,17 @@ public class AiAssistantService {
         return run(principal, AiFeature.REPORT_NARRATIVE, viewId, prompt, AiInsightPrompts::normalizeReportNarrative);
     }
 
+    /**
+     * JOB_DRAFT_REVIEW: Gemini reads the post in the company's form and suggests fixes and a clearer rewrite.
+     * Emails and phone numbers are masked; nothing is saved to the post.
+     */
+    AiSuggestion reviewJobDraft(AuthPrincipal principal, String title, String opportunityType, String workMode, String location,
+            Integer positions, Object deadline, String description, String requirements, String benefits, List<String> skills) {
+        AiPrompt prompt = AiInsightPrompts.jobDraft(mask(title), opportunityType, workMode, mask(location), positions, deadline,
+                mask(description), mask(requirements), mask(benefits), skills);
+        return run(principal, AiFeature.JOB_DRAFT_REVIEW, principal.userId(), prompt, AiInsightPrompts::normalizeJobDraft);
+    }
+
     private static Integer number(Object value) { return value instanceof Number n ? n.intValue() : null; }
 
     private static String mask(Object value) { return value == null ? null : PiiMasker.mask(value.toString(), List.of()); }

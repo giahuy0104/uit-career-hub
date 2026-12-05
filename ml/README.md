@@ -254,6 +254,15 @@ trên máy chủ, không có mô hình và không gọi Gemini:
 Dưới 20 sinh viên khai báo kỹ năng thì trang ghi rõ tỉ lệ còn dao động. Kết quả phụ thuộc vào việc sinh viên tự khai báo
 kỹ năng, nên đây là tín hiệu để Phòng và khoa xem xét, không phải đánh giá năng lực.
 
+## Trợ lý viết tin cho doanh nghiệp (Đợt E)
+
+`JOB_DRAFT_REVIEW`, khối "Kiểm tra trước khi gửi UIT" trong form tạo/sửa tin của doanh nghiệp. "Kiểm tra nhanh" chạy
+đúng bộ quy tắc UIT dùng khi duyệt (`JobPostChecks`: thiếu kỹ năng, mô tả ngắn, liên hệ ngoài hệ thống, thu phí, hứa
+hẹn bất thường, gần trùng tin cũ...) nên doanh nghiệp sửa trước, bớt bị trả về. "AI góp ý & viết lại" gửi thêm nội dung
+tin (đã che email, số điện thoại) cho Gemini để nhận tối đa 5 điểm nên sửa và bản viết lại phần mô tả, yêu cầu. Prompt
+cấm thêm phụ cấp, công nghệ hay quyền lợi tin không nói tới, cấm yêu cầu phân biệt hoặc thu phí. Bản gợi ý chỉ điền vào
+form khi doanh nghiệp bấm "Dùng bản gợi ý"; doanh nghiệp vẫn tự sửa và gửi.
+
 ## Tóm tắt đánh giá cuối kỳ thực tập (Đợt C)
 
 `EVALUATION_SUMMARY`, nút "Tóm tắt bằng AI" dưới phần Phiếu đánh giá trong màn hình Quản lý kỳ thực tập của UIT.

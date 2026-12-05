@@ -140,7 +140,9 @@ class RealDatabaseIntegrationTest {
         when(embeddingClient.embed(org.mockito.ArgumentMatchers.anyList())).thenAnswer(invocation -> fakeEmbeddings.embed(invocation.getArgument(0)));
         when(aiClient.generate(any(AiPrompt.class))).thenAnswer(invocation -> {
             AiPrompt prompt = invocation.getArgument(0);
-            String text = prompt.user().contains("<so_lieu_bao_cao>")
+            String text = prompt.user().contains("<tin_nhap>")
+                    ? "{\"overall\":\"Tin còn chung chung\",\"issues\":[{\"field\":\"lạ\",\"comment\":\"Chưa nói rõ công việc\",\"suggestion\":\"Liệt kê việc hằng ngày\"}],\"description\":\"- Viết API\",\"requirements\":\"\"}"
+                    : prompt.user().contains("<so_lieu_bao_cao>")
                     ? "{\"headline\":\"Tỉ lệ nhận việc còn thấp\",\"findings\":[\"Có 3 hồ sơ\"],\"concerns\":[],\"actions\":[\"Nhắc doanh nghiệp\"]}"
                     : prompt.user().contains("<tin so=") ? "{\"items\":[{\"index\":1,\"why\":\"Cùng dùng Java\",\"prepare\":\"Ôn kiểm thử\"}]}"
                     : prompt.user().contains("<tin_tuyen_dung>")
@@ -918,6 +920,36 @@ class RealDatabaseIntegrationTest {
         call("PUT", "/uit/ai/features/SKILL_GAP", admin, Map.of("enabled", false), 200, false);
         assertThat(call("GET", "/uit/reports/skill-gap", admin, null, 200, false).at("/data/available").asBoolean()).isFalse();
         call("PUT", "/uit/ai/features/SKILL_GAP", admin, Map.of("enabled", true), 200, false);
+    }
+
+    /** Draft review: the company's own form is checked with UIT's rules, and Gemini sees it with contacts masked. */
+    @Test
+    void companiesCheckAJobPostBeforeSendingIt() throws Exception {
+        String admin = login(ADMIN, ADMIN_PASSWORD), vng = login(VNG, COMPANY_PASSWORD);
+        Map<String, Object> form = new java.util.HashMap<>(Map.of("title", "Thực tập sinh", "description",
+                "Làm việc tại văn phòng, liên hệ 0901234567 hoặc hr@vng.example để được hướng dẫn.", "requirements", "Chăm chỉ",
+                "positions", 50, "withAi", false));
+        JsonNode rules = call("POST", "/companies/me/jobs/draft-review", vng, form, 200, false).at("/data");
+        assertThat(rules.at("/checks").toString()).contains("OUTSIDE_CONTACT").contains("MANY_POSITIONS").contains("MISSING_SKILLS");
+        assertThat(rules.at("/ai").isNull()).isTrue();
+
+        form.put("withAi", true);
+        JsonNode reading = call("POST", "/companies/me/jobs/draft-review", vng, form, 200, false).at("/data/ai");
+        assertThat(reading.at("/status").asText()).isEqualTo("SUCCESS");
+        assertThat(reading.at("/result/issues/0/field").asText()).isEqualTo("general");
+        assertThat(reading.at("/result/description").asText()).isEqualTo("- Viết API");
+        org.mockito.ArgumentCaptor<AiPrompt> sent = org.mockito.ArgumentCaptor.forClass(AiPrompt.class);
+        org.mockito.Mockito.verify(aiClient, org.mockito.Mockito.atLeastOnce()).generate(sent.capture());
+        AiPrompt last = sent.getAllValues().stream().filter(p -> p.user().contains("<tin_nhap>")).reduce((a, b) -> b).orElseThrow();
+        assertThat(last.user()).doesNotContain("0901234567").doesNotContain("hr@vng.example");
+        call("POST", "/ai/feedback", vng, Map.of("feature", "JOB_DRAFT_REVIEW", "subjectId", reading.at("/suggestionId").asText(), "helpful", true), 204, false);
+        call("POST", "/ai/feedback", admin, Map.of("feature", "JOB_DRAFT_REVIEW", "subjectId", reading.at("/suggestionId").asText(), "helpful", true), 404, false);
+
+        String otherJob = db.sql("SELECT j.id::text FROM job_posts j JOIN companies c ON c.id=j.company_id WHERE c.code<>'VNG' LIMIT 1").query(String.class).single();
+        form.put("jobId", otherJob);
+        call("POST", "/companies/me/jobs/draft-review", vng, form, 404, false);
+        call("POST", "/companies/me/jobs/draft-review", vng, Map.of("withAi", true), 400, false);
+        call("POST", "/companies/me/jobs/draft-review", admin, Map.of("withAi", false), 403, false);
     }
 
     /** Suggested interview times skip a booked interview; only the company that received the application asks. */

@@ -88,6 +88,11 @@ public class JobRepository {
             """).param("company",companyId).param("exclude",excludeId)
             .query((row,n)->new String[]{row.getString("id"),row.getString("title"),row.getString("body")}).list();
     }
+    /** Names of the given skills, for prompts. */
+    public List<String> skillNames(List<UUID> ids) {
+        if (ids == null || ids.isEmpty()) return List.of();
+        return database.sql("SELECT name FROM skills WHERE id IN (:ids) ORDER BY name").param("ids", ids).query(String.class).list();
+    }
     public Optional<Map<String,Object>> findRecruiting(UUID id) {
         return one(JOB_SELECT+" WHERE j.id=:id AND j.status='RECRUITING' AND j.deadline>=current_date AND c.partner_status='ACTIVE'", "id", id);
     }
