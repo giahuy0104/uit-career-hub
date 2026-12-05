@@ -104,6 +104,9 @@ public class AiPlatformService {
             case PROFILE_TIPS -> principal.role() == UserRole.STUDENT && repository.skillExists(subject);
             case DOCUMENT_CHECK -> principal.role() == UserRole.UIT_ADMIN && repository.studentDocumentExists(subject);
             case PROFILE_REVIEW -> principal.role() == UserRole.UIT_ADMIN && repository.applicationCompany(subject).isPresent();
+            case INTERVIEW_QUESTIONS -> principal.role() == UserRole.COMPANY && principal.companyId() != null
+                    && suggestion(subject, feature).flatMap(s -> repository.applicationCompany(s.targetId()))
+                            .filter(principal.companyId()::equals).isPresent();
             case APPLICANT_RANKER -> principal.role() == UserRole.COMPANY && principal.companyId() != null
                     && repository.applicationCompany(subject).filter(principal.companyId()::equals).isPresent();
             case SKILL_SUGGEST, SEMANTIC_SEARCH, DUPLICATE_JOBS, INTERVIEW_SLOTS, PLACEMENT_FORECAST, SKILL_GAP -> false;   // judged by use (accepted tags, clicks), not by votes

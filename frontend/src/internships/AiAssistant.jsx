@@ -48,6 +48,7 @@ const featureLabel = {
   REPORT_NARRATIVE: "Nhận xét báo cáo học kỳ",
   SKILL_GAP: "Khoảng trống kỹ năng",
   JOB_DRAFT_REVIEW: "Trợ lý viết tin cho doanh nghiệp",
+  INTERVIEW_QUESTIONS: "Gợi ý câu hỏi phỏng vấn",
 };
 
 const roleBase = {

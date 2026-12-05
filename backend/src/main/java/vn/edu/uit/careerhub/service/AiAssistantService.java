@@ -227,6 +227,17 @@ public class AiAssistantService {
         return run(principal, AiFeature.JOB_DRAFT_REVIEW, principal.userId(), prompt, AiInsightPrompts::normalizeJobDraft);
     }
 
+    /**
+     * INTERVIEW_QUESTIONS: questions for the company's interviewer from the job and the applicant's declared skills.
+     * No name, code or contact of the student is sent; contacts in the job text are masked.
+     */
+    AiSuggestion interviewQuestions(AuthPrincipal principal, UUID applicationId, Map<String, Object> job, List<String> matched,
+            List<String> missing, List<String> otherSkills) {
+        AiPrompt prompt = AiInsightPrompts.interviewQuestions(mask(job.get("title")), text(job.get("opportunityType")),
+                mask(job.get("description")), mask(job.get("requirements")), matched, missing, otherSkills);
+        return run(principal, AiFeature.INTERVIEW_QUESTIONS, applicationId, prompt, AiInsightPrompts::normalizeInterviewQuestions);
+    }
+
     private static Integer number(Object value) { return value instanceof Number n ? n.intValue() : null; }
 
     private static String mask(Object value) { return value == null ? null : PiiMasker.mask(value.toString(), List.of()); }

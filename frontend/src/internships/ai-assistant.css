@@ -124,3 +124,7 @@
 .ai-consistency.low { background: #e5f5ec; color: #11603c; }
 .ai-consistency.medium { background: #fff4d6; color: #7a5200; }
 .ai-consistency.high { background: #fdecea; color: #912018; }
+.interview-question-list { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; }
+.interview-question-list li strong { display: block; font-weight: 600; }
+.interview-question-list li small { display: block; color: #1565d8; font-size: 12.5px; }
+.interview-question-list li span { display: block; color: #667085; font-size: 13px; }

@@ -208,6 +208,13 @@ public class AiRepository {
     }
 
     /** Company that owns the job an application was sent to (applicant ranking feedback). */
+    /** {company, job, student profile} of an application. */
+    public Optional<UUID[]> applicationParties(UUID applicationId) {
+        return database.sql("SELECT j.company_id,a.job_post_id,a.student_profile_id FROM applications a JOIN job_posts j ON j.id=a.job_post_id WHERE a.id=:id")
+                .param("id", applicationId).query((row, n) -> new UUID[]{row.getObject(1, UUID.class), row.getObject(2, UUID.class),
+                        row.getObject(3, UUID.class)}).optional();
+    }
+
     public Optional<UUID> applicationCompany(UUID applicationId) {
         return database.sql("SELECT j.company_id FROM applications a JOIN job_posts j ON j.id=a.job_post_id WHERE a.id=:id")
                 .param("id", applicationId).query(UUID.class).optional();

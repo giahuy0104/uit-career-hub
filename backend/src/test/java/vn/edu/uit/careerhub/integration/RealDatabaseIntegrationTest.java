@@ -140,7 +140,9 @@ class RealDatabaseIntegrationTest {
         when(embeddingClient.embed(org.mockito.ArgumentMatchers.anyList())).thenAnswer(invocation -> fakeEmbeddings.embed(invocation.getArgument(0)));
         when(aiClient.generate(any(AiPrompt.class))).thenAnswer(invocation -> {
             AiPrompt prompt = invocation.getArgument(0);
-            String text = prompt.user().contains("<tin_nhap>")
+            String text = prompt.user().contains("<phong_van>")
+                    ? "{\"focusAreas\":[\"Kiểm tra SQL\"],\"questions\":[{\"question\":\"Bạn đã dùng Java vào dự án nào?\",\"kind\":\"experience\",\"skill\":\"Java\",\"listenFor\":\"Nêu vai trò cụ thể\"},{\"question\":\" \",\"kind\":\"TECHNICAL\"}]}"
+                    : prompt.user().contains("<tin_nhap>")
                     ? "{\"overall\":\"Tin còn chung chung\",\"issues\":[{\"field\":\"lạ\",\"comment\":\"Chưa nói rõ công việc\",\"suggestion\":\"Liệt kê việc hằng ngày\"}],\"description\":\"- Viết API\",\"requirements\":\"\"}"
                     : prompt.user().contains("<so_lieu_bao_cao>")
                     ? "{\"headline\":\"Tỉ lệ nhận việc còn thấp\",\"findings\":[\"Có 3 hồ sơ\"],\"concerns\":[],\"actions\":[\"Nhắc doanh nghiệp\"]}"
@@ -195,6 +197,16 @@ class RealDatabaseIntegrationTest {
         call("POST", "/companies/me/jobs/" + id + "/submit", company, null, 200, true);
         call("POST", "/uit/jobs/" + id + "/approve", admin, null, 200, true);
         return id;
+    }
+
+    /** An application of the first student to a new VNG post, forwarded by UIT and opened by VNG. */
+    private String applicationAtCompany(String student, String vng, String admin, String title) throws Exception {
+        String job = recruitingJob(vng, admin, title + " " + System.nanoTime());
+        String cv = verifiedDocument(student, admin, "CV");
+        String app = call("POST", "/applications", student, Map.of("jobId", job, "documents", List.of(Map.of("documentId", cv)), "consentToShare", true), 201, true).at("/data/id").asText();
+        call("POST", "/uit/applications/" + app + "/forward", admin, null, 200, true);
+        call("POST", "/companies/me/applications/" + app + "/start-review", vng, null, 200, true);
+        return app;
     }
 
     private String studentEmail() {
@@ -950,6 +962,30 @@ class RealDatabaseIntegrationTest {
         call("POST", "/companies/me/jobs/draft-review", vng, form, 404, false);
         call("POST", "/companies/me/jobs/draft-review", vng, Map.of("withAi", true), 400, false);
         call("POST", "/companies/me/jobs/draft-review", admin, Map.of("withAi", false), 403, false);
+    }
+
+    /** Interview questions: only the company holding the application, and the student's name and code never reach Gemini. */
+    @Test
+    void companiesGetInterviewQuestionsForAnApplicant() throws Exception {
+        String admin = login(ADMIN, ADMIN_PASSWORD), vng = login(VNG, COMPANY_PASSWORD), fpt = login(FPT, COMPANY_PASSWORD);
+        String student = login(studentEmail(), STUDENT_PASSWORD);
+        String app = applicationAtCompany(student, vng, admin, "Tin câu hỏi phỏng vấn");
+        String[] profile = db.sql("SELECT sp.full_name,sp.student_code FROM applications a JOIN student_profiles sp ON sp.id=a.student_profile_id WHERE a.id=:id")
+                .param("id", UUID.fromString(app)).query((row, n) -> new String[]{row.getString(1), row.getString(2)}).single();
+
+        String path = "/companies/me/applications/" + app + "/interview-questions";
+        JsonNode result = call("POST", path, vng, null, 200, false).at("/data");
+        assertThat(result.at("/status").asText()).isEqualTo("SUCCESS");
+        assertThat(result.at("/result/questions")).hasSize(1);
+        assertThat(result.at("/result/questions/0/kind").asText()).isEqualTo("EXPERIENCE");
+        org.mockito.ArgumentCaptor<AiPrompt> sent = org.mockito.ArgumentCaptor.forClass(AiPrompt.class);
+        org.mockito.Mockito.verify(aiClient, org.mockito.Mockito.atLeastOnce()).generate(sent.capture());
+        AiPrompt last = sent.getAllValues().stream().filter(p -> p.user().contains("<phong_van>")).reduce((a, b) -> b).orElseThrow();
+        assertThat(last.user()).contains("Kỹ năng khớp với tin").doesNotContain(profile[0]).doesNotContain(profile[1]);
+        call("POST", path, fpt, null, 404, false);
+        call("POST", path, student, null, 403, false);
+        call("POST", "/ai/feedback", vng, Map.of("feature", "INTERVIEW_QUESTIONS", "subjectId", result.at("/suggestionId").asText(), "helpful", true), 204, false);
+        call("POST", "/ai/feedback", fpt, Map.of("feature", "INTERVIEW_QUESTIONS", "subjectId", result.at("/suggestionId").asText(), "helpful", true), 404, false);
     }
 
     /** Suggested interview times skip a booked interview; only the company that received the application asks. */
