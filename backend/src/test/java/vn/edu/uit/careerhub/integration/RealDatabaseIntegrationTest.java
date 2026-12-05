@@ -895,6 +895,31 @@ class RealDatabaseIntegrationTest {
         call("POST", "/ai/feedback", admin, Map.of("feature", "REPORT_NARRATIVE", "subjectId", reading.at("/suggestionId").asText(), "helpful", true), 204, false);
     }
 
+    /** Skill gap: a skill the new post asks for and no student in scope lists shows up as a shortage; UIT only. */
+    @Test
+    void uitSeesSkillsStudentsLackComparedWithJobPosts() throws Exception {
+        String admin = login(ADMIN, ADMIN_PASSWORD), vng = login(VNG, COMPANY_PASSWORD);
+        String skill = db.sql("INSERT INTO skills(slug,name) VALUES(:s,:n) RETURNING id::text")
+                .param("s", "gap-" + System.nanoTime()).param("n", "Kỹ năng hiếm " + System.nanoTime()).query(String.class).single();
+        Map<String, Object> draft = new java.util.HashMap<>(jobDraft("Tin khoảng trống " + System.nanoTime()));
+        draft.put("skillIds", List.of(skill));
+        String job = call("POST", "/companies/me/jobs", vng, draft, 201, false).at("/data/id").asText();
+        call("POST", "/companies/me/jobs/" + job + "/submit", vng, null, 200, true);
+
+        JsonNode gap = call("GET", "/uit/reports/skill-gap", admin, null, 200, false).at("/data");
+        assertThat(gap.at("/available").asBoolean()).isTrue();
+        assertThat(gap.at("/jobs").asLong()).isPositive();
+        assertThat(gap.at("/noStudentHas").toString()).contains("Kỹ năng hiếm");
+        assertThat(gap.at("/shortages").toString()).contains(skill);
+        String faculty = db.sql("SELECT faculty FROM student_profiles LIMIT 1").query(String.class).single();
+        assertThat(call("GET", "/uit/reports/skill-gap?faculty=" + java.net.URLEncoder.encode(faculty, StandardCharsets.UTF_8), admin, null, 200, false)
+                .at("/data/faculty").asText()).isEqualTo(faculty);
+        call("GET", "/uit/reports/skill-gap", vng, null, 403, false);
+        call("PUT", "/uit/ai/features/SKILL_GAP", admin, Map.of("enabled", false), 200, false);
+        assertThat(call("GET", "/uit/reports/skill-gap", admin, null, 200, false).at("/data/available").asBoolean()).isFalse();
+        call("PUT", "/uit/ai/features/SKILL_GAP", admin, Map.of("enabled", true), 200, false);
+    }
+
     /** Suggested interview times skip a booked interview; only the company that received the application asks. */
     @Test
     void companiesGetInterviewTimesThatAvoidBookedInterviews() throws Exception {

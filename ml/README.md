@@ -240,6 +240,20 @@ doanh nghiệp quá 14 ngày và chờ UIT duyệt quá 3 ngày. Gemini chỉ nh
 dung ô tìm kiếm) và viết một câu chính, 3-5 nhận xét có số liệu, tối đa 3 điểm đáng lo và 3 việc nên làm. Prompt yêu cầu
 không bịa số; dưới 10 hồ sơ thì phải nói rõ số liệu còn ít. Kết quả lưu đệm theo bộ lọc nên xem lại cùng bộ lọc không tốn lượt.
 
+## Khoảng trống kỹ năng (Đợt E)
+
+`SKILL_GAP`, khối "Khoảng trống kỹ năng" trên trang Báo cáo, theo khoa và khoá đang chọn trong bộ lọc. Chỉ là thống kê
+trên máy chủ, không có mô hình và không gọi Gemini:
+
+- tỉ lệ cần = số tin (đang tuyển, hoặc gửi duyệt trong 180 ngày và không bị từ chối) gắn kỹ năng ÷ tổng số tin đó;
+- tỉ lệ có = số sinh viên đang học có kỹ năng ÷ số sinh viên **đã khai báo ít nhất một kỹ năng** (hồ sơ trống không nói
+  lên điều gì nên không tính vào mẫu số);
+- khoảng trống = tỉ lệ cần − tỉ lệ có. Trang hiện 8 kỹ năng thiếu nhất, các kỹ năng chưa sinh viên nào có, và các kỹ
+  năng sinh viên đã có nhiều (có nhiều hơn mức tin cần từ 15 điểm phần trăm).
+
+Dưới 20 sinh viên khai báo kỹ năng thì trang ghi rõ tỉ lệ còn dao động. Kết quả phụ thuộc vào việc sinh viên tự khai báo
+kỹ năng, nên đây là tín hiệu để Phòng và khoa xem xét, không phải đánh giá năng lực.
+
 ## Tóm tắt đánh giá cuối kỳ thực tập (Đợt C)
 
 `EVALUATION_SUMMARY`, nút "Tóm tắt bằng AI" dưới phần Phiếu đánh giá trong màn hình Quản lý kỳ thực tập của UIT.

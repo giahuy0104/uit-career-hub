@@ -13,3 +13,16 @@
 .forecast-students li > small { grid-column: 1 / -1; color: #475467; font-size: 12.5px; }
 .forecast-probability { font-weight: 700; color: #9a3412; align-self: center; }
 .report-narrative { margin-bottom: 18px; }
+.skill-gap-panel { margin-bottom: 18px; }
+.skill-gap-panel h4 { margin: 8px 0 6px; font-size: 14px; }
+.skill-gap-note { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 13px; color: #475467; }
+.skill-gap-note.warn { color: #b54708; }
+.skill-gap-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.skill-gap-list li { display: grid; grid-template-columns: 140px 1fr auto; align-items: center; gap: 10px; font-size: 13.5px; }
+.skill-gap-list small { color: #667085; font-size: 12.5px; }
+.skill-gap-bars { display: grid; gap: 3px; }
+.skill-gap-bars i, .skill-gap-legend i { display: block; height: 7px; border-radius: 4px; min-width: 2px; }
+.skill-gap-legend { display: flex; align-items: center; gap: 6px; margin: 8px 0; font-size: 12.5px; color: #667085; }
+.skill-gap-legend i { display: inline-block; width: 14px; margin-left: 8px; }
+.skill-gap-panel i.demand { background: #1565d8; }
+.skill-gap-panel i.supply { background: #12b76a; }
