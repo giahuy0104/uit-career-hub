@@ -995,6 +995,29 @@ class RealDatabaseIntegrationTest {
         call("POST", "/ai/feedback", fpt, Map.of("feature", "INTERVIEW_QUESTIONS", "subjectId", result.at("/suggestionId").asText(), "helpful", true), 404, false);
     }
 
+    /** Skills spelled the same apart from accents, case and punctuation are reported as one pair; UIT only. */
+    @Test
+    void uitFindsSkillsThatAreTheSameUnderTwoNames() throws Exception {
+        String admin = login(ADMIN, ADMIN_PASSWORD), vng = login(VNG, COMPANY_PASSWORD);
+        long n = System.nanoTime();
+        String first = call("POST", "/uit/taxonomy/skills", admin, Map.of("slug", "trung-a-" + n, "name", "Kỹ năng trùng " + n), 201, true).at("/data/id").asText();
+        String second = call("POST", "/uit/taxonomy/skills", admin, Map.of("slug", "trung-b-" + n, "name", "KY-NANG.TRUNG" + n), 201, true).at("/data/id").asText();
+        try {
+            JsonNode result = call("GET", "/uit/taxonomy/skills/duplicates", admin, null, 200, false).at("/data");
+            assertThat(result.at("/available").asBoolean()).isTrue();
+            JsonNode found = null;
+            for (JsonNode pair : result.at("/pairs")) {
+                java.util.Set<String> ids = java.util.Set.of(pair.at("/keep/id").asText(), pair.at("/other/id").asText());
+                if (ids.equals(java.util.Set.of(first, second))) found = pair;
+            }
+            assertThat(found).as("pair of the two new skills").isNotNull();
+            assertThat(found.at("/reason").asText()).isEqualTo("SPELLING");
+            call("GET", "/uit/taxonomy/skills/duplicates", vng, null, 403, false);
+        } finally {
+            db.sql("UPDATE skills SET is_active=false WHERE id IN (:ids)").param("ids", List.of(UUID.fromString(first), UUID.fromString(second))).update();
+        }
+    }
+
     /** Suggested interview times skip a booked interview; only the company that received the application asks. */
     @Test
     void companiesGetInterviewTimesThatAvoidBookedInterviews() throws Exception {

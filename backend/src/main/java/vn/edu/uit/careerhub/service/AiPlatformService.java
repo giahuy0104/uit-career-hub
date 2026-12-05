@@ -109,7 +109,7 @@ public class AiPlatformService {
                             .filter(principal.companyId()::equals).isPresent();
             case APPLICANT_RANKER -> principal.role() == UserRole.COMPANY && principal.companyId() != null
                     && repository.applicationCompany(subject).filter(principal.companyId()::equals).isPresent();
-            case SKILL_SUGGEST, SEMANTIC_SEARCH, DUPLICATE_JOBS, INTERVIEW_SLOTS, PLACEMENT_FORECAST, SKILL_GAP, LOG_SIMILARITY -> false;   // judged by use (accepted tags, clicks), not by votes
+            case SKILL_SUGGEST, SEMANTIC_SEARCH, DUPLICATE_JOBS, INTERVIEW_SLOTS, PLACEMENT_FORECAST, SKILL_GAP, LOG_SIMILARITY, SKILL_DUPLICATES -> false;   // judged by use (accepted tags, clicks), not by votes
         };
         if (!allowed) throw new AppException(ErrorType.NOT_FOUND, "AI_FEEDBACK_SUBJECT_NOT_FOUND", "Không tìm thấy gợi ý cần đánh giá.");
         repository.saveFeedback(principal.userId(), principal.role(), feature, subject, input.modelVersion(), input.helpful());

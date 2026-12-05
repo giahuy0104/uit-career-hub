@@ -3,6 +3,7 @@ package vn.edu.uit.careerhub.repository;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -20,6 +21,16 @@ public class JobPreferenceRepository {
     public JobPreferenceRepository(JdbcClient database) { this.database = database; }
 
     public List<NamedRef> activeSkills() { return refs(database.sql("SELECT id,name FROM skills WHERE is_active ORDER BY name,id")); }
+
+    /** How many job posts and students use each active skill; the busier one of a duplicate pair is usually the one to keep. */
+    public Map<UUID, Long> skillUsage() {
+        Map<UUID, Long> usage = new java.util.HashMap<>();
+        database.sql("""
+          SELECT s.id,(SELECT count(*) FROM job_post_skills j WHERE j.skill_id=s.id)+(SELECT count(*) FROM student_skills t WHERE t.skill_id=s.id) used
+          FROM skills s WHERE s.is_active
+          """).query((row, n) -> usage.put(row.getObject("id", UUID.class), row.getLong("used"))).list();
+        return usage;
+    }
 
     public List<NamedRef> activeCategories() { return refs(database.sql("SELECT id,name FROM categories WHERE is_active ORDER BY name,id")); }
 
