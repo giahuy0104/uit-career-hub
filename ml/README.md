@@ -272,6 +272,16 @@ liên hệ của sinh viên. Kết quả gồm tối đa 3 điểm nên tập tr
 cách làm việc), kỹ năng liên quan và "câu trả lời tốt nên có gì". Prompt cấm hỏi tuổi, giới tính, hôn nhân, tôn giáo,
 quê quán, sức khoẻ; với kỹ năng còn thiếu thì hỏi mức độ đã biết, không bắt bẻ.
 
+## Phát hiện nhật ký giống nhau (Đợt E)
+
+`LOG_SIMILARITY`, thẻ "Nhật ký có nội dung gần giống" trong màn hình giám sát thực tập của UIT, dưới thẻ cảnh báo sớm.
+Máy chủ lấy bản nộp hiện tại (tóm tắt công việc và kết quả) của mọi nhật ký đã nộp, chuyển chữ thường, bỏ dấu câu
+(giữ dấu tiếng Việt vì nó phân biệt từ), cắt thành các cụm 3 từ liên tiếp rồi so hai nhật ký bằng tỉ lệ cụm chung
+(Jaccard). Cặp từ 60% trở lên được báo, kèm loại: giống nhật ký của sinh viên khác, hoặc giống tuần trước của chính
+sinh viên đó. Nhật ký dưới 12 từ bị bỏ qua vì quá ngắn để phân biệt với câu thường gặp; cụm xuất hiện trong hơn 40
+nhật ký coi là câu mẫu và không dùng để tìm cặp, nhờ đó không phải so mọi cặp. Chỉ là quy tắc, không gọi Gemini; kết
+quả là lý do để đọc lại hai nhật ký, không phải kết luận sao chép.
+
 ## Tóm tắt đánh giá cuối kỳ thực tập (Đợt C)
 
 `EVALUATION_SUMMARY`, nút "Tóm tắt bằng AI" dưới phần Phiếu đánh giá trong màn hình Quản lý kỳ thực tập của UIT.

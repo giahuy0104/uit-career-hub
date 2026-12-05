@@ -12,17 +12,29 @@ import vn.edu.uit.careerhub.enums.UserRole;
 import vn.edu.uit.careerhub.security.AuthContext;
 import vn.edu.uit.careerhub.security.AuthPrincipal;
 import vn.edu.uit.careerhub.service.InternshipRiskService;
+import vn.edu.uit.careerhub.service.LogSimilarityService;
 
 @RestController
 @RequestMapping("/api/v1")
 public class InternshipRiskController {
     private final InternshipRiskService service;
+    private final LogSimilarityService similarity;
 
-    public InternshipRiskController(InternshipRiskService service) { this.service = service; }
+    public InternshipRiskController(InternshipRiskService service, LogSimilarityService similarity) {
+        this.service = service;
+        this.similarity = similarity;
+    }
 
     @GetMapping("/uit/internship-supervision/risk")
     ApiEnvelope<Map<String, Object>> risk(@AuthenticationPrincipal AuthPrincipal principal) {
         AuthContext.requireRole(principal, UserRole.UIT_ADMIN);
         return ApiEnvelope.of(service.assess());
+    }
+
+    /** Weekly logs worded nearly the same as another student's or as an earlier week (LOG_SIMILARITY). */
+    @GetMapping("/uit/internship-supervision/log-similarity")
+    ApiEnvelope<Map<String, Object>> logSimilarity(@AuthenticationPrincipal AuthPrincipal principal) {
+        AuthContext.requireRole(principal, UserRole.UIT_ADMIN);
+        return ApiEnvelope.of(similarity.find());
     }
 }
