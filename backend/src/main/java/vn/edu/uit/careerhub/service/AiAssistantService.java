@@ -238,6 +238,12 @@ public class AiAssistantService {
         return run(principal, AiFeature.INTERVIEW_QUESTIONS, applicationId, prompt, AiInsightPrompts::normalizeInterviewQuestions);
     }
 
+    AiSuggestion rejectionNote(AuthPrincipal principal, UUID applicationId, Map<String, Object> job, String stage, List<String> matched,
+            List<String> missing, String hint) {
+        AiPrompt prompt = AiInsightPrompts.rejectionNote(mask(job.get("title")), stage, matched, missing, mask(hint));
+        return run(principal, AiFeature.REJECTION_NOTE, applicationId, prompt, AiInsightPrompts::normalizeRejectionNote);
+    }
+
     private static Integer number(Object value) { return value instanceof Number n ? n.intValue() : null; }
 
     private static String mask(Object value) { return value == null ? null : PiiMasker.mask(value.toString(), List.of()); }

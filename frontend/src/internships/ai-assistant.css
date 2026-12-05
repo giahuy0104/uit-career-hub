@@ -128,3 +128,5 @@
 .interview-question-list li strong { display: block; font-weight: 600; }
 .interview-question-list li small { display: block; color: #1565d8; font-size: 12.5px; }
 .interview-question-list li span { display: block; color: #667085; font-size: 13px; }
+
+.rejection-note-text { margin: 0 0 8px; white-space: pre-line; line-height: 1.5; }

@@ -140,7 +140,9 @@ class RealDatabaseIntegrationTest {
         when(embeddingClient.embed(org.mockito.ArgumentMatchers.anyList())).thenAnswer(invocation -> fakeEmbeddings.embed(invocation.getArgument(0)));
         when(aiClient.generate(any(AiPrompt.class))).thenAnswer(invocation -> {
             AiPrompt prompt = invocation.getArgument(0);
-            String text = prompt.user().contains("<phong_van>")
+            String text = prompt.user().contains("<tu_choi>")
+                    ? "{\"note\":\"Cảm ơn bạn đã ứng tuyển. Lần này hồ sơ chưa phù hợp, bạn nên bổ sung SQL.\",\"improvements\":[\"SQL\",\" \"]}"
+                    : prompt.user().contains("<phong_van>")
                     ? "{\"focusAreas\":[\"Kiểm tra SQL\"],\"questions\":[{\"question\":\"Bạn đã dùng Java vào dự án nào?\",\"kind\":\"experience\",\"skill\":\"Java\",\"listenFor\":\"Nêu vai trò cụ thể\"},{\"question\":\" \",\"kind\":\"TECHNICAL\"}]}"
                     : prompt.user().contains("<tin_nhap>")
                     ? "{\"overall\":\"Tin còn chung chung\",\"issues\":[{\"field\":\"lạ\",\"comment\":\"Chưa nói rõ công việc\",\"suggestion\":\"Liệt kê việc hằng ngày\"}],\"description\":\"- Viết API\",\"requirements\":\"\"}"
@@ -1016,6 +1018,30 @@ class RealDatabaseIntegrationTest {
         } finally {
             db.sql("UPDATE skills SET is_active=false WHERE id IN (:ids)").param("ids", List.of(UUID.fromString(first), UUID.fromString(second))).update();
         }
+    }
+
+    /** Rejection note: drafted for the company holding the application, with its typed reason masked before Gemini. */
+    @Test
+    void companiesGetADraftNoteWhenRejectingAnApplicant() throws Exception {
+        String admin = login(ADMIN, ADMIN_PASSWORD), vng = login(VNG, COMPANY_PASSWORD), fpt = login(FPT, COMPANY_PASSWORD);
+        String student = login(studentEmail(), STUDENT_PASSWORD);
+        String app = applicationAtCompany(student, vng, admin, "Tin lời nhắn từ chối");
+        String path = "/companies/me/applications/" + app + "/rejection-note";
+        Map<String, Object> body = Map.of("stage", "SCREENING", "hint", "Chưa làm SQL, gọi 0909123456 nếu cần");
+
+        JsonNode result = call("POST", path, vng, body, 200, false).at("/data");
+        assertThat(result.at("/status").asText()).isEqualTo("SUCCESS");
+        assertThat(result.at("/result/note").asText()).startsWith("Cảm ơn bạn");
+        assertThat(result.at("/result/improvements")).hasSize(1);
+        org.mockito.ArgumentCaptor<AiPrompt> sent = org.mockito.ArgumentCaptor.forClass(AiPrompt.class);
+        org.mockito.Mockito.verify(aiClient, org.mockito.Mockito.atLeastOnce()).generate(sent.capture());
+        AiPrompt last = sent.getAllValues().stream().filter(p -> p.user().contains("<tu_choi>")).reduce((a, b) -> b).orElseThrow();
+        assertThat(last.user()).contains("sàng lọc hồ sơ").contains("Chưa làm SQL").doesNotContain("0909123456");
+
+        call("POST", path, vng, Map.of("stage", "OFFER"), 400, false);
+        call("POST", path, fpt, body, 404, false);
+        call("POST", path, student, body, 403, false);
+        call("POST", "/ai/feedback", vng, Map.of("feature", "REJECTION_NOTE", "subjectId", result.at("/suggestionId").asText(), "helpful", true), 204, false);
     }
 
     /** Suggested interview times skip a booked interview; only the company that received the application asks. */

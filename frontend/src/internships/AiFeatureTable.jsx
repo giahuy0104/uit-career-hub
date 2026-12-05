@@ -29,6 +29,7 @@ export const featureNames = {
   INTERVIEW_QUESTIONS: "Gợi ý câu hỏi phỏng vấn",
   LOG_SIMILARITY: "Nhật ký giống nhau",
   SKILL_DUPLICATES: "Kỹ năng trùng trong danh mục",
+  REJECTION_NOTE: "Soạn lời nhắn từ chối",
 };
 
 const kindLabel = { LLM: "Gemini", MODEL: "Học máy", EMBEDDING: "Embedding + học máy", RULES: "Quy tắc, chạy trên máy chủ" };

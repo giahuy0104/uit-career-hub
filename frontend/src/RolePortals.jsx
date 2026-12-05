@@ -51,6 +51,7 @@ import { ProfileReviewAssist } from "./uit/ProfileReviewAssist.jsx";
 import { DocumentCheckAssist } from "./uit/DocumentCheckAssist.jsx";
 import { InterviewSlotPicker } from "./company/InterviewSlotPicker.jsx";
 import { InterviewQuestions } from "./company/InterviewQuestions.jsx";
+import { RejectionNote } from "./company/RejectionNote.jsx";
 import { JobDraftReview } from "./company/JobDraftReview.jsx";
 import { AdminPlacementLifecycle } from "./placements/AdminPlacementLifecycle.jsx";
 import { InternshipEvaluationPanel } from "./placements/InternshipEvaluationPanel.jsx";
@@ -1568,7 +1569,10 @@ function CompanyCandidateDecisionModal({ mode, application, busy, error, close, 
             <label className="full"><span>Ghi chú nội bộ</span><textarea value={note} onChange={event => setNote(event.target.value)} placeholder="Thông tin chỉ doanh nghiệp lưu nội bộ..." maxLength={2000} /></label>
           </div>
         ) : (
-          <label className="review-note"><span>Lý do chi tiết *</span><textarea value={note} onChange={event => setNote(event.target.value)} placeholder="Nêu lý do ngắn gọn, chuyên nghiệp..." maxLength={2000} /></label>
+          <>
+            <label className="review-note"><span>Lý do chi tiết *</span><textarea value={note} onChange={event => setNote(event.target.value)} placeholder="Nêu lý do ngắn gọn, chuyên nghiệp..." maxLength={2000} /></label>
+            {isDanger && <RejectionNote applicationId={application.id} stage={isFail ? "INTERVIEW" : "SCREENING"} hint={note} onUse={setNote} />}
+          </>
         )}
         {error && <p className="form-error" role="alert"><Warning />{error}</p>}
         <div className="modal-actions"><button className="secondary-button" disabled={busy} onClick={close}>Hủy</button><button className={isDanger ? "secondary-button danger" : "primary-button"} disabled={busy || !valid} onClick={send}>{busy ? <CircleNotch className="spin" /> : isDanger ? <X /> : <PaperPlaneTilt />}{mode === "reject" ? "Xác nhận không phù hợp" : isFail ? "Xác nhận chưa đạt" : isPass ? "Gửi offer" : "Gửi lời mời"}</button></div>
