@@ -361,6 +361,13 @@ class RealDatabaseIntegrationTest {
         assertThat(riskItem.at("/level").asText()).isEqualTo("INSUFFICIENT_DATA");
         call("GET", "/uit/internship-supervision/risk", student, null, 403, false);
         call("GET", "/uit/internship-supervision/risk", vng, null, 403, false);
+        // Copied-log check reads the submitted log, finds nothing to pair it with, and is UIT only.
+        JsonNode similar = call("GET", "/uit/internship-supervision/log-similarity", admin, null, 200, false).at("/data");
+        assertThat(similar.at("/available").asBoolean()).isTrue();
+        assertThat(similar.at("/checked").asInt()).isPositive();
+        for (JsonNode pair : similar.at("/pairs")) assertThat(pair.at("/first/logId").asText()).isNotEqualTo(logId);
+        call("GET", "/uit/internship-supervision/log-similarity", student, null, 403, false);
+        call("GET", "/uit/internship-supervision/log-similarity", vng, null, 403, false);
         call("POST", "/ai/feedback", admin, Map.of("feature", "INTERNSHIP_RISK", "subjectId", placement, "helpful", true), 204, false);
         call("POST", "/ai/feedback", student, Map.of("feature", "INTERNSHIP_RISK", "subjectId", placement, "helpful", true), 404, false);
         call("GET", "/uit/internship-supervision/summary", admin, null, 200, false);

@@ -45,7 +45,8 @@ public enum AiFeature {
     /** Rule checks and a Gemini rewrite of the post in the company's form, before it is sent to UIT. */
     JOB_DRAFT_REVIEW(Kind.LLM),
     /** Interview questions for the company from the job and the applicant's declared skills. */
-    INTERVIEW_QUESTIONS(Kind.LLM);
+    INTERVIEW_QUESTIONS(Kind.LLM),
+    LOG_SIMILARITY(Kind.RULES);
 
     /** LLM and EMBEDDING call Gemini and can have a per-user daily limit; MODEL and RULES run only in the backend. */
     public enum Kind { LLM, MODEL, EMBEDDING, RULES }

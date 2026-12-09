@@ -311,7 +311,7 @@ paths:
       operationId: updateAiFeature
       description: Bật/tắt từng chức năng AI và hạn mức riêng mỗi người/ngày (chỉ chức năng Gemini). Trả về trang thống kê.
       parameters:
-        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, DUPLICATE_JOBS, LOG_FEEDBACK, DOCUMENT_CHECK, INTERVIEW_SLOTS, PLACEMENT_FORECAST, HELP_ASSISTANT, REPORT_NARRATIVE, SKILL_GAP, JOB_DRAFT_REVIEW, INTERVIEW_QUESTIONS] } }
+        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, DUPLICATE_JOBS, LOG_FEEDBACK, DOCUMENT_CHECK, INTERVIEW_SLOTS, PLACEMENT_FORECAST, HELP_ASSISTANT, REPORT_NARRATIVE, SKILL_GAP, JOB_DRAFT_REVIEW, INTERVIEW_QUESTIONS, LOG_SIMILARITY] } }
       requestBody:
         required: true
         content:
@@ -452,6 +452,14 @@ paths:
         '200': { description: AiSuggestion }
         '403': { description: Không phải doanh nghiệp }
         '404': { description: Hồ sơ không thuộc doanh nghiệp }
+  /uit/internship-supervision/log-similarity:
+    get:
+      tags: [UIT]
+      operationId: logSimilarity
+      description: "Các cặp nhật ký tuần đã nộp có nội dung gần giống nhau (LOG_SIMILARITY): giữa hai sinh viên (OTHER_STUDENT) hoặc hai tuần của cùng sinh viên (SAME_STUDENT). So khớp cụm 3 từ (Jaccard ≥ 0,6), bỏ nhật ký dưới 12 từ, trả tối đa 50 cặp. Không gọi Gemini."
+      responses:
+        '200': { description: "{available, threshold, checked, pairs[{similarity, kind, first, second}]}" }
+        '403': { description: Không phải UIT }
   /help/ask:
     post:
       tags: [Auth]
