@@ -31,7 +31,7 @@ public class StalledApplicationRepository {
             SELECT company_id,
               count(*) FILTER (WHERE answered_at IS NOT NULL OR forwarded_at<now()-interval '14 days') past,
               count(answered_at) answered,
-              percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM answered_at-forwarded_at)/86400) median_days,
+              percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM answered_at-forwarded_at)/86400)::float8 median_days,
               count(*) FILTER (WHERE (answered_at IS NULL AND forwarded_at<now()-interval '14 days')
                 OR answered_at-forwarded_at>interval '14 days') slow
             FROM forwarded GROUP BY company_id
@@ -47,10 +47,10 @@ public class StalledApplicationRepository {
             WHERE a.status IN ('FORWARDED_TO_COMPANY','COMPANY_REVIEWING')
           )
           SELECT w.*,c.name company,
-            extract(epoch FROM now()-w.forwarded_at)/86400 days_waiting,
+            (extract(epoch FROM now()-w.forwarded_at)/86400)::float8 days_waiting,
             count(*) OVER (PARTITION BY w.company_id) company_waiting,
             COALESCE(h.past,0) past,COALESCE(h.answered,0) answered,h.median_days,COALESCE(h.slow,0) slow,
-            extract(epoch FROM now()-l.at)/86400 since_action,
+            (extract(epoch FROM now()-l.at)/86400)::float8 since_action,
             w.deadline-(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date to_deadline
           FROM waiting w JOIN companies c ON c.id=w.company_id
           LEFT JOIN history h ON h.company_id=w.company_id LEFT JOIN last_action l ON l.company_id=w.company_id
