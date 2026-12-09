@@ -52,6 +52,7 @@ const featureLabel = {
   LOG_SIMILARITY: "Nhật ký giống nhau",
   SKILL_DUPLICATES: "Kỹ năng trùng trong danh mục",
   REJECTION_NOTE: "Soạn lời nhắn từ chối",
+  STALLED_APPLICATIONS: "Hồ sơ dễ bị bỏ quên",
 };
 
 const roleBase = {

@@ -30,6 +30,7 @@ export const featureNames = {
   LOG_SIMILARITY: "Nhật ký giống nhau",
   SKILL_DUPLICATES: "Kỹ năng trùng trong danh mục",
   REJECTION_NOTE: "Soạn lời nhắn từ chối",
+  STALLED_APPLICATIONS: "Hồ sơ dễ bị bỏ quên",
 };
 
 const kindLabel = { LLM: "Gemini", MODEL: "Học máy", EMBEDDING: "Embedding + học máy", RULES: "Quy tắc, chạy trên máy chủ" };

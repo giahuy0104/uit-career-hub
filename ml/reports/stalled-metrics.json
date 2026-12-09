@@ -1,0 +1,44 @@
+{
+ "source": "simulated",
+ "rows": 12000,
+ "positive_rate": 0.5168333333333334,
+ "results": {
+  "baseline_waiting_over_14_days": {
+   "auc": 0.6566420816931564,
+   "brier": 0.3516666666666667
+  },
+  "logistic_regression": {
+   "auc": 0.7647292464727646,
+   "brier": 0.19799376044237452
+  },
+  "lightgbm": {
+   "auc": 0.7712407980250403,
+   "brier": 0.19390876827003484
+  },
+  "high_flag": {
+   "share": 0.19333333333333333,
+   "precision": 0.8318965517241379,
+   "recall": 0.3090472377902322
+  }
+ },
+ "validation_brier": {
+  "logistic_regression": 0.19498578996845028,
+  "lightgbm": 0.18903980375063578
+ },
+ "deployed": "lightgbm",
+ "thresholds": {
+  "high": 0.7475,
+  "medium": 0.5384
+ },
+ "logistic_coefficients": {
+  "days_waiting": 0.864,
+  "opened": -0.134,
+  "company_waiting": 0.059,
+  "company_answers": -0.276,
+  "company_median_days": -0.021,
+  "company_slow_share": 0.204,
+  "days_since_company_action": 0.025,
+  "days_to_deadline": -0.021,
+  "positions": -0.017
+ }
+}

@@ -300,6 +300,32 @@ Không gửi họ tên, MSSV hay liên hệ của sinh viên. Kết quả là l�
 cụ thể nên bổ sung, động viên) và tối đa 3 gợi ý học thêm. Prompt cấm chê bai, so sánh với ứng viên khác, hứa tuyển
 sau và nhắc thông tin cá nhân. Doanh nghiệp bấm "Dùng lời nhắn này" để đưa vào ô lý do, sửa rồi tự gửi.
 
+## Hồ sơ dễ bị doanh nghiệp bỏ quên (Đợt E)
+
+`STALLED_APPLICATIONS`, khung "Hồ sơ dễ bị doanh nghiệp bỏ quên" trong trang báo cáo của UIT. Câu hỏi: hồ sơ đang chờ
+doanh nghiệp (đã chuyển hoặc đã mở nhưng chưa quyết định) có còn nằm yên sau 14 ngày nữa không? UIT dùng xác suất để
+biết nên nhắc doanh nghiệp nào trước. Báo cáo cũ chỉ đếm hồ sơ "chờ quá 14 ngày".
+
+Chín đặc trưng (`StalledApplicationFeatures`): số ngày đã chờ, doanh nghiệp đã mở hồ sơ chưa, số hồ sơ doanh nghiệp đang
+tồn, số hồ sơ được chuyển cho doanh nghiệp trong 180 ngày qua, trung vị số ngày doanh nghiệp trả lời, tỉ lệ hồ sơ phải chờ
+quá 14 ngày, số ngày từ lần cuối doanh nghiệp thao tác, số ngày đến hạn tin, số vị trí. Doanh nghiệp có dưới 3 hồ sơ
+trước đó dùng giá trị mặc định của lúc huấn luyện.
+
+Dữ liệu thật chưa đủ nên `ml/train_stalled.py` mô phỏng: mỗi doanh nghiệp có độ "nhanh nhạy" ẩn; thời gian trả lời theo
+phân phối log-normal (càng chờ lâu càng dễ bị bỏ quên), có xác suất không bao giờ trả lời; UIT chỉ thấy bằng chứng nhiễu
+qua lịch sử. Nhãn là thời gian chờ vượt thêm 14 ngày. Huấn luyện hồi quy logistic và LightGBM, chọn theo Brier trên tập
+kiểm định; ngưỡng HIGH là 20% xác suất cao nhất, MEDIUM là 30% kế tiếp.
+
+| Trên tập kiểm tra (mô phỏng) | AUC | Brier |
+|---|---|---|
+| Quy tắc "đã chờ quá 14 ngày" | 0,657 | 0,352 |
+| Hồi quy logistic | 0,765 | 0,198 |
+| LightGBM (được chọn) | 0,771 | 0,194 |
+
+Nhóm HIGH chiếm khoảng 19% hồ sơ, 83% trong đó thật sự bị để thêm 14 ngày. Một điều mô hình học được: doanh nghiệp
+thường trả lời trong vài ngày mà im lặng 25 ngày thì dễ đã quên hồ sơ hơn doanh nghiệp vốn luôn mất vài tuần
+(`StalledApplicationsParityTest` giữ hành vi này). Khi có dữ liệu thật: `python ml/train_stalled.py --data <csv>`.
+
 ## Tóm tắt đánh giá cuối kỳ thực tập (Đợt C)
 
 `EVALUATION_SUMMARY`, nút "Tóm tắt bằng AI" dưới phần Phiếu đánh giá trong màn hình Quản lý kỳ thực tập của UIT.
