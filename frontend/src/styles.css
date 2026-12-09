@@ -850,7 +850,9 @@ button { cursor: pointer; }
   .apply-footer button { min-width:0; padding-inline:12px; }
 }
 
-.skill-duplicates-panel { margin-top:14px; }
+.skill-duplicates-panel { margin-top:14px; padding-bottom:14px; }
+.skill-duplicates-panel > :not(header) { margin-left:17px; margin-right:17px; }
+.skill-duplicates-panel > header + * { margin-top:12px; }
 .skill-duplicates-hint { display:flex; gap:6px; align-items:center; color:var(--muted); }
 .skill-duplicates-list { display:grid; gap:8px; margin:0; padding:0; list-style:none; }
 .skill-duplicates-list li { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
