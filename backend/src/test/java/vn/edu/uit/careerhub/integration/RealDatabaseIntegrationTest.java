@@ -875,6 +875,7 @@ class RealDatabaseIntegrationTest {
         String[] profile = db.sql("SELECT full_name,student_code FROM student_profiles sp JOIN users u ON u.id=sp.user_id WHERE u.email=:e")
                 .param("e", studentEmail()).query((row, n) -> new String[]{row.getString(1), row.getString(2)}).single();
 
+        db.sql("DELETE FROM ai_suggestions WHERE feature='REPORT_NARRATIVE'").update();   // a rerun on the same database starts uncached
         JsonNode reading = call("POST", "/uit/reports/narrative", admin, Map.of(), 200, false).at("/data");
         assertThat(reading.at("/status").asText()).isEqualTo("SUCCESS");
         assertThat(reading.at("/result/headline").asText()).isEqualTo("Tỉ lệ nhận việc còn thấp");
