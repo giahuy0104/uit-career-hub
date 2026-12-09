@@ -30,6 +30,8 @@ class GeminiAiClientHttpTest {
     private volatile int overloadedCalls = 0;
     private volatile int status = 200;
     private volatile String reply = "";
+    private volatile String spentKey = null;
+    private final java.util.List<String> keysSeen = new java.util.concurrent.CopyOnWriteArrayList<>();
     private HttpServer server;
     private GeminiAiClient client;
 
@@ -39,9 +41,11 @@ class GeminiAiClientHttpTest {
             lastExchange.set(exchange);
             lastBody.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             boolean overloaded = calls.incrementAndGet() <= overloadedCalls;
+            String key = exchange.getRequestHeaders().getFirst("x-goog-api-key");
+            keysSeen.add(key);
             byte[] bytes = reply.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().add("Content-Type", "application/json");
-            exchange.sendResponseHeaders(overloaded ? 503 : status, bytes.length == 0 ? -1 : bytes.length);
+            exchange.sendResponseHeaders(overloaded ? 503 : key.equals(spentKey) ? 429 : status, bytes.length == 0 ? -1 : bytes.length);
             if (bytes.length > 0) exchange.getResponseBody().write(bytes);
             exchange.close();
         });
@@ -121,5 +125,35 @@ class GeminiAiClientHttpTest {
 
         assertThatThrownBy(() -> offline.generate(new AiPrompt("s", "u", Map.of())))
                 .isInstanceOf(AiClientException.class).extracting(e -> ((AiClientException) e).code()).isEqualTo("NETWORK");
+    }
+
+    @Test void aKeyOutOfQuotaHandsOverToTheNextKeyAndLaterCallsStartThere() {
+        spentKey = "k1";
+        reply = "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"{}\"}]},\"finishReason\":\"STOP\"}]}";
+        String base = "http://127.0.0.1:" + server.getAddress().getPort() + "/v1beta";
+        GeminiAiClient rotating = new GeminiAiClient(new AiProperties(" k1, k2 ,k1", "m", base, 5, 30), mapper);
+
+        assertThat(rotating.generate(new AiPrompt("s", "u", Map.of())).text()).isEqualTo("{}");
+        assertThat(rotating.generate(new AiPrompt("s", "u", Map.of())).text()).isEqualTo("{}");
+        assertThat(keysSeen).containsExactly("k1", "k2", "k2");
+    }
+
+    @Test void whenEveryKeyIsOutOfQuotaTheLastRefusalIsReported() {
+        status = 429;
+        String base = "http://127.0.0.1:" + server.getAddress().getPort() + "/v1beta";
+        GeminiAiClient rotating = new GeminiAiClient(new AiProperties("k1,k2,k3", "m", base, 5, 30), mapper);
+
+        assertThatThrownBy(() -> rotating.generate(new AiPrompt("s", "u", Map.of())))
+                .isInstanceOf(AiClientException.class).extracting(e -> ((AiClientException) e).code()).isEqualTo("PROVIDER_RATE_LIMITED");
+        assertThat(keysSeen).containsExactly("k1", "k2", "k3");
+    }
+
+    @Test void otherErrorsDoNotBurnTheOtherKeys() {
+        status = 500;
+        String base = "http://127.0.0.1:" + server.getAddress().getPort() + "/v1beta";
+        GeminiAiClient rotating = new GeminiAiClient(new AiProperties("k1,k2", "m", base, 5, 30), mapper);
+
+        assertThatThrownBy(() -> rotating.generate(new AiPrompt("s", "u", Map.of()))).isInstanceOf(AiClientException.class);
+        assertThat(keysSeen).containsExactly("k1");
     }
 }

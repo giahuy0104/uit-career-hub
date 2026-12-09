@@ -28,6 +28,7 @@ public class GeminiAiClient implements AiClient {
     private final AiProperties properties;
     private final ObjectMapper mapper;
     private final List<Duration> retryDelays;
+    private final GeminiKeyRing keys;
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
 
     @Autowired
@@ -39,6 +40,7 @@ public class GeminiAiClient implements AiClient {
         this.properties = properties;
         this.mapper = mapper;
         this.retryDelays = retryDelays;
+        this.keys = new GeminiKeyRing(GeminiKeyRing.parse(properties.apiKey()));
     }
 
     @Override
@@ -53,7 +55,7 @@ public class GeminiAiClient implements AiClient {
         long deadline = System.nanoTime() + Duration.ofSeconds(Math.max(5, properties.timeoutSeconds())).toNanos();
         for (int attempt = 0; ; attempt++) {
             try {
-                return send(body, Duration.ofNanos(Math.max(1, deadline - System.nanoTime())));
+                return keys.call(key -> send(body, key, Duration.ofNanos(Math.max(1, deadline - System.nanoTime()))));
             } catch (AiClientException error) {
                 if (!error.providerOverloaded() || attempt >= retryDelays.size()) throw error;
                 Duration delay = retryDelays.get(attempt);
@@ -73,13 +75,13 @@ public class GeminiAiClient implements AiClient {
         }
     }
 
-    private AiCompletion send(String body, Duration timeout) {
+    private AiCompletion send(String body, String key, Duration timeout) {
         String base = properties.baseUrl().replaceAll("/+$", "");
         URI uri = URI.create(base + "/models/" + URLEncoder.encode(properties.model(), StandardCharsets.UTF_8) + ":generateContent");
         HttpRequest request = HttpRequest.newBuilder(uri)
                 .timeout(timeout)
                 .header("Content-Type", "application/json")
-                .header("x-goog-api-key", properties.apiKey())
+                .header("x-goog-api-key", key)
                 .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
                 .build();
         HttpResponse<String> response;
