@@ -28,6 +28,7 @@ public class GeminiEmbeddingClient implements EmbeddingClient {
     private final AiProperties properties;
     private final ObjectMapper mapper;
     private final String model;
+    private final GeminiKeyRing keys;
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
 
     public GeminiEmbeddingClient(AiProperties properties, ObjectMapper mapper,
@@ -35,6 +36,7 @@ public class GeminiEmbeddingClient implements EmbeddingClient {
         this.properties = properties;
         this.mapper = mapper;
         this.model = model;
+        this.keys = new GeminiKeyRing(GeminiKeyRing.parse(properties.apiKey()));
     }
 
     @Override public String model() { return model; }
@@ -44,12 +46,13 @@ public class GeminiEmbeddingClient implements EmbeddingClient {
         if (!properties.configured()) throw new AiClientException("NOT_CONFIGURED", "Chưa cấu hình GEMINI_API_KEY.");
         List<float[]> result = new ArrayList<>();
         for (int start = 0; start < texts.size(); start += MAX_BATCH) {
-            result.addAll(batch(texts.subList(start, Math.min(texts.size(), start + MAX_BATCH))));
+            List<String> part = texts.subList(start, Math.min(texts.size(), start + MAX_BATCH));
+            result.addAll(keys.call(key -> batch(part, key)));
         }
         return result;
     }
 
-    private List<float[]> batch(List<String> texts) {
+    private List<float[]> batch(List<String> texts, String key) {
         List<Map<String, Object>> requests = texts.stream().map(text -> Map.<String, Object>of(
                 "model", "models/" + model, "content", Map.of("parts", List.of(Map.of("text", text))),
                 "output_dimensionality", DIMENSIONS)).toList();
@@ -57,7 +60,7 @@ public class GeminiEmbeddingClient implements EmbeddingClient {
         try {
             request = HttpRequest.newBuilder(URI.create(properties.baseUrl().replaceAll("/+$", "") + "/models/" + model + ":batchEmbedContents"))
                     .timeout(Duration.ofSeconds(Math.max(5, properties.timeoutSeconds())))
-                    .header("Content-Type", "application/json").header("x-goog-api-key", properties.apiKey())
+                    .header("Content-Type", "application/json").header("x-goog-api-key", key)
                     .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(Map.of("requests", requests)), StandardCharsets.UTF_8))
                     .build();
         } catch (IOException error) {
