@@ -926,7 +926,7 @@ class RealDatabaseIntegrationTest {
     @Test
     void companiesCheckAJobPostBeforeSendingIt() throws Exception {
         String admin = login(ADMIN, ADMIN_PASSWORD), vng = login(VNG, COMPANY_PASSWORD);
-        Map<String, Object> form = new java.util.HashMap<>(Map.of("title", "Thực tập sinh", "description",
+        Map<String, Object> form = new java.util.HashMap<>(Map.of("title", "Thực tập sinh " + System.nanoTime(), "description",
                 "Làm việc tại văn phòng, liên hệ 0901234567 hoặc hr@vng.example để được hướng dẫn.", "requirements", "Chăm chỉ",
                 "positions", 50, "withAi", false));
         JsonNode rules = call("POST", "/companies/me/jobs/draft-review", vng, form, 200, false).at("/data");
