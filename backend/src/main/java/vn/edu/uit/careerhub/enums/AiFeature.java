@@ -47,7 +47,8 @@ public enum AiFeature {
     /** Interview questions for the company from the job and the applicant's declared skills. */
     INTERVIEW_QUESTIONS(Kind.LLM),
     LOG_SIMILARITY(Kind.RULES),
-    SKILL_DUPLICATES(Kind.EMBEDDING);
+    SKILL_DUPLICATES(Kind.EMBEDDING),
+    REJECTION_NOTE(Kind.LLM);
 
     /** LLM and EMBEDDING call Gemini and can have a per-user daily limit; MODEL and RULES run only in the backend. */
     public enum Kind { LLM, MODEL, EMBEDDING, RULES }

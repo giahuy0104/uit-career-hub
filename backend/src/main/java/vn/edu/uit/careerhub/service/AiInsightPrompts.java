@@ -243,6 +243,47 @@ final class AiInsightPrompts {
                 List.of("focusAreas", "questions"));
     }
 
+    static final int MAX_NOTE = 800;
+
+    private static final String REJECTION_SYSTEM = """
+            Bạn giúp doanh nghiệp viết lời nhắn gửi sinh viên Công nghệ thông tin của Trường Đại học Công nghệ Thông tin (UIT)
+            khi hồ sơ ứng tuyển thực tập/việc làm không được chọn. Lời nhắn được UIT và sinh viên đọc.
+            Dữ liệu gồm vị trí, giai đoạn (sàng lọc hồ sơ hoặc sau phỏng vấn), kỹ năng khớp và kỹ năng tin cần mà sinh viên chưa khai báo,
+            và có thể có lý do ngắn doanh nghiệp tự ghi.
+            Nhiệm vụ: "note" là lời nhắn 3-5 câu, xưng "chúng tôi", gọi "bạn":
+            - cảm ơn sinh viên đã ứng tuyển, nói rõ lần này hồ sơ chưa phù hợp với vị trí;
+            - nêu 1-2 điểm cụ thể nên bổ sung, dựa trên kỹ năng còn thiếu hoặc lý do doanh nghiệp ghi; ghi nhận 1 điểm mạnh nếu có kỹ năng khớp;
+            - kết thúc bằng lời động viên ngắn.
+            "improvements": tối đa 3 gợi ý ngắn (mỗi gợi ý vài từ) để sinh viên học thêm.
+            Quy tắc:
+            - Lịch sự, tôn trọng, không chê bai, không so sánh với ứng viên khác, không hứa hẹn tuyển sau.
+            - Không nhắc tuổi, giới tính, hôn nhân, tôn giáo, quê quán, sức khoẻ.
+            - Không bịa điểm yếu không có trong dữ liệu.
+            - %s
+            - Trả lời bằng tiếng Việt, đúng cấu trúc JSON được yêu cầu.
+            """.formatted(DATA_RULE);
+
+    static AiPrompt rejectionNote(String title, String stage, List<String> matched, List<String> missing, String hint) {
+        String user = String.join("\n",
+                "<tu_choi>",
+                "Vị trí: " + orDash(title),
+                "Giai đoạn: " + ("INTERVIEW".equals(stage) ? "sau phỏng vấn" : "sàng lọc hồ sơ"),
+                "Kỹ năng khớp với tin: " + names(matched),
+                "Kỹ năng tin cần mà sinh viên chưa khai báo: " + names(missing),
+                "Lý do doanh nghiệp ghi: " + (hint == null || hint.isBlank() ? "—" : data(clip(hint.strip(), 300))),
+                "</tu_choi>", "");
+        return new AiPrompt(REJECTION_SYSTEM, user, object(Map.of("note", string(), "improvements", array(string())), List.of("note", "improvements")));
+    }
+
+    static Map<String, Object> normalizeRejectionNote(Map<String, Object> raw) {
+        String note = text(raw.get("note"));
+        if (note.length() < 20) throw new IllegalArgumentException("Thiếu lời nhắn");
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("note", clip(note, MAX_NOTE));
+        result.put("improvements", strings(raw.get("improvements"), 3));
+        return result;
+    }
+
     private static String names(List<String> values) { return values.isEmpty() ? "—" : data(String.join(", ", values)); }
 
     static String percent(double share) {

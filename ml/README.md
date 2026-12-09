@@ -291,6 +291,15 @@ cách viết (bỏ dấu, hoa thường, khoảng trắng, dấu câu và đuôi
 tắt, lỗi hoặc hết lượt vẫn trả các cặp theo cách viết. Kỹ năng được dùng nhiều hơn (tin + sinh viên) được gợi ý giữ;
 UIT bấm "Xem" để lọc bảng tới kỹ năng còn lại rồi tự ngừng hoạt động nó. Hệ thống không tự gộp hay sửa dữ liệu.
 
+## Soạn lời nhắn từ chối (Đợt E)
+
+`REJECTION_NOTE`, nút "Soạn lời nhắn" trong hộp thoại "không phù hợp" của doanh nghiệp (từ chối khi sàng lọc hoặc
+sau phỏng vấn). Máy chủ gửi Gemini vị trí, giai đoạn, kỹ năng khớp và kỹ năng tin cần mà sinh viên chưa khai báo
+(cùng cách tính với gợi ý câu hỏi phỏng vấn) và lý do doanh nghiệp đã gõ trong ô (đã che email, số điện thoại).
+Không gửi họ tên, MSSV hay liên hệ của sinh viên. Kết quả là lời nhắn 3-5 câu (cảm ơn, nói rõ chưa phù hợp, 1-2 điểm
+cụ thể nên bổ sung, động viên) và tối đa 3 gợi ý học thêm. Prompt cấm chê bai, so sánh với ứng viên khác, hứa tuyển
+sau và nhắc thông tin cá nhân. Doanh nghiệp bấm "Dùng lời nhắn này" để đưa vào ô lý do, sửa rồi tự gửi.
+
 ## Tóm tắt đánh giá cuối kỳ thực tập (Đợt C)
 
 `EVALUATION_SUMMARY`, nút "Tóm tắt bằng AI" dưới phần Phiếu đánh giá trong màn hình Quản lý kỳ thực tập của UIT.
