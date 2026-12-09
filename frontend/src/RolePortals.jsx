@@ -50,6 +50,7 @@ import { JobReviewAssist } from "./uit/JobReviewAssist.jsx";
 import { ProfileReviewAssist } from "./uit/ProfileReviewAssist.jsx";
 import { DocumentCheckAssist } from "./uit/DocumentCheckAssist.jsx";
 import { InterviewSlotPicker } from "./company/InterviewSlotPicker.jsx";
+import { InterviewQuestions } from "./company/InterviewQuestions.jsx";
 import { JobDraftReview } from "./company/JobDraftReview.jsx";
 import { AdminPlacementLifecycle } from "./placements/AdminPlacementLifecycle.jsx";
 import { InternshipEvaluationPanel } from "./placements/InternshipEvaluationPanel.jsx";
@@ -1465,6 +1466,7 @@ function CompanyCandidateDetailModal({
             )}
           </section>
         )}
+        {["COMPANY_REVIEWING", "INTERVIEW_INVITED"].includes(application.status) && <InterviewQuestions applicationId={application.id} />}
         {application.status === "HIRED" && <InternshipEvaluationPanel role="company" applicationId={application.id} />}
         <section className="candidate-timeline">
           <h3>Lịch sử xử lý</h3>

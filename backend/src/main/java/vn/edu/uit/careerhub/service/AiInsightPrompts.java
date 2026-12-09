@@ -180,6 +180,71 @@ final class AiInsightPrompts {
         return value == null || value.length() <= max ? value : value.substring(0, max);
     }
 
+    // ---- INTERVIEW_QUESTIONS: questions for the company's interviewer --------------------------------------
+
+    static final Set<String> QUESTION_KINDS = Set.of("TECHNICAL", "EXPERIENCE", "BEHAVIORAL");
+
+    private static final String QUESTIONS_SYSTEM = """
+            Bạn là trợ lý giúp người phỏng vấn của doanh nghiệp chuẩn bị buổi phỏng vấn sinh viên Công nghệ thông tin
+            của Trường Đại học Công nghệ Thông tin (UIT) cho một vị trí thực tập/việc làm.
+            Dữ liệu gồm tin tuyển dụng và kỹ năng sinh viên tự khai báo: kỹ năng khớp với tin, kỹ năng tin cần mà sinh viên chưa khai báo.
+            Nhiệm vụ:
+            - "focusAreas": tối đa 3 điểm nên tập trung kiểm tra, mỗi điểm 1 câu.
+            - "questions": 6-8 câu hỏi, mỗi câu có "question", "kind" (TECHNICAL: kiến thức kỹ thuật; EXPERIENCE: dự án, việc đã làm;
+              BEHAVIORAL: cách làm việc, phối hợp), "skill" (kỹ năng liên quan, có thể rỗng) và "listenFor" (1 câu: câu trả lời tốt nên có gì).
+              Với kỹ năng sinh viên chưa khai báo, hỏi theo hướng tìm hiểu mức độ đã biết và khả năng học, không bắt bẻ.
+            Quy tắc:
+            - Câu hỏi phù hợp trình độ sinh viên thực tập, gắn với công việc trong tin.
+            - Không hỏi về tuổi, giới tính, hôn nhân, tôn giáo, quê quán, sức khoẻ hay thông tin cá nhân không liên quan công việc.
+            - Không đánh giá hay kết luận về sinh viên.
+            - %s
+            - Trả lời bằng tiếng Việt, đúng cấu trúc JSON được yêu cầu.
+            """.formatted(DATA_RULE);
+
+    static AiPrompt interviewQuestions(String title, String opportunityType, String description, String requirements,
+            List<String> matched, List<String> missing, List<String> otherSkills) {
+        String user = String.join("\n",
+                "<phong_van>",
+                "Vị trí: " + orDash(title) + " · Loại cơ hội: " + orDash(opportunityType),
+                "Mô tả công việc: " + orEmpty(clip(description, 2000)),
+                "Yêu cầu: " + orEmpty(clip(requirements, 2000)),
+                "Kỹ năng khớp với tin: " + names(matched),
+                "Kỹ năng tin cần mà sinh viên chưa khai báo: " + names(missing),
+                "Kỹ năng khác sinh viên khai báo: " + names(otherSkills),
+                "</phong_van>", "");
+        return new AiPrompt(QUESTIONS_SYSTEM, user, questionsSchema());
+    }
+
+    static Map<String, Object> normalizeInterviewQuestions(Map<String, Object> raw) {
+        List<Map<String, Object>> questions = new ArrayList<>();
+        for (Object item : AiPrompts.list(raw.get("questions"))) {
+            if (!(item instanceof Map<?, ?> given) || questions.size() == 8) continue;
+            String question = text(given.get("question"));
+            if (question.isEmpty()) continue;
+            String kind = text(given.get("kind")).toUpperCase(Locale.ROOT);
+            Map<String, Object> clean = new LinkedHashMap<>();
+            clean.put("question", question);
+            clean.put("kind", QUESTION_KINDS.contains(kind) ? kind : "TECHNICAL");
+            clean.put("skill", text(given.get("skill")));
+            clean.put("listenFor", text(given.get("listenFor")));
+            questions.add(clean);
+        }
+        if (questions.isEmpty()) throw new IllegalArgumentException("Không có câu hỏi");
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("focusAreas", strings(raw.get("focusAreas"), 3));
+        result.put("questions", questions);
+        return result;
+    }
+
+    private static Map<String, Object> questionsSchema() {
+        return object(Map.of("focusAreas", array(string()),
+                "questions", array(object(Map.of("question", string(), "kind", enumOf(List.of("TECHNICAL", "EXPERIENCE", "BEHAVIORAL")),
+                        "skill", string(), "listenFor", string()), List.of("question", "kind", "skill", "listenFor")))),
+                List.of("focusAreas", "questions"));
+    }
+
+    private static String names(List<String> values) { return values.isEmpty() ? "—" : data(String.join(", ", values)); }
+
     static String percent(double share) {
         return String.format(Locale.ROOT, "%.1f%%", share * 100).replace('.', ',');
     }

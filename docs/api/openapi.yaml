@@ -294,7 +294,7 @@ paths:
               type: object
               required: [feature, subjectId, helpful]
               properties:
-                feature: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, LOG_FEEDBACK, DOCUMENT_CHECK, HELP_ASSISTANT, REPORT_NARRATIVE, JOB_DRAFT_REVIEW] }
+                feature: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, LOG_FEEDBACK, DOCUMENT_CHECK, HELP_ASSISTANT, REPORT_NARRATIVE, JOB_DRAFT_REVIEW, INTERVIEW_QUESTIONS] }
                 subjectId: { type: string, format: uuid }
                 helpful: { type: boolean }
                 modelVersion: { type: string, maxLength: 80 }
@@ -311,7 +311,7 @@ paths:
       operationId: updateAiFeature
       description: Bật/tắt từng chức năng AI và hạn mức riêng mỗi người/ngày (chỉ chức năng Gemini). Trả về trang thống kê.
       parameters:
-        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, DUPLICATE_JOBS, LOG_FEEDBACK, DOCUMENT_CHECK, INTERVIEW_SLOTS, PLACEMENT_FORECAST, HELP_ASSISTANT, REPORT_NARRATIVE, SKILL_GAP, JOB_DRAFT_REVIEW] } }
+        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, DUPLICATE_JOBS, LOG_FEEDBACK, DOCUMENT_CHECK, INTERVIEW_SLOTS, PLACEMENT_FORECAST, HELP_ASSISTANT, REPORT_NARRATIVE, SKILL_GAP, JOB_DRAFT_REVIEW, INTERVIEW_QUESTIONS] } }
       requestBody:
         required: true
         content:
@@ -441,6 +441,17 @@ paths:
         '400': { description: Nhờ AI khi chưa có mô tả, yêu cầu }
         '403': { description: Không phải doanh nghiệp }
         '404': { description: jobId không thuộc doanh nghiệp }
+  /companies/me/applications/{applicationId}/interview-questions:
+    post:
+      tags: [Company]
+      operationId: interviewQuestions
+      description: "Gemini gợi ý 6-8 câu hỏi phỏng vấn (question, kind TECHNICAL|EXPERIENCE|BEHAVIORAL, skill, listenFor) và tối đa 3 focusAreas cho hồ sơ của doanh nghiệp (INTERVIEW_QUESTIONS), từ tin tuyển dụng và kỹ năng sinh viên khai báo (khớp, còn thiếu). Không gửi họ tên, MSSV, liên hệ của sinh viên."
+      parameters:
+        - { name: applicationId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: AiSuggestion }
+        '403': { description: Không phải doanh nghiệp }
+        '404': { description: Hồ sơ không thuộc doanh nghiệp }
   /help/ask:
     post:
       tags: [Auth]

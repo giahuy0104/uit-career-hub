@@ -263,6 +263,15 @@ tin (đã che email, số điện thoại) cho Gemini để nhận tối đa 5 �
 cấm thêm phụ cấp, công nghệ hay quyền lợi tin không nói tới, cấm yêu cầu phân biệt hoặc thu phí. Bản gợi ý chỉ điền vào
 form khi doanh nghiệp bấm "Dùng bản gợi ý"; doanh nghiệp vẫn tự sửa và gửi.
 
+## Gợi ý câu hỏi phỏng vấn (Đợt E)
+
+`INTERVIEW_QUESTIONS`, nút "Gợi ý câu hỏi" trong chi tiết ứng viên của doanh nghiệp (khi đang sàng lọc hoặc đã mời phỏng
+vấn). Máy chủ tính kỹ năng khớp và còn thiếu bằng cùng công thức với xếp hạng ứng viên, rồi gửi Gemini mô tả, yêu cầu
+của tin (đã che liên hệ) và ba danh sách kỹ năng: khớp, còn thiếu, kỹ năng khác sinh viên có. Không gửi họ tên, MSSV hay
+liên hệ của sinh viên. Kết quả gồm tối đa 3 điểm nên tập trung và 6-8 câu hỏi, mỗi câu có loại (kỹ thuật, kinh nghiệm,
+cách làm việc), kỹ năng liên quan và "câu trả lời tốt nên có gì". Prompt cấm hỏi tuổi, giới tính, hôn nhân, tôn giáo,
+quê quán, sức khoẻ; với kỹ năng còn thiếu thì hỏi mức độ đã biết, không bắt bẻ.
+
 ## Tóm tắt đánh giá cuối kỳ thực tập (Đợt C)
 
 `EVALUATION_SUMMARY`, nút "Tóm tắt bằng AI" dưới phần Phiếu đánh giá trong màn hình Quản lý kỳ thực tập của UIT.
