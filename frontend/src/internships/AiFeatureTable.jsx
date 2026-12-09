@@ -24,6 +24,7 @@ export const featureNames = {
   PLACEMENT_FORECAST: "Dự báo có chỗ thực tập",
   HELP_ASSISTANT: "Trợ lý hỏi đáp",
   REPORT_NARRATIVE: "Nhận xét báo cáo học kỳ",
+  SKILL_GAP: "Khoảng trống kỹ năng",
 };
 
 const kindLabel = { LLM: "Gemini", MODEL: "Học máy", EMBEDDING: "Embedding + học máy", RULES: "Quy tắc, chạy trên máy chủ" };

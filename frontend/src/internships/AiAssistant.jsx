@@ -46,6 +46,7 @@ const featureLabel = {
   PLACEMENT_FORECAST: "Dự báo có chỗ thực tập (học máy)",
   HELP_ASSISTANT: "Trợ lý hỏi đáp",
   REPORT_NARRATIVE: "Nhận xét báo cáo học kỳ",
+  SKILL_GAP: "Khoảng trống kỹ năng",
 };
 
 const roleBase = {
