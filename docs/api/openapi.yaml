@@ -294,7 +294,7 @@ paths:
               type: object
               required: [feature, subjectId, helpful]
               properties:
-                feature: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, LOG_FEEDBACK, DOCUMENT_CHECK, HELP_ASSISTANT, REPORT_NARRATIVE] }
+                feature: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, LOG_FEEDBACK, DOCUMENT_CHECK, HELP_ASSISTANT, REPORT_NARRATIVE, JOB_DRAFT_REVIEW] }
                 subjectId: { type: string, format: uuid }
                 helpful: { type: boolean }
                 modelVersion: { type: string, maxLength: 80 }
@@ -311,7 +311,7 @@ paths:
       operationId: updateAiFeature
       description: Bật/tắt từng chức năng AI và hạn mức riêng mỗi người/ngày (chỉ chức năng Gemini). Trả về trang thống kê.
       parameters:
-        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, DUPLICATE_JOBS, LOG_FEEDBACK, DOCUMENT_CHECK, INTERVIEW_SLOTS, PLACEMENT_FORECAST, HELP_ASSISTANT, REPORT_NARRATIVE, SKILL_GAP] } }
+        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, DUPLICATE_JOBS, LOG_FEEDBACK, DOCUMENT_CHECK, INTERVIEW_SLOTS, PLACEMENT_FORECAST, HELP_ASSISTANT, REPORT_NARRATIVE, SKILL_GAP, JOB_DRAFT_REVIEW] } }
       requestBody:
         required: true
         content:
@@ -426,6 +426,21 @@ paths:
       responses:
         '200': { description: Phân tích khoảng trống }
         '403': { description: Không phải UIT }
+  /companies/me/jobs/draft-review:
+    post:
+      tags: [Company]
+      operationId: reviewJobDraft
+      description: "Doanh nghiệp kiểm tra tin đang viết trước khi gửi UIT (JOB_DRAFT_REVIEW). Luôn chạy bộ quy tắc UIT dùng khi duyệt (checks); khi withAi=true, Gemini góp ý (overall, issues theo field) và viết lại description/requirements. Email, số điện thoại được che trước khi gửi; không lưu gì vào tin. jobId (nếu có) phải là tin của doanh nghiệp."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { jobId: { type: string, format: uuid }, title: { type: string }, opportunityType: { type: string }, workMode: { type: string }, location: { type: string }, positions: { type: integer }, deadline: { type: string, format: date }, description: { type: string }, requirements: { type: string }, benefits: { type: string }, skillIds: { type: array, items: { type: string, format: uuid } }, categoryIds: { type: array, items: { type: string, format: uuid } }, withAi: { type: boolean } } }
+      responses:
+        '200': { description: "{ checks, ai: AiSuggestion | null }" }
+        '400': { description: Nhờ AI khi chưa có mô tả, yêu cầu }
+        '403': { description: Không phải doanh nghiệp }
+        '404': { description: jobId không thuộc doanh nghiệp }
   /help/ask:
     post:
       tags: [Auth]

@@ -3,7 +3,10 @@ package vn.edu.uit.careerhub.service;
 import static vn.edu.uit.careerhub.service.AiPrompts.DATA_RULE;
 import static vn.edu.uit.careerhub.service.AiPrompts.array;
 import static vn.edu.uit.careerhub.service.AiPrompts.data;
+import static vn.edu.uit.careerhub.service.AiPrompts.enumOf;
 import static vn.edu.uit.careerhub.service.AiPrompts.object;
+import static vn.edu.uit.careerhub.service.AiPrompts.orDash;
+import static vn.edu.uit.careerhub.service.AiPrompts.orEmpty;
 import static vn.edu.uit.careerhub.service.AiPrompts.string;
 import static vn.edu.uit.careerhub.service.AiPrompts.strings;
 import static vn.edu.uit.careerhub.service.AiPrompts.text;
@@ -13,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import vn.edu.uit.careerhub.ai.AiPrompt;
 
@@ -101,6 +105,79 @@ final class AiInsightPrompts {
     private static Map<String, Object> reportSchema() {
         return object(Map.of("headline", string(), "findings", array(string()), "concerns", array(string()), "actions", array(string())),
                 List.of("headline", "findings", "concerns", "actions"));
+    }
+
+    // ---- JOB_DRAFT_REVIEW: help the company write the post before UIT reviews it -------------------------
+
+    static final Set<String> DRAFT_FIELDS = Set.of("title", "description", "requirements", "benefits", "general");
+    static final int MAX_REWRITE = 4000;
+
+    private static final String DRAFT_SYSTEM = """
+            Bạn là trợ lý giúp doanh nghiệp viết tin tuyển dụng thực tập/việc làm cho sinh viên Công nghệ thông tin
+            của Trường Đại học Công nghệ Thông tin (UIT) trước khi gửi UIT duyệt.
+            Nhiệm vụ:
+            - "overall": 1-2 câu nhận xét chung về độ rõ ràng của tin.
+            - "issues": tối đa 5 điểm nên sửa, mỗi mục có "field" (title, description, requirements, benefits hoặc general),
+              "comment" (1 câu nêu vấn đề) và "suggestion" (việc cụ thể nên làm).
+              Ưu tiên: sinh viên sẽ làm gì hằng ngày, công nghệ dùng, yêu cầu có hợp với thực tập không, thời gian, người hướng dẫn, quyền lợi.
+            - "description": bản viết lại của phần mô tả công việc, rõ ràng, chia ý bằng gạch đầu dòng; để rỗng nếu bản gốc đã tốt.
+            - "requirements": bản viết lại của phần yêu cầu, tách "bắt buộc" và "ưu tiên"; để rỗng nếu bản gốc đã tốt.
+            Quy tắc:
+            - Giữ đúng nội dung doanh nghiệp đã viết; không thêm mức lương, phụ cấp, công nghệ hay quyền lợi mà tin không nói tới.
+              Chỗ còn thiếu thì ghi trong "issues", không tự bịa.
+            - Không viết yêu cầu phân biệt giới tính, tuổi, ngoại hình, quê quán; không yêu cầu sinh viên đóng bất kỳ khoản phí nào.
+            - %s
+            - Trả lời bằng tiếng Việt, đúng cấu trúc JSON được yêu cầu.
+            """.formatted(DATA_RULE);
+
+    static AiPrompt jobDraft(String title, String opportunityType, String workMode, String location, Object positions, Object deadline,
+            String description, String requirements, String benefits, List<String> skills) {
+        String user = String.join("\n",
+                "<tin_nhap>",
+                "Tiêu đề: " + orDash(title),
+                "Loại cơ hội: " + orDash(opportunityType) + " · Hình thức: " + orDash(workMode) + " · Địa điểm: " + orDash(location),
+                "Số lượng: " + (positions == null ? "—" : positions) + " · Hạn nộp: " + (deadline == null ? "—" : deadline),
+                "Kỹ năng gắn với tin: " + (skills.isEmpty() ? "—" : data(String.join(", ", skills))),
+                "Mô tả công việc: " + orEmpty(clip(description, MAX_REWRITE)),
+                "Yêu cầu: " + orEmpty(clip(requirements, MAX_REWRITE)),
+                "Quyền lợi: " + orEmpty(clip(benefits, 1500)),
+                "</tin_nhap>", "");
+        return new AiPrompt(DRAFT_SYSTEM, user, draftSchema());
+    }
+
+    static Map<String, Object> normalizeJobDraft(Map<String, Object> raw) {
+        String overall = text(raw.get("overall"));
+        if (overall.isEmpty()) throw new IllegalArgumentException("Thiếu overall");
+        List<Map<String, Object>> issues = new ArrayList<>();
+        for (Object item : AiPrompts.list(raw.get("issues"))) {
+            if (!(item instanceof Map<?, ?> issue) || issues.size() == 5) continue;
+            String field = text(issue.get("field"));
+            String comment = text(issue.get("comment"));
+            if (comment.isEmpty()) continue;
+            Map<String, Object> clean = new LinkedHashMap<>();
+            clean.put("field", DRAFT_FIELDS.contains(field) ? field : "general");
+            clean.put("comment", comment);
+            clean.put("suggestion", text(issue.get("suggestion")));
+            issues.add(clean);
+        }
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("overall", overall);
+        result.put("issues", issues);
+        result.put("description", clip(text(raw.get("description")), MAX_REWRITE));
+        result.put("requirements", clip(text(raw.get("requirements")), MAX_REWRITE));
+        return result;
+    }
+
+    private static Map<String, Object> draftSchema() {
+        return object(Map.of("overall", string(),
+                "issues", array(object(Map.of("field", enumOf(List.copyOf(new java.util.TreeSet<>(DRAFT_FIELDS))), "comment", string(),
+                        "suggestion", string()), List.of("field", "comment", "suggestion"))),
+                "description", string(), "requirements", string()),
+                List.of("overall", "issues", "description", "requirements"));
+    }
+
+    static String clip(String value, int max) {
+        return value == null || value.length() <= max ? value : value.substring(0, max);
     }
 
     static String percent(double share) {
