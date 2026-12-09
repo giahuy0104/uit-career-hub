@@ -912,7 +912,7 @@ class RealDatabaseIntegrationTest {
         assertThat(gap.at("/noStudentHas").toString()).contains("Kỹ năng hiếm");
         assertThat(gap.at("/shortages").toString()).contains(skill);
         String faculty = db.sql("SELECT faculty FROM student_profiles LIMIT 1").query(String.class).single();
-        assertThat(call("GET", "/uit/reports/skill-gap?faculty=" + java.net.URLEncoder.encode(faculty, StandardCharsets.UTF_8), admin, null, 200, false)
+        assertThat(call("GET", "/uit/reports/skill-gap?faculty=" + faculty, admin, null, 200, false)
                 .at("/data/faculty").asText()).isEqualTo(faculty);
         call("GET", "/uit/reports/skill-gap", vng, null, 403, false);
         call("PUT", "/uit/ai/features/SKILL_GAP", admin, Map.of("enabled", false), 200, false);
