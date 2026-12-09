@@ -294,7 +294,7 @@ paths:
               type: object
               required: [feature, subjectId, helpful]
               properties:
-                feature: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, LOG_FEEDBACK, DOCUMENT_CHECK, HELP_ASSISTANT, REPORT_NARRATIVE] }
+                feature: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, LOG_FEEDBACK, DOCUMENT_CHECK, HELP_ASSISTANT, REPORT_NARRATIVE, JOB_DRAFT_REVIEW, INTERVIEW_QUESTIONS, REJECTION_NOTE, STALLED_APPLICATIONS] }
                 subjectId: { type: string, format: uuid }
                 helpful: { type: boolean }
                 modelVersion: { type: string, maxLength: 80 }
@@ -311,7 +311,7 @@ paths:
       operationId: updateAiFeature
       description: Bật/tắt từng chức năng AI và hạn mức riêng mỗi người/ngày (chỉ chức năng Gemini). Trả về trang thống kê.
       parameters:
-        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, DUPLICATE_JOBS, LOG_FEEDBACK, DOCUMENT_CHECK, INTERVIEW_SLOTS, PLACEMENT_FORECAST, HELP_ASSISTANT, REPORT_NARRATIVE] } }
+        - { name: feature, in: path, required: true, schema: { type: string, enum: [PLAN_REVIEW, WEEKLY_LOG_SUMMARY, JOB_MATCH, JOB_RANKER, INTERNSHIP_RISK, SKILL_SUGGEST, SEMANTIC_SEARCH, APPLICANT_RANKER, JOB_MODERATION, PROFILE_REVIEW, PROFILE_TIPS, EVALUATION_SUMMARY, DUPLICATE_JOBS, LOG_FEEDBACK, DOCUMENT_CHECK, INTERVIEW_SLOTS, PLACEMENT_FORECAST, HELP_ASSISTANT, REPORT_NARRATIVE, SKILL_GAP, JOB_DRAFT_REVIEW, INTERVIEW_QUESTIONS, LOG_SIMILARITY, SKILL_DUPLICATES, REJECTION_NOTE, STALLED_APPLICATIONS] } }
       requestBody:
         required: true
         content:
@@ -414,6 +414,89 @@ paths:
             schema: { type: object, properties: { fromDate: { type: string, format: date }, toDate: { type: string, format: date }, faculty: { type: string }, major: { type: string }, cohort: { type: string }, companyId: { type: string, format: uuid }, status: { type: string }, opportunityType: { type: string }, query: { type: string } } }
       responses:
         '200': { description: AiSuggestion }
+        '403': { description: Không phải UIT }
+  /uit/reports/skill-gap:
+    get:
+      tags: [UIT]
+      operationId: skillGap
+      description: "Khoảng trống kỹ năng (SKILL_GAP, thống kê, không gọi Gemini): so tỉ lệ tin tuyển dụng 180 ngày gần đây cần mỗi kỹ năng với tỉ lệ sinh viên đang học (đã khai báo kỹ năng) có kỹ năng đó, theo khoa/khoá. Trả về shortages (gap = tỉ lệ tin cần − tỉ lệ sinh viên có, lớn nhất trước), plentiful, noStudentHas và fewStudents khi dưới 20 sinh viên khai báo. Chức năng tắt thì available=false."
+      parameters:
+        - { name: faculty, in: query, schema: { type: string } }
+        - { name: cohort, in: query, schema: { type: string } }
+      responses:
+        '200': { description: Phân tích khoảng trống }
+        '403': { description: Không phải UIT }
+  /companies/me/jobs/draft-review:
+    post:
+      tags: [Company]
+      operationId: reviewJobDraft
+      description: "Doanh nghiệp kiểm tra tin đang viết trước khi gửi UIT (JOB_DRAFT_REVIEW). Luôn chạy bộ quy tắc UIT dùng khi duyệt (checks); khi withAi=true, Gemini góp ý (overall, issues theo field) và viết lại description/requirements. Email, số điện thoại được che trước khi gửi; không lưu gì vào tin. jobId (nếu có) phải là tin của doanh nghiệp."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { jobId: { type: string, format: uuid }, title: { type: string }, opportunityType: { type: string }, workMode: { type: string }, location: { type: string }, positions: { type: integer }, deadline: { type: string, format: date }, description: { type: string }, requirements: { type: string }, benefits: { type: string }, skillIds: { type: array, items: { type: string, format: uuid } }, categoryIds: { type: array, items: { type: string, format: uuid } }, withAi: { type: boolean } } }
+      responses:
+        '200': { description: "{ checks, ai: AiSuggestion | null }" }
+        '400': { description: Nhờ AI khi chưa có mô tả, yêu cầu }
+        '403': { description: Không phải doanh nghiệp }
+        '404': { description: jobId không thuộc doanh nghiệp }
+  /companies/me/applications/{applicationId}/interview-questions:
+    post:
+      tags: [Company]
+      operationId: interviewQuestions
+      description: "Gemini gợi ý 6-8 câu hỏi phỏng vấn (question, kind TECHNICAL|EXPERIENCE|BEHAVIORAL, skill, listenFor) và tối đa 3 focusAreas cho hồ sơ của doanh nghiệp (INTERVIEW_QUESTIONS), từ tin tuyển dụng và kỹ năng sinh viên khai báo (khớp, còn thiếu). Không gửi họ tên, MSSV, liên hệ của sinh viên."
+      parameters:
+        - { name: applicationId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: AiSuggestion }
+        '403': { description: Không phải doanh nghiệp }
+        '404': { description: Hồ sơ không thuộc doanh nghiệp }
+  /uit/internship-supervision/log-similarity:
+    get:
+      tags: [UIT]
+      operationId: logSimilarity
+      description: "Các cặp nhật ký tuần đã nộp có nội dung gần giống nhau (LOG_SIMILARITY): giữa hai sinh viên (OTHER_STUDENT) hoặc hai tuần của cùng sinh viên (SAME_STUDENT). So khớp cụm 3 từ (Jaccard ≥ 0,6), bỏ nhật ký dưới 12 từ, trả tối đa 50 cặp. Không gọi Gemini."
+      responses:
+        '200': { description: "{available, threshold, checked, pairs[{similarity, kind, first, second}]}" }
+        '403': { description: Không phải UIT }
+  /uit/taxonomy/skills/duplicates:
+    get:
+      tags: [UIT]
+      operationId: skillDuplicates
+      description: "Các cặp kỹ năng đang hoạt động có thể là một (SKILL_DUPLICATES): cùng cách viết sau khi bỏ dấu, hoa thường, khoảng trắng, dấu câu và đuôi js (SPELLING), hoặc embedding gần nhau ≥ 0,93 (MEANING). keep là kỹ năng được dùng nhiều hơn. Không có Gemini thì chỉ so cách viết (byMeaning=false). Tối đa 30 cặp."
+      responses:
+        '200': { description: "{available, byMeaning, checked, pairs[{reason, similarity, keep{id,name,used}, other{id,name,used}}]}" }
+        '403': { description: Không phải UIT }
+  /companies/me/applications/{applicationId}/rejection-note:
+    post:
+      tags: [Company]
+      operationId: rejectionNote
+      description: "Gemini soạn lời nhắn lịch sự khi hồ sơ không phù hợp (REJECTION_NOTE): note 3-5 câu và tối đa 3 improvements, dựa trên vị trí, giai đoạn, kỹ năng khớp và còn thiếu, cùng lý do doanh nghiệp đã gõ (hint, đã che liên hệ). Doanh nghiệp sửa rồi tự gửi qua API từ chối."
+      parameters:
+        - { name: applicationId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [stage]
+              properties:
+                stage: { type: string, enum: [SCREENING, INTERVIEW] }
+                hint: { type: string, maxLength: 300 }
+      responses:
+        '200': { description: AiSuggestion }
+        '400': { description: stage không hợp lệ }
+        '403': { description: Không phải doanh nghiệp }
+        '404': { description: Hồ sơ không thuộc doanh nghiệp }
+  /uit/applications/stalled:
+    get:
+      tags: [UIT]
+      operationId: stalledApplications
+      description: "Hồ sơ đang chờ doanh nghiệp (FORWARDED_TO_COMPANY, COMPANY_REVIEWING) xếp theo khả năng vẫn chưa được quyết định sau 14 ngày nữa (STALLED_APPLICATIONS, mô hình ml/train_stalled.py). Mỗi mục có probability, level HIGH|MEDIUM|LOW theo ngưỡng trong mô hình, tối đa 3 factors. Tối đa 30 mục. Không thay đổi hồ sơ."
+      responses:
+        '200': { description: "{available, model, horizonDays, waiting, items[{applicationId, studentName, studentCode, companyId, company, jobTitle, status, daysWaiting, probability, level, factors}]}" }
         '403': { description: Không phải UIT }
   /help/ask:
     post:

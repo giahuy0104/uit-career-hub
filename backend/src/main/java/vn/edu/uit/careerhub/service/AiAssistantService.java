@@ -216,6 +216,34 @@ public class AiAssistantService {
         return run(principal, AiFeature.REPORT_NARRATIVE, viewId, prompt, AiInsightPrompts::normalizeReportNarrative);
     }
 
+    /**
+     * JOB_DRAFT_REVIEW: Gemini reads the post in the company's form and suggests fixes and a clearer rewrite.
+     * Emails and phone numbers are masked; nothing is saved to the post.
+     */
+    AiSuggestion reviewJobDraft(AuthPrincipal principal, String title, String opportunityType, String workMode, String location,
+            Integer positions, Object deadline, String description, String requirements, String benefits, List<String> skills) {
+        AiPrompt prompt = AiInsightPrompts.jobDraft(mask(title), opportunityType, workMode, mask(location), positions, deadline,
+                mask(description), mask(requirements), mask(benefits), skills);
+        return run(principal, AiFeature.JOB_DRAFT_REVIEW, principal.userId(), prompt, AiInsightPrompts::normalizeJobDraft);
+    }
+
+    /**
+     * INTERVIEW_QUESTIONS: questions for the company's interviewer from the job and the applicant's declared skills.
+     * No name, code or contact of the student is sent; contacts in the job text are masked.
+     */
+    AiSuggestion interviewQuestions(AuthPrincipal principal, UUID applicationId, Map<String, Object> job, List<String> matched,
+            List<String> missing, List<String> otherSkills) {
+        AiPrompt prompt = AiInsightPrompts.interviewQuestions(mask(job.get("title")), text(job.get("opportunityType")),
+                mask(job.get("description")), mask(job.get("requirements")), matched, missing, otherSkills);
+        return run(principal, AiFeature.INTERVIEW_QUESTIONS, applicationId, prompt, AiInsightPrompts::normalizeInterviewQuestions);
+    }
+
+    AiSuggestion rejectionNote(AuthPrincipal principal, UUID applicationId, Map<String, Object> job, String stage, List<String> matched,
+            List<String> missing, String hint) {
+        AiPrompt prompt = AiInsightPrompts.rejectionNote(mask(job.get("title")), stage, matched, missing, mask(hint));
+        return run(principal, AiFeature.REJECTION_NOTE, applicationId, prompt, AiInsightPrompts::normalizeRejectionNote);
+    }
+
     private static Integer number(Object value) { return value instanceof Number n ? n.intValue() : null; }
 
     private static String mask(Object value) { return value == null ? null : PiiMasker.mask(value.toString(), List.of()); }

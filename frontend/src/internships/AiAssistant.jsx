@@ -46,6 +46,13 @@ const featureLabel = {
   PLACEMENT_FORECAST: "Dự báo có chỗ thực tập (học máy)",
   HELP_ASSISTANT: "Trợ lý hỏi đáp",
   REPORT_NARRATIVE: "Nhận xét báo cáo học kỳ",
+  SKILL_GAP: "Khoảng trống kỹ năng",
+  JOB_DRAFT_REVIEW: "Trợ lý viết tin cho doanh nghiệp",
+  INTERVIEW_QUESTIONS: "Gợi ý câu hỏi phỏng vấn",
+  LOG_SIMILARITY: "Nhật ký giống nhau",
+  SKILL_DUPLICATES: "Kỹ năng trùng trong danh mục",
+  REJECTION_NOTE: "Soạn lời nhắn từ chối",
+  STALLED_APPLICATIONS: "Hồ sơ dễ bị bỏ quên",
 };
 
 const roleBase = {

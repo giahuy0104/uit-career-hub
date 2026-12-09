@@ -14,6 +14,7 @@ import {
 
 import { useAuth } from "../auth/AuthContext.jsx";
 import { EmptyHint, MetricCard, Panel, Status } from "../shared/WorkspaceShell.jsx";
+import { SkillDuplicates } from "./SkillDuplicates.jsx";
 
 const kindCopy = {
   categories: {
@@ -346,6 +347,8 @@ export function AdminTaxonomyManagement() {
           </div>
         )}
       </Panel>
+
+      {kind === "skills" && <SkillDuplicates onFind={(name) => { setQuery(name); setAppliedQuery(name); setStatus(""); }} />}
 
       {(modal?.type === "create" || modal?.type === "edit") && (
         <TaxonomyFormModal kind={kind} item={modal.item} busy={busy} error={modalError} onClose={() => { if (!busy) setModal(null); }} onSubmit={(payload) => void execute(payload)} />

@@ -64,6 +64,7 @@ public class AiPlatformService {
                 case JOB_RANKER, APPLICANT_RANKER, PROFILE_TIPS -> models.jobRanker().orElse(null);
                 case INTERNSHIP_RISK -> models.internshipRisk().orElse(null);
                 case PLACEMENT_FORECAST -> models.placementForecast().orElse(null);
+                case STALLED_APPLICATIONS -> models.stalledApplications().orElse(null);
                 default -> null;
             };
             if (model != null) {
@@ -94,19 +95,23 @@ public class AiPlatformService {
                     .filter(id -> id.equals(principal.studentProfileId())).isPresent();
             case JOB_MATCH -> principal.role() == UserRole.STUDENT && suggestion(subject, feature)
                     .filter(s -> s.targetId().equals(principal.studentProfileId())).isPresent();
-            case HELP_ASSISTANT -> suggestion(subject, feature).filter(s -> s.targetId().equals(principal.userId())).isPresent();
+            case HELP_ASSISTANT, JOB_DRAFT_REVIEW -> suggestion(subject, feature).filter(s -> s.targetId().equals(principal.userId())).isPresent();
             case WEEKLY_LOG_SUMMARY -> suggestion(subject, feature).flatMap(s -> repository.placement(s.targetId()))
                     .filter(p -> principal.role() == UserRole.UIT_ADMIN
                             || principal.role() == UserRole.COMPANY && p.companyId().equals(principal.companyId())).isPresent();
             case JOB_RANKER -> principal.role() == UserRole.STUDENT && jobs.findById(subject).isPresent();
             case INTERNSHIP_RISK -> principal.role() == UserRole.UIT_ADMIN && repository.placement(subject).isPresent();
+            case STALLED_APPLICATIONS -> principal.role() == UserRole.UIT_ADMIN && repository.applicationCompany(subject).isPresent();
             case JOB_MODERATION, EVALUATION_SUMMARY, REPORT_NARRATIVE -> principal.role() == UserRole.UIT_ADMIN && suggestion(subject, feature).isPresent();
             case PROFILE_TIPS -> principal.role() == UserRole.STUDENT && repository.skillExists(subject);
             case DOCUMENT_CHECK -> principal.role() == UserRole.UIT_ADMIN && repository.studentDocumentExists(subject);
             case PROFILE_REVIEW -> principal.role() == UserRole.UIT_ADMIN && repository.applicationCompany(subject).isPresent();
+            case INTERVIEW_QUESTIONS, REJECTION_NOTE -> principal.role() == UserRole.COMPANY && principal.companyId() != null
+                    && suggestion(subject, feature).flatMap(s -> repository.applicationCompany(s.targetId()))
+                            .filter(principal.companyId()::equals).isPresent();
             case APPLICANT_RANKER -> principal.role() == UserRole.COMPANY && principal.companyId() != null
                     && repository.applicationCompany(subject).filter(principal.companyId()::equals).isPresent();
-            case SKILL_SUGGEST, SEMANTIC_SEARCH, DUPLICATE_JOBS, INTERVIEW_SLOTS, PLACEMENT_FORECAST -> false;   // judged by use (accepted tags, clicks), not by votes
+            case SKILL_SUGGEST, SEMANTIC_SEARCH, DUPLICATE_JOBS, INTERVIEW_SLOTS, PLACEMENT_FORECAST, SKILL_GAP, LOG_SIMILARITY, SKILL_DUPLICATES -> false;   // judged by use (accepted tags, clicks), not by votes
         };
         if (!allowed) throw new AppException(ErrorType.NOT_FOUND, "AI_FEEDBACK_SUBJECT_NOT_FOUND", "Không tìm thấy gợi ý cần đánh giá.");
         repository.saveFeedback(principal.userId(), principal.role(), feature, subject, input.modelVersion(), input.helpful());

@@ -39,7 +39,17 @@ public enum AiFeature {
     /** Answers about using the system, only from the help guide (embedding retrieval + Gemini). */
     HELP_ASSISTANT(Kind.LLM),
     /** Short written reading of the application report (totals, faculties, companies) for UIT. */
-    REPORT_NARRATIVE(Kind.LLM);
+    REPORT_NARRATIVE(Kind.LLM),
+    /** Skills recent job posts ask for more often than students list them, per faculty / cohort (statistics). */
+    SKILL_GAP(Kind.RULES),
+    /** Rule checks and a Gemini rewrite of the post in the company's form, before it is sent to UIT. */
+    JOB_DRAFT_REVIEW(Kind.LLM),
+    /** Interview questions for the company from the job and the applicant's declared skills. */
+    INTERVIEW_QUESTIONS(Kind.LLM),
+    LOG_SIMILARITY(Kind.RULES),
+    SKILL_DUPLICATES(Kind.EMBEDDING),
+    REJECTION_NOTE(Kind.LLM),
+    STALLED_APPLICATIONS(Kind.MODEL);
 
     /** LLM and EMBEDDING call Gemini and can have a per-user daily limit; MODEL and RULES run only in the backend. */
     public enum Kind { LLM, MODEL, EMBEDDING, RULES }

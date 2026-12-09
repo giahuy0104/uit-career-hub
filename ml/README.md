@@ -240,6 +240,92 @@ doanh nghiệp quá 14 ngày và chờ UIT duyệt quá 3 ngày. Gemini chỉ nh
 dung ô tìm kiếm) và viết một câu chính, 3-5 nhận xét có số liệu, tối đa 3 điểm đáng lo và 3 việc nên làm. Prompt yêu cầu
 không bịa số; dưới 10 hồ sơ thì phải nói rõ số liệu còn ít. Kết quả lưu đệm theo bộ lọc nên xem lại cùng bộ lọc không tốn lượt.
 
+## Khoảng trống kỹ năng (Đợt E)
+
+`SKILL_GAP`, khối "Khoảng trống kỹ năng" trên trang Báo cáo, theo khoa và khoá đang chọn trong bộ lọc. Chỉ là thống kê
+trên máy chủ, không có mô hình và không gọi Gemini:
+
+- tỉ lệ cần = số tin (đang tuyển, hoặc gửi duyệt trong 180 ngày và không bị từ chối) gắn kỹ năng ÷ tổng số tin đó;
+- tỉ lệ có = số sinh viên đang học có kỹ năng ÷ số sinh viên **đã khai báo ít nhất một kỹ năng** (hồ sơ trống không nói
+  lên điều gì nên không tính vào mẫu số);
+- khoảng trống = tỉ lệ cần − tỉ lệ có. Trang hiện 8 kỹ năng thiếu nhất, các kỹ năng chưa sinh viên nào có, và các kỹ
+  năng sinh viên đã có nhiều (có nhiều hơn mức tin cần từ 15 điểm phần trăm).
+
+Dưới 20 sinh viên khai báo kỹ năng thì trang ghi rõ tỉ lệ còn dao động. Kết quả phụ thuộc vào việc sinh viên tự khai báo
+kỹ năng, nên đây là tín hiệu để Phòng và khoa xem xét, không phải đánh giá năng lực.
+
+## Trợ lý viết tin cho doanh nghiệp (Đợt E)
+
+`JOB_DRAFT_REVIEW`, khối "Kiểm tra trước khi gửi UIT" trong form tạo/sửa tin của doanh nghiệp. "Kiểm tra nhanh" chạy
+đúng bộ quy tắc UIT dùng khi duyệt (`JobPostChecks`: thiếu kỹ năng, mô tả ngắn, liên hệ ngoài hệ thống, thu phí, hứa
+hẹn bất thường, gần trùng tin cũ...) nên doanh nghiệp sửa trước, bớt bị trả về. "AI góp ý & viết lại" gửi thêm nội dung
+tin (đã che email, số điện thoại) cho Gemini để nhận tối đa 5 điểm nên sửa và bản viết lại phần mô tả, yêu cầu. Prompt
+cấm thêm phụ cấp, công nghệ hay quyền lợi tin không nói tới, cấm yêu cầu phân biệt hoặc thu phí. Bản gợi ý chỉ điền vào
+form khi doanh nghiệp bấm "Dùng bản gợi ý"; doanh nghiệp vẫn tự sửa và gửi.
+
+## Gợi ý câu hỏi phỏng vấn (Đợt E)
+
+`INTERVIEW_QUESTIONS`, nút "Gợi ý câu hỏi" trong chi tiết ứng viên của doanh nghiệp (khi đang sàng lọc hoặc đã mời phỏng
+vấn). Máy chủ tính kỹ năng khớp và còn thiếu bằng cùng công thức với xếp hạng ứng viên, rồi gửi Gemini mô tả, yêu cầu
+của tin (đã che liên hệ) và ba danh sách kỹ năng: khớp, còn thiếu, kỹ năng khác sinh viên có. Không gửi họ tên, MSSV hay
+liên hệ của sinh viên. Kết quả gồm tối đa 3 điểm nên tập trung và 6-8 câu hỏi, mỗi câu có loại (kỹ thuật, kinh nghiệm,
+cách làm việc), kỹ năng liên quan và "câu trả lời tốt nên có gì". Prompt cấm hỏi tuổi, giới tính, hôn nhân, tôn giáo,
+quê quán, sức khoẻ; với kỹ năng còn thiếu thì hỏi mức độ đã biết, không bắt bẻ.
+
+## Phát hiện nhật ký giống nhau (Đợt E)
+
+`LOG_SIMILARITY`, thẻ "Nhật ký có nội dung gần giống" trong màn hình giám sát thực tập của UIT, dưới thẻ cảnh báo sớm.
+Máy chủ lấy bản nộp hiện tại (tóm tắt công việc và kết quả) của mọi nhật ký đã nộp, chuyển chữ thường, bỏ dấu câu
+(giữ dấu tiếng Việt vì nó phân biệt từ), cắt thành các cụm 3 từ liên tiếp rồi so hai nhật ký bằng tỉ lệ cụm chung
+(Jaccard). Cặp từ 60% trở lên được báo, kèm loại: giống nhật ký của sinh viên khác, hoặc giống tuần trước của chính
+sinh viên đó. Nhật ký dưới 12 từ bị bỏ qua vì quá ngắn để phân biệt với câu thường gặp; cụm xuất hiện trong hơn 40
+nhật ký coi là câu mẫu và không dùng để tìm cặp, nhờ đó không phải so mọi cặp. Chỉ là quy tắc, không gọi Gemini; kết
+quả là lý do để đọc lại hai nhật ký, không phải kết luận sao chép.
+
+## Kỹ năng trùng trong danh mục (Đợt E)
+
+`SKILL_DUPLICATES`, khung "Kỹ năng có thể bị trùng" ở tab Kỹ năng của trang quản lý danh mục (UIT). Hai cách so:
+cách viết (bỏ dấu, hoa thường, khoảng trắng, dấu câu và đuôi "js": "ReactJS" = "React.js" = "react") và nghĩa
+(cosine giữa embedding tên kỹ năng ≥ 0,93, ví dụ "Machine Learning" và "Học máy"). Embedding dùng lại bảng
+`text_embeddings` loại `SKILL` mà gợi ý kỹ năng đã lưu, chỉ tính thêm phần còn thiếu (giới hạn mỗi lần). Khi Gemini
+tắt, lỗi hoặc hết lượt vẫn trả các cặp theo cách viết. Kỹ năng được dùng nhiều hơn (tin + sinh viên) được gợi ý giữ;
+UIT bấm "Xem" để lọc bảng tới kỹ năng còn lại rồi tự ngừng hoạt động nó. Hệ thống không tự gộp hay sửa dữ liệu.
+
+## Soạn lời nhắn từ chối (Đợt E)
+
+`REJECTION_NOTE`, nút "Soạn lời nhắn" trong hộp thoại "không phù hợp" của doanh nghiệp (từ chối khi sàng lọc hoặc
+sau phỏng vấn). Máy chủ gửi Gemini vị trí, giai đoạn, kỹ năng khớp và kỹ năng tin cần mà sinh viên chưa khai báo
+(cùng cách tính với gợi ý câu hỏi phỏng vấn) và lý do doanh nghiệp đã gõ trong ô (đã che email, số điện thoại).
+Không gửi họ tên, MSSV hay liên hệ của sinh viên. Kết quả là lời nhắn 3-5 câu (cảm ơn, nói rõ chưa phù hợp, 1-2 điểm
+cụ thể nên bổ sung, động viên) và tối đa 3 gợi ý học thêm. Prompt cấm chê bai, so sánh với ứng viên khác, hứa tuyển
+sau và nhắc thông tin cá nhân. Doanh nghiệp bấm "Dùng lời nhắn này" để đưa vào ô lý do, sửa rồi tự gửi.
+
+## Hồ sơ dễ bị doanh nghiệp bỏ quên (Đợt E)
+
+`STALLED_APPLICATIONS`, khung "Hồ sơ dễ bị doanh nghiệp bỏ quên" trong trang báo cáo của UIT. Câu hỏi: hồ sơ đang chờ
+doanh nghiệp (đã chuyển hoặc đã mở nhưng chưa quyết định) có còn nằm yên sau 14 ngày nữa không? UIT dùng xác suất để
+biết nên nhắc doanh nghiệp nào trước. Báo cáo cũ chỉ đếm hồ sơ "chờ quá 14 ngày".
+
+Chín đặc trưng (`StalledApplicationFeatures`): số ngày đã chờ, doanh nghiệp đã mở hồ sơ chưa, số hồ sơ doanh nghiệp đang
+tồn, số hồ sơ được chuyển cho doanh nghiệp trong 180 ngày qua, trung vị số ngày doanh nghiệp trả lời, tỉ lệ hồ sơ phải chờ
+quá 14 ngày, số ngày từ lần cuối doanh nghiệp thao tác, số ngày đến hạn tin, số vị trí. Doanh nghiệp có dưới 3 hồ sơ
+trước đó dùng giá trị mặc định của lúc huấn luyện.
+
+Dữ liệu thật chưa đủ nên `ml/train_stalled.py` mô phỏng: mỗi doanh nghiệp có độ "nhanh nhạy" ẩn; thời gian trả lời theo
+phân phối log-normal (càng chờ lâu càng dễ bị bỏ quên), có xác suất không bao giờ trả lời; UIT chỉ thấy bằng chứng nhiễu
+qua lịch sử. Nhãn là thời gian chờ vượt thêm 14 ngày. Huấn luyện hồi quy logistic và LightGBM, chọn theo Brier trên tập
+kiểm định; ngưỡng HIGH là 20% xác suất cao nhất, MEDIUM là 30% kế tiếp.
+
+| Trên tập kiểm tra (mô phỏng) | AUC | Brier |
+|---|---|---|
+| Quy tắc "đã chờ quá 14 ngày" | 0,657 | 0,352 |
+| Hồi quy logistic | 0,765 | 0,198 |
+| LightGBM (được chọn) | 0,771 | 0,194 |
+
+Nhóm HIGH chiếm khoảng 19% hồ sơ, 83% trong đó thật sự bị để thêm 14 ngày. Một điều mô hình học được: doanh nghiệp
+thường trả lời trong vài ngày mà im lặng 25 ngày thì dễ đã quên hồ sơ hơn doanh nghiệp vốn luôn mất vài tuần
+(`StalledApplicationsParityTest` giữ hành vi này). Khi có dữ liệu thật: `python ml/train_stalled.py --data <csv>`.
+
 ## Tóm tắt đánh giá cuối kỳ thực tập (Đợt C)
 
 `EVALUATION_SUMMARY`, nút "Tóm tắt bằng AI" dưới phần Phiếu đánh giá trong màn hình Quản lý kỳ thực tập của UIT.

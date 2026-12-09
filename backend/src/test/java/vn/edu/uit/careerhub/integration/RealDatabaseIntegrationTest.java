@@ -140,7 +140,13 @@ class RealDatabaseIntegrationTest {
         when(embeddingClient.embed(org.mockito.ArgumentMatchers.anyList())).thenAnswer(invocation -> fakeEmbeddings.embed(invocation.getArgument(0)));
         when(aiClient.generate(any(AiPrompt.class))).thenAnswer(invocation -> {
             AiPrompt prompt = invocation.getArgument(0);
-            String text = prompt.user().contains("<so_lieu_bao_cao>")
+            String text = prompt.user().contains("<tu_choi>")
+                    ? "{\"note\":\"Cảm ơn bạn đã ứng tuyển. Lần này hồ sơ chưa phù hợp, bạn nên bổ sung SQL.\",\"improvements\":[\"SQL\",\" \"]}"
+                    : prompt.user().contains("<phong_van>")
+                    ? "{\"focusAreas\":[\"Kiểm tra SQL\"],\"questions\":[{\"question\":\"Bạn đã dùng Java vào dự án nào?\",\"kind\":\"experience\",\"skill\":\"Java\",\"listenFor\":\"Nêu vai trò cụ thể\"},{\"question\":\" \",\"kind\":\"TECHNICAL\"}]}"
+                    : prompt.user().contains("<tin_nhap>")
+                    ? "{\"overall\":\"Tin còn chung chung\",\"issues\":[{\"field\":\"lạ\",\"comment\":\"Chưa nói rõ công việc\",\"suggestion\":\"Liệt kê việc hằng ngày\"}],\"description\":\"- Viết API\",\"requirements\":\"\"}"
+                    : prompt.user().contains("<so_lieu_bao_cao>")
                     ? "{\"headline\":\"Tỉ lệ nhận việc còn thấp\",\"findings\":[\"Có 3 hồ sơ\"],\"concerns\":[],\"actions\":[\"Nhắc doanh nghiệp\"]}"
                     : prompt.user().contains("<tin so=") ? "{\"items\":[{\"index\":1,\"why\":\"Cùng dùng Java\",\"prepare\":\"Ôn kiểm thử\"}]}"
                     : prompt.user().contains("<tin_tuyen_dung>")
@@ -193,6 +199,16 @@ class RealDatabaseIntegrationTest {
         call("POST", "/companies/me/jobs/" + id + "/submit", company, null, 200, true);
         call("POST", "/uit/jobs/" + id + "/approve", admin, null, 200, true);
         return id;
+    }
+
+    /** An application of the first student to a new VNG post, forwarded by UIT and opened by VNG. */
+    private String applicationAtCompany(String student, String vng, String admin, String title) throws Exception {
+        String job = recruitingJob(vng, admin, title + " " + System.nanoTime());
+        String cv = verifiedDocument(student, admin, "CV");
+        String app = call("POST", "/applications", student, Map.of("jobId", job, "documents", List.of(Map.of("documentId", cv)), "consentToShare", true), 201, true).at("/data/id").asText();
+        call("POST", "/uit/applications/" + app + "/forward", admin, null, 200, true);
+        call("POST", "/companies/me/applications/" + app + "/start-review", vng, null, 200, true);
+        return app;
     }
 
     private String studentEmail() {
@@ -347,6 +363,13 @@ class RealDatabaseIntegrationTest {
         assertThat(riskItem.at("/level").asText()).isEqualTo("INSUFFICIENT_DATA");
         call("GET", "/uit/internship-supervision/risk", student, null, 403, false);
         call("GET", "/uit/internship-supervision/risk", vng, null, 403, false);
+        // Copied-log check reads the submitted log, finds nothing to pair it with, and is UIT only.
+        JsonNode similar = call("GET", "/uit/internship-supervision/log-similarity", admin, null, 200, false).at("/data");
+        assertThat(similar.at("/available").asBoolean()).isTrue();
+        assertThat(similar.at("/checked").asInt()).isPositive();
+        for (JsonNode pair : similar.at("/pairs")) assertThat(pair.at("/first/logId").asText()).isNotEqualTo(logId);
+        call("GET", "/uit/internship-supervision/log-similarity", student, null, 403, false);
+        call("GET", "/uit/internship-supervision/log-similarity", vng, null, 403, false);
         call("POST", "/ai/feedback", admin, Map.of("feature", "INTERNSHIP_RISK", "subjectId", placement, "helpful", true), 204, false);
         call("POST", "/ai/feedback", student, Map.of("feature", "INTERNSHIP_RISK", "subjectId", placement, "helpful", true), 404, false);
         call("GET", "/uit/internship-supervision/summary", admin, null, 200, false);
@@ -893,6 +916,156 @@ class RealDatabaseIntegrationTest {
                 .isEqualTo("NO_DATA");
         call("POST", "/uit/reports/narrative", vng, Map.of(), 403, false);
         call("POST", "/ai/feedback", admin, Map.of("feature", "REPORT_NARRATIVE", "subjectId", reading.at("/suggestionId").asText(), "helpful", true), 204, false);
+    }
+
+    /** Skill gap: a skill the new post asks for and no student in scope lists shows up as a shortage; UIT only. */
+    @Test
+    void uitSeesSkillsStudentsLackComparedWithJobPosts() throws Exception {
+        String admin = login(ADMIN, ADMIN_PASSWORD), vng = login(VNG, COMPANY_PASSWORD);
+        String skill = db.sql("INSERT INTO skills(slug,name) VALUES(:s,:n) RETURNING id::text")
+                .param("s", "gap-" + System.nanoTime()).param("n", "Kỹ năng hiếm " + System.nanoTime()).query(String.class).single();
+        Map<String, Object> draft = new java.util.HashMap<>(jobDraft("Tin khoảng trống " + System.nanoTime()));
+        draft.put("skillIds", List.of(skill));
+        String job = call("POST", "/companies/me/jobs", vng, draft, 201, false).at("/data/id").asText();
+        call("POST", "/companies/me/jobs/" + job + "/submit", vng, null, 200, true);
+
+        JsonNode gap = call("GET", "/uit/reports/skill-gap", admin, null, 200, false).at("/data");
+        assertThat(gap.at("/available").asBoolean()).isTrue();
+        assertThat(gap.at("/jobs").asLong()).isPositive();
+        assertThat(gap.at("/noStudentHas").toString()).contains("Kỹ năng hiếm");
+        assertThat(gap.at("/shortages").toString()).contains(skill);
+        String faculty = db.sql("SELECT faculty FROM student_profiles LIMIT 1").query(String.class).single();
+        assertThat(call("GET", "/uit/reports/skill-gap?faculty=" + faculty, admin, null, 200, false)
+                .at("/data/faculty").asText()).isEqualTo(faculty);
+        call("GET", "/uit/reports/skill-gap", vng, null, 403, false);
+        call("PUT", "/uit/ai/features/SKILL_GAP", admin, Map.of("enabled", false), 200, false);
+        assertThat(call("GET", "/uit/reports/skill-gap", admin, null, 200, false).at("/data/available").asBoolean()).isFalse();
+        call("PUT", "/uit/ai/features/SKILL_GAP", admin, Map.of("enabled", true), 200, false);
+    }
+
+    /** Draft review: the company's own form is checked with UIT's rules, and Gemini sees it with contacts masked. */
+    @Test
+    void companiesCheckAJobPostBeforeSendingIt() throws Exception {
+        String admin = login(ADMIN, ADMIN_PASSWORD), vng = login(VNG, COMPANY_PASSWORD);
+        Map<String, Object> form = new java.util.HashMap<>(Map.of("title", "Thực tập sinh " + System.nanoTime(), "description",
+                "Làm việc tại văn phòng, liên hệ 0901234567 hoặc hr@vng.example để được hướng dẫn.", "requirements", "Chăm chỉ",
+                "positions", 50, "withAi", false));
+        JsonNode rules = call("POST", "/companies/me/jobs/draft-review", vng, form, 200, false).at("/data");
+        assertThat(rules.at("/checks").toString()).contains("OUTSIDE_CONTACT").contains("MANY_POSITIONS").contains("MISSING_SKILLS");
+        assertThat(rules.at("/ai").isNull()).isTrue();
+
+        form.put("withAi", true);
+        JsonNode reading = call("POST", "/companies/me/jobs/draft-review", vng, form, 200, false).at("/data/ai");
+        assertThat(reading.at("/status").asText()).isEqualTo("SUCCESS");
+        assertThat(reading.at("/result/issues/0/field").asText()).isEqualTo("general");
+        assertThat(reading.at("/result/description").asText()).isEqualTo("- Viết API");
+        org.mockito.ArgumentCaptor<AiPrompt> sent = org.mockito.ArgumentCaptor.forClass(AiPrompt.class);
+        org.mockito.Mockito.verify(aiClient, org.mockito.Mockito.atLeastOnce()).generate(sent.capture());
+        AiPrompt last = sent.getAllValues().stream().filter(p -> p.user().contains("<tin_nhap>")).reduce((a, b) -> b).orElseThrow();
+        assertThat(last.user()).doesNotContain("0901234567").doesNotContain("hr@vng.example");
+        call("POST", "/ai/feedback", vng, Map.of("feature", "JOB_DRAFT_REVIEW", "subjectId", reading.at("/suggestionId").asText(), "helpful", true), 204, false);
+        call("POST", "/ai/feedback", admin, Map.of("feature", "JOB_DRAFT_REVIEW", "subjectId", reading.at("/suggestionId").asText(), "helpful", true), 404, false);
+
+        String otherJob = db.sql("SELECT j.id::text FROM job_posts j JOIN companies c ON c.id=j.company_id WHERE c.code<>'VNG' LIMIT 1").query(String.class).single();
+        form.put("jobId", otherJob);
+        call("POST", "/companies/me/jobs/draft-review", vng, form, 404, false);
+        call("POST", "/companies/me/jobs/draft-review", vng, Map.of("withAi", true), 400, false);
+        call("POST", "/companies/me/jobs/draft-review", admin, Map.of("withAi", false), 403, false);
+    }
+
+    /** Interview questions: only the company holding the application, and the student's name and code never reach Gemini. */
+    @Test
+    void companiesGetInterviewQuestionsForAnApplicant() throws Exception {
+        String admin = login(ADMIN, ADMIN_PASSWORD), vng = login(VNG, COMPANY_PASSWORD), fpt = login(FPT, COMPANY_PASSWORD);
+        String student = login(studentEmail(), STUDENT_PASSWORD);
+        String app = applicationAtCompany(student, vng, admin, "Tin câu hỏi phỏng vấn");
+        String[] profile = db.sql("SELECT sp.full_name,sp.student_code FROM applications a JOIN student_profiles sp ON sp.id=a.student_profile_id WHERE a.id=:id")
+                .param("id", UUID.fromString(app)).query((row, n) -> new String[]{row.getString(1), row.getString(2)}).single();
+
+        String path = "/companies/me/applications/" + app + "/interview-questions";
+        JsonNode result = call("POST", path, vng, null, 200, false).at("/data");
+        assertThat(result.at("/status").asText()).isEqualTo("SUCCESS");
+        assertThat(result.at("/result/questions")).hasSize(1);
+        assertThat(result.at("/result/questions/0/kind").asText()).isEqualTo("EXPERIENCE");
+        org.mockito.ArgumentCaptor<AiPrompt> sent = org.mockito.ArgumentCaptor.forClass(AiPrompt.class);
+        org.mockito.Mockito.verify(aiClient, org.mockito.Mockito.atLeastOnce()).generate(sent.capture());
+        AiPrompt last = sent.getAllValues().stream().filter(p -> p.user().contains("<phong_van>")).reduce((a, b) -> b).orElseThrow();
+        assertThat(last.user()).contains("Kỹ năng khớp với tin").doesNotContain(profile[0]).doesNotContain(profile[1]);
+        call("POST", path, fpt, null, 404, false);
+        call("POST", path, student, null, 403, false);
+        call("POST", "/ai/feedback", vng, Map.of("feature", "INTERVIEW_QUESTIONS", "subjectId", result.at("/suggestionId").asText(), "helpful", true), 204, false);
+        call("POST", "/ai/feedback", fpt, Map.of("feature", "INTERVIEW_QUESTIONS", "subjectId", result.at("/suggestionId").asText(), "helpful", true), 404, false);
+    }
+
+    /** Skills spelled the same apart from accents, case and punctuation are reported as one pair; UIT only. */
+    @Test
+    void uitFindsSkillsThatAreTheSameUnderTwoNames() throws Exception {
+        String admin = login(ADMIN, ADMIN_PASSWORD), vng = login(VNG, COMPANY_PASSWORD);
+        long n = System.nanoTime();
+        String first = call("POST", "/uit/taxonomy/skills", admin, Map.of("slug", "trung-a-" + n, "name", "Kỹ năng trùng " + n), 201, true).at("/data/id").asText();
+        String second = call("POST", "/uit/taxonomy/skills", admin, Map.of("slug", "trung-b-" + n, "name", "KY-NANG.TRUNG" + n), 201, true).at("/data/id").asText();
+        try {
+            JsonNode result = call("GET", "/uit/taxonomy/skills/duplicates", admin, null, 200, false).at("/data");
+            assertThat(result.at("/available").asBoolean()).isTrue();
+            JsonNode found = null;
+            for (JsonNode pair : result.at("/pairs")) {
+                java.util.Set<String> ids = java.util.Set.of(pair.at("/keep/id").asText(), pair.at("/other/id").asText());
+                if (ids.equals(java.util.Set.of(first, second))) found = pair;
+            }
+            assertThat(found).as("pair of the two new skills").isNotNull();
+            assertThat(found.at("/reason").asText()).isEqualTo("SPELLING");
+            call("GET", "/uit/taxonomy/skills/duplicates", vng, null, 403, false);
+        } finally {
+            db.sql("UPDATE skills SET is_active=false WHERE id IN (:ids)").param("ids", List.of(UUID.fromString(first), UUID.fromString(second))).update();
+        }
+    }
+
+    /** Rejection note: drafted for the company holding the application, with its typed reason masked before Gemini. */
+    @Test
+    void companiesGetADraftNoteWhenRejectingAnApplicant() throws Exception {
+        String admin = login(ADMIN, ADMIN_PASSWORD), vng = login(VNG, COMPANY_PASSWORD), fpt = login(FPT, COMPANY_PASSWORD);
+        String student = login(studentEmail(), STUDENT_PASSWORD);
+        String app = applicationAtCompany(student, vng, admin, "Tin lời nhắn từ chối");
+        String path = "/companies/me/applications/" + app + "/rejection-note";
+        Map<String, Object> body = Map.of("stage", "SCREENING", "hint", "Chưa làm SQL, gọi 0909123456 nếu cần");
+
+        JsonNode result = call("POST", path, vng, body, 200, false).at("/data");
+        assertThat(result.at("/status").asText()).isEqualTo("SUCCESS");
+        assertThat(result.at("/result/note").asText()).startsWith("Cảm ơn bạn");
+        assertThat(result.at("/result/improvements")).hasSize(1);
+        org.mockito.ArgumentCaptor<AiPrompt> sent = org.mockito.ArgumentCaptor.forClass(AiPrompt.class);
+        org.mockito.Mockito.verify(aiClient, org.mockito.Mockito.atLeastOnce()).generate(sent.capture());
+        AiPrompt last = sent.getAllValues().stream().filter(p -> p.user().contains("<tu_choi>")).reduce((a, b) -> b).orElseThrow();
+        assertThat(last.user()).contains("sàng lọc hồ sơ").contains("Chưa làm SQL").doesNotContain("0909123456");
+
+        call("POST", path, vng, Map.of("stage", "OFFER"), 400, false);
+        call("POST", path, fpt, body, 404, false);
+        call("POST", path, student, body, 403, false);
+        call("POST", "/ai/feedback", vng, Map.of("feature", "REJECTION_NOTE", "subjectId", result.at("/suggestionId").asText(), "helpful", true), 204, false);
+    }
+
+    /** Stalled applications: the model scores every application waiting on a company, for UIT only. */
+    @Test
+    void uitSeesApplicationsLikelyToBeLeftUndecided() throws Exception {
+        String admin = login(ADMIN, ADMIN_PASSWORD), vng = login(VNG, COMPANY_PASSWORD);
+        String student = login(studentEmail(), STUDENT_PASSWORD);
+        String app = applicationAtCompany(student, vng, admin, "Tin hồ sơ chờ lâu");
+
+        JsonNode result = call("GET", "/uit/applications/stalled", admin, null, 200, false).at("/data");
+        assertThat(result.at("/available").asBoolean()).isTrue();
+        assertThat(result.at("/model/name").asText()).isEqualTo("stalled-applications");
+        assertThat(result.at("/waiting").asInt()).isPositive();
+        assertThat(result.at("/items")).isNotEmpty();
+        double previous = 1;
+        for (JsonNode item : result.at("/items")) {
+            assertThat(item.at("/probability").asDouble()).isBetween(0.0, previous);
+            assertThat(item.at("/level").asText()).isIn("HIGH", "MEDIUM", "LOW");
+            previous = item.at("/probability").asDouble();
+        }
+        call("GET", "/uit/applications/stalled", vng, null, 403, false);
+        call("GET", "/uit/applications/stalled", student, null, 403, false);
+        call("POST", "/ai/feedback", admin, Map.of("feature", "STALLED_APPLICATIONS", "subjectId", app, "helpful", true), 204, false);
+        call("POST", "/ai/feedback", vng, Map.of("feature", "STALLED_APPLICATIONS", "subjectId", app, "helpful", true), 404, false);
     }
 
     /** Suggested interview times skip a booked interview; only the company that received the application asks. */
