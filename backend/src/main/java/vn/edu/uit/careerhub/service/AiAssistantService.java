@@ -204,6 +204,18 @@ public class AiAssistantService {
         return run(principal, AiFeature.HELP_ASSISTANT, principal.userId(), prompt, raw -> AiPrompts.normalizeHelpAnswer(raw, sections.size()));
     }
 
+    /**
+     * REPORT_NARRATIVE: written reading of the report totals for UIT. Only aggregates are sent (no student names);
+     * the target is derived from the filters, so the same view hits the cache.
+     */
+    AiSuggestion narrateReport(AuthPrincipal principal, UUID viewId, String scope, Map<String, Object> summary, Map<String, Object> groups) {
+        if (((Number) summary.get("totalApplications")).longValue() == 0) {
+            return unavailable(AiFeature.REPORT_NARRATIVE, "NO_DATA", "Không có hồ sơ nào theo bộ lọc này để nhận xét.");
+        }
+        AiPrompt prompt = AiInsightPrompts.reportNarrative(scope, summary, groups);
+        return run(principal, AiFeature.REPORT_NARRATIVE, viewId, prompt, AiInsightPrompts::normalizeReportNarrative);
+    }
+
     private static Integer number(Object value) { return value instanceof Number n ? n.intValue() : null; }
 
     private static String mask(Object value) { return value == null ? null : PiiMasker.mask(value.toString(), List.of()); }

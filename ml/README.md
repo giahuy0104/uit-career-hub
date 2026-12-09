@@ -232,6 +232,14 @@ dưới 0,931: hai nhóm gần nhau nên ngưỡng cao, chấp nhận bỏ sót 
 
 Giới hạn: bản đăng lại do AI viết, chưa phải dữ liệu thật; mỗi lần gọi chỉ tính thêm tối đa 60 vector mới.
 
+## Nhận xét báo cáo học kỳ (Đợt E)
+
+`REPORT_NARRATIVE`, nút "Nhận xét bằng AI" dưới các ô số liệu của trang Báo cáo (UIT). Máy chủ tính số liệu theo bộ lọc
+đang chọn: tổng hồ sơ, theo trạng thái, theo khoa, 8 doanh nghiệp nhiều hồ sơ nhất, theo loại cơ hội, số hồ sơ chờ
+doanh nghiệp quá 14 ngày và chờ UIT duyệt quá 3 ngày. Gemini chỉ nhận các con số này (không có tên, MSSV, không có nội
+dung ô tìm kiếm) và viết một câu chính, 3-5 nhận xét có số liệu, tối đa 3 điểm đáng lo và 3 việc nên làm. Prompt yêu cầu
+không bịa số; dưới 10 hồ sơ thì phải nói rõ số liệu còn ít. Kết quả lưu đệm theo bộ lọc nên xem lại cùng bộ lọc không tốn lượt.
+
 ## Tóm tắt đánh giá cuối kỳ thực tập (Đợt C)
 
 `EVALUATION_SUMMARY`, nút "Tóm tắt bằng AI" dưới phần Phiếu đánh giá trong màn hình Quản lý kỳ thực tập của UIT.

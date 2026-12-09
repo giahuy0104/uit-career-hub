@@ -45,6 +45,7 @@ const featureLabel = {
   INTERVIEW_SLOTS: "Gợi ý giờ phỏng vấn",
   PLACEMENT_FORECAST: "Dự báo có chỗ thực tập (học máy)",
   HELP_ASSISTANT: "Trợ lý hỏi đáp",
+  REPORT_NARRATIVE: "Nhận xét báo cáo học kỳ",
 };
 
 const roleBase = {

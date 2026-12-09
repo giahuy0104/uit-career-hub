@@ -17,6 +17,7 @@ import {
 import { useAuth } from "../auth/AuthContext.jsx";
 import { EmptyHint, MetricCard, Panel, Status } from "../shared/WorkspaceShell.jsx";
 import { PlacementForecast } from "./PlacementForecast.jsx";
+import { ReportNarrative } from "./ReportNarrative.jsx";
 
 const emptyFilters = {
   fromDate: "",
@@ -173,6 +174,7 @@ export function AdminReports() {
         <MetricCard label="Doanh nghiệp" value={summary.companyCount.toLocaleString("vi-VN")} helper="Có hồ sơ trong kỳ" Icon={Buildings} tone="amber" />
         <MetricCard label="Tỷ lệ placement" value={`${(summary.hiredRate * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%`} helper={`${summary.hiredCount.toLocaleString("vi-VN")} placement đã xác nhận`} Icon={ChartBar} tone="green" />
       </div>
+      <ReportNarrative filters={activeFilters(applied)} disabled={loading || summary.totalApplications === 0} />
 
       <Panel title="Bộ lọc báo cáo" className="report-filter-panel">
         <form className="report-filters" onSubmit={applyFilters}>

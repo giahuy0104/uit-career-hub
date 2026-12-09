@@ -140,7 +140,9 @@ class RealDatabaseIntegrationTest {
         when(embeddingClient.embed(org.mockito.ArgumentMatchers.anyList())).thenAnswer(invocation -> fakeEmbeddings.embed(invocation.getArgument(0)));
         when(aiClient.generate(any(AiPrompt.class))).thenAnswer(invocation -> {
             AiPrompt prompt = invocation.getArgument(0);
-            String text = prompt.user().contains("<tin so=") ? "{\"items\":[{\"index\":1,\"why\":\"Cùng dùng Java\",\"prepare\":\"Ôn kiểm thử\"}]}"
+            String text = prompt.user().contains("<so_lieu_bao_cao>")
+                    ? "{\"headline\":\"Tỉ lệ nhận việc còn thấp\",\"findings\":[\"Có 3 hồ sơ\"],\"concerns\":[],\"actions\":[\"Nhắc doanh nghiệp\"]}"
+                    : prompt.user().contains("<tin so=") ? "{\"items\":[{\"index\":1,\"why\":\"Cùng dùng Java\",\"prepare\":\"Ôn kiểm thử\"}]}"
                     : prompt.user().contains("<tin_tuyen_dung>")
                     ? "{\"riskLevel\":\"HIGH\",\"summary\":\"Có dấu hiệu thu tiền\",\"issues\":[{\"type\":\"SCAM_SIGNAL\",\"detail\":\"Yêu cầu đặt cọc\",\"quote\":\"đặt cọc\"}],\"questions\":[\"Vì sao cần đặt cọc?\"]}"
                     : prompt.user().contains("<cau_hoi>")
@@ -860,6 +862,37 @@ class RealDatabaseIntegrationTest {
         call("PUT", "/uit/ai/features/PLACEMENT_FORECAST", admin, Map.of("enabled", false), 200, false);
         assertThat(call("GET", "/uit/reports/placement-forecast", admin, null, 200, false).at("/data/available").asBoolean()).isFalse();
         call("PUT", "/uit/ai/features/PLACEMENT_FORECAST", admin, Map.of("enabled", true), 200, false);
+    }
+
+    /** Report narrative: UIT only, aggregates only (no student name or code), cached per filter set. */
+    @Test
+    void uitGetsAWrittenReadingOfTheReport() throws Exception {
+        String admin = login(ADMIN, ADMIN_PASSWORD), vng = login(VNG, COMPANY_PASSWORD);
+        String student = login(studentEmail(), STUDENT_PASSWORD);
+        String job = recruitingJob(vng, admin, "Tin báo cáo " + System.nanoTime());
+        String cv = verifiedDocument(student, admin, "CV");
+        call("POST", "/applications", student, Map.of("jobId", job, "documents", List.of(Map.of("documentId", cv)), "consentToShare", true), 201, true);
+        String[] profile = db.sql("SELECT full_name,student_code FROM student_profiles sp JOIN users u ON u.id=sp.user_id WHERE u.email=:e")
+                .param("e", studentEmail()).query((row, n) -> new String[]{row.getString(1), row.getString(2)}).single();
+
+        db.sql("DELETE FROM ai_suggestions WHERE feature='REPORT_NARRATIVE'").update();   // a rerun on the same database starts uncached
+        JsonNode reading = call("POST", "/uit/reports/narrative", admin, Map.of(), 200, false).at("/data");
+        assertThat(reading.at("/status").asText()).isEqualTo("SUCCESS");
+        assertThat(reading.at("/result/headline").asText()).isEqualTo("Tỉ lệ nhận việc còn thấp");
+        org.mockito.ArgumentCaptor<AiPrompt> sent = org.mockito.ArgumentCaptor.forClass(AiPrompt.class);
+        org.mockito.Mockito.verify(aiClient, org.mockito.Mockito.atLeastOnce()).generate(sent.capture());
+        AiPrompt last = sent.getAllValues().stream().filter(p -> p.user().contains("<so_lieu_bao_cao>")).reduce((a, b) -> b).orElseThrow();
+        assertThat(last.user()).contains("Tổng hồ sơ:").contains("Theo khoa:").doesNotContain(profile[0]).doesNotContain(profile[1]);
+        assertThat(call("POST", "/uit/reports/narrative", admin, Map.of(), 200, false).at("/data/status").asText()).isEqualTo("CACHED");
+        // A search for the student narrows the view but the query text itself is never sent.
+        call("POST", "/uit/reports/narrative", admin, Map.of("query", profile[1]), 200, false);
+        org.mockito.Mockito.verify(aiClient, org.mockito.Mockito.atLeastOnce()).generate(sent.capture());
+        last = sent.getAllValues().stream().filter(p -> p.user().contains("<so_lieu_bao_cao>")).reduce((a, b) -> b).orElseThrow();
+        assertThat(last.user()).contains("có lọc thêm theo từ khoá").doesNotContain(profile[1]);
+        assertThat(call("POST", "/uit/reports/narrative", admin, Map.of("query", "khong-co-ho-so-nao"), 200, false).at("/data/status").asText())
+                .isEqualTo("NO_DATA");
+        call("POST", "/uit/reports/narrative", vng, Map.of(), 403, false);
+        call("POST", "/ai/feedback", admin, Map.of("feature", "REPORT_NARRATIVE", "subjectId", reading.at("/suggestionId").asText(), "helpful", true), 204, false);
     }
 
     /** Suggested interview times skip a booked interview; only the company that received the application asks. */

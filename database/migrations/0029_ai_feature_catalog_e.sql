@@ -1,0 +1,50 @@
+-- Đợt E: tám chức năng AI mới, mỗi chức năng một PR; danh mục tên dùng chung đặt ở đây (như 0027, 0028).
+--   REPORT_NARRATIVE      nhận xét số liệu báo cáo tuyển dụng cho UIT (Gemini)
+--   SKILL_GAP             khoảng trống giữa kỹ năng doanh nghiệp cần và kỹ năng sinh viên có (thống kê)
+--   JOB_DRAFT_REVIEW      doanh nghiệp tự kiểm tra tin trước khi gửi UIT duyệt (quy tắc + Gemini)
+--   INTERVIEW_QUESTIONS   gợi ý câu hỏi phỏng vấn theo tin và kỹ năng ứng viên (Gemini)
+--   LOG_SIMILARITY        phát hiện nhật ký tuần sao chép (độ giống văn bản)
+--   SKILL_DUPLICATES      phát hiện kỹ năng trùng trong danh mục (tên chuẩn hoá + embedding)
+--   REJECTION_NOTE        soạn lý do "không phù hợp" lịch sự, có góp ý cho sinh viên (Gemini)
+--   STALLED_APPLICATIONS  dự đoán đơn sắp bị doanh nghiệp để quá hạn (học máy)
+-- Thiếu dòng trong ai_feature_settings nghĩa là đang bật, không hạn mức riêng.
+
+ALTER TABLE ai_call_logs DROP CONSTRAINT ai_call_logs_feature_check;
+ALTER TABLE ai_call_logs ADD CONSTRAINT ai_call_logs_feature_check CHECK (feature IN (
+    'PLAN_REVIEW', 'WEEKLY_LOG_SUMMARY', 'JOB_MATCH', 'JOB_RANKER', 'INTERNSHIP_RISK', 'SKILL_SUGGEST', 'SEMANTIC_SEARCH',
+    'APPLICANT_RANKER', 'JOB_MODERATION', 'PROFILE_REVIEW', 'PROFILE_TIPS', 'EVALUATION_SUMMARY',
+    'DUPLICATE_JOBS', 'LOG_FEEDBACK', 'DOCUMENT_CHECK', 'INTERVIEW_SLOTS', 'PLACEMENT_FORECAST', 'HELP_ASSISTANT',
+    'REPORT_NARRATIVE', 'SKILL_GAP', 'JOB_DRAFT_REVIEW', 'INTERVIEW_QUESTIONS', 'LOG_SIMILARITY', 'SKILL_DUPLICATES',
+    'REJECTION_NOTE', 'STALLED_APPLICATIONS'));
+
+ALTER TABLE ai_suggestions DROP CONSTRAINT ai_suggestions_feature_check;
+ALTER TABLE ai_suggestions ADD CONSTRAINT ai_suggestions_feature_check CHECK (feature IN (
+    'PLAN_REVIEW', 'WEEKLY_LOG_SUMMARY', 'JOB_MATCH', 'JOB_RANKER', 'INTERNSHIP_RISK', 'SKILL_SUGGEST', 'SEMANTIC_SEARCH',
+    'APPLICANT_RANKER', 'JOB_MODERATION', 'PROFILE_REVIEW', 'PROFILE_TIPS', 'EVALUATION_SUMMARY',
+    'DUPLICATE_JOBS', 'LOG_FEEDBACK', 'DOCUMENT_CHECK', 'INTERVIEW_SLOTS', 'PLACEMENT_FORECAST', 'HELP_ASSISTANT',
+    'REPORT_NARRATIVE', 'SKILL_GAP', 'JOB_DRAFT_REVIEW', 'INTERVIEW_QUESTIONS', 'LOG_SIMILARITY', 'SKILL_DUPLICATES',
+    'REJECTION_NOTE', 'STALLED_APPLICATIONS'));
+
+ALTER TABLE ai_feature_settings DROP CONSTRAINT ai_feature_settings_feature_check;
+ALTER TABLE ai_feature_settings ADD CONSTRAINT ai_feature_settings_feature_check CHECK (feature IN (
+    'PLAN_REVIEW', 'WEEKLY_LOG_SUMMARY', 'JOB_MATCH', 'JOB_RANKER', 'INTERNSHIP_RISK', 'SKILL_SUGGEST', 'SEMANTIC_SEARCH',
+    'APPLICANT_RANKER', 'JOB_MODERATION', 'PROFILE_REVIEW', 'PROFILE_TIPS', 'EVALUATION_SUMMARY',
+    'DUPLICATE_JOBS', 'LOG_FEEDBACK', 'DOCUMENT_CHECK', 'INTERVIEW_SLOTS', 'PLACEMENT_FORECAST', 'HELP_ASSISTANT',
+    'REPORT_NARRATIVE', 'SKILL_GAP', 'JOB_DRAFT_REVIEW', 'INTERVIEW_QUESTIONS', 'LOG_SIMILARITY', 'SKILL_DUPLICATES',
+    'REJECTION_NOTE', 'STALLED_APPLICATIONS'));
+
+ALTER TABLE ai_feature_daily_usage DROP CONSTRAINT ai_feature_daily_usage_feature_check;
+ALTER TABLE ai_feature_daily_usage ADD CONSTRAINT ai_feature_daily_usage_feature_check CHECK (feature IN (
+    'PLAN_REVIEW', 'WEEKLY_LOG_SUMMARY', 'JOB_MATCH', 'JOB_RANKER', 'INTERNSHIP_RISK', 'SKILL_SUGGEST', 'SEMANTIC_SEARCH',
+    'APPLICANT_RANKER', 'JOB_MODERATION', 'PROFILE_REVIEW', 'PROFILE_TIPS', 'EVALUATION_SUMMARY',
+    'DUPLICATE_JOBS', 'LOG_FEEDBACK', 'DOCUMENT_CHECK', 'INTERVIEW_SLOTS', 'PLACEMENT_FORECAST', 'HELP_ASSISTANT',
+    'REPORT_NARRATIVE', 'SKILL_GAP', 'JOB_DRAFT_REVIEW', 'INTERVIEW_QUESTIONS', 'LOG_SIMILARITY', 'SKILL_DUPLICATES',
+    'REJECTION_NOTE', 'STALLED_APPLICATIONS'));
+
+ALTER TABLE ai_feedback DROP CONSTRAINT ai_feedback_feature_check;
+ALTER TABLE ai_feedback ADD CONSTRAINT ai_feedback_feature_check CHECK (feature IN (
+    'PLAN_REVIEW', 'WEEKLY_LOG_SUMMARY', 'JOB_MATCH', 'JOB_RANKER', 'INTERNSHIP_RISK', 'SKILL_SUGGEST', 'SEMANTIC_SEARCH',
+    'APPLICANT_RANKER', 'JOB_MODERATION', 'PROFILE_REVIEW', 'PROFILE_TIPS', 'EVALUATION_SUMMARY',
+    'DUPLICATE_JOBS', 'LOG_FEEDBACK', 'DOCUMENT_CHECK', 'INTERVIEW_SLOTS', 'PLACEMENT_FORECAST', 'HELP_ASSISTANT',
+    'REPORT_NARRATIVE', 'SKILL_GAP', 'JOB_DRAFT_REVIEW', 'INTERVIEW_QUESTIONS', 'LOG_SIMILARITY', 'SKILL_DUPLICATES',
+    'REJECTION_NOTE', 'STALLED_APPLICATIONS'));
