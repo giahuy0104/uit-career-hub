@@ -202,6 +202,75 @@ public class TextIntelligenceService {
     }
 
     /** null when the call may go ahead, else the status explaining why not (a slot is taken here). */
+    /**
+     * SKILL_DUPLICATES: pairs of active skills that are probably one skill, by spelling ("ReactJS" / "React.js") and,
+     * when embeddings are available, by meaning ("Machine Learning" / "Học máy"). Uses stored skill vectors and
+     * embeds at most a bounded batch of missing ones; without Gemini it still returns the spelling matches.
+     */
+    public Map<String, Object> skillDuplicates(AuthPrincipal principal) {
+        if (!ai.featureEnabled(AiFeature.SKILL_DUPLICATES)) return unavailable("DISABLED", message("DISABLED"));
+        List<NamedRef> skills = taxonomy.activeSkills();
+        Map<UUID, float[]> vectors = Map.of();
+        String blocked = gate(principal, AiFeature.SKILL_DUPLICATES);
+        if (blocked == null) {
+            long started = System.nanoTime();
+            try {
+                vectors = labelVectors("SKILL", skills);
+                log(principal, AiFeature.SKILL_DUPLICATES, AiCallStatus.SUCCESS, started, null);
+            } catch (AiClientException error) {
+                failed(principal, AiFeature.SKILL_DUPLICATES, started, error);
+            }
+        }
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("available", true);
+        result.put("byMeaning", !vectors.isEmpty());
+        result.put("checked", skills.size());
+        result.put("pairs", duplicateSkills(skills, vectors, taxonomy.skillUsage()));
+        return result;
+    }
+
+    static final double SAME_MEANING = 0.93;
+    static final int MAX_DUPLICATE_SKILLS = 30;
+
+    /** Pure part, unit tested. Spelling matches first, then by meaning, most similar first; the more used skill is listed first. */
+    static List<Map<String, Object>> duplicateSkills(List<NamedRef> skills, Map<UUID, float[]> vectors, Map<UUID, Long> usage) {
+        List<Map<String, Object>> pairs = new ArrayList<>();
+        for (int i = 0; i < skills.size(); i++) {
+            for (int j = i + 1; j < skills.size(); j++) {
+                NamedRef a = skills.get(i), b = skills.get(j);
+                boolean spelling = skillKey(a.name()).equals(skillKey(b.name()));
+                float[] va = vectors.get(a.id()), vb = vectors.get(b.id());
+                double meaning = va == null || vb == null ? 0 : TextFeatures.dot(va, vb);
+                if (!spelling && meaning < SAME_MEANING) continue;
+                boolean aFirst = usage.getOrDefault(a.id(), 0L) >= usage.getOrDefault(b.id(), 0L);
+                Map<String, Object> pair = new LinkedHashMap<>();
+                pair.put("reason", spelling ? "SPELLING" : "MEANING");
+                pair.put("similarity", spelling ? 1.0 : Math.round(meaning * 100) / 100.0);
+                pair.put("keep", skillSide(aFirst ? a : b, usage));
+                pair.put("other", skillSide(aFirst ? b : a, usage));
+                pairs.add(pair);
+            }
+        }
+        pairs.sort(Comparator.comparing((Map<String, Object> p) -> !"SPELLING".equals(p.get("reason")))
+                .thenComparingDouble(p -> -(double) p.get("similarity")));
+        return pairs.size() > MAX_DUPLICATE_SKILLS ? pairs.subList(0, MAX_DUPLICATE_SKILLS) : pairs;
+    }
+
+    /** Case, accents, spaces, punctuation and a trailing "js" do not make a different skill: "React.JS" = "react". */
+    static String skillKey(String name) {
+        String plain = java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "")
+                .replace('đ', 'd').replace('Đ', 'D').toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9+#]+", "");
+        return plain.length() > 3 && plain.endsWith("js") ? plain.substring(0, plain.length() - 2) : plain;
+    }
+
+    private static Map<String, Object> skillSide(NamedRef skill, Map<UUID, Long> usage) {
+        Map<String, Object> side = new LinkedHashMap<>();
+        side.put("id", skill.id());
+        side.put("name", skill.name());
+        side.put("used", usage.getOrDefault(skill.id(), 0L));
+        return side;
+    }
+
     private String gate(AuthPrincipal principal, AiFeature feature) {
         if (!properties.configured() || !models.available()) return "NOT_CONFIGURED";
         if (!ai.featureEnabled(feature)) return "DISABLED";

@@ -282,6 +282,15 @@ sinh viên đó. Nhật ký dưới 12 từ bị bỏ qua vì quá ngắn để 
 nhật ký coi là câu mẫu và không dùng để tìm cặp, nhờ đó không phải so mọi cặp. Chỉ là quy tắc, không gọi Gemini; kết
 quả là lý do để đọc lại hai nhật ký, không phải kết luận sao chép.
 
+## Kỹ năng trùng trong danh mục (Đợt E)
+
+`SKILL_DUPLICATES`, khung "Kỹ năng có thể bị trùng" ở tab Kỹ năng của trang quản lý danh mục (UIT). Hai cách so:
+cách viết (bỏ dấu, hoa thường, khoảng trắng, dấu câu và đuôi "js": "ReactJS" = "React.js" = "react") và nghĩa
+(cosine giữa embedding tên kỹ năng ≥ 0,93, ví dụ "Machine Learning" và "Học máy"). Embedding dùng lại bảng
+`text_embeddings` loại `SKILL` mà gợi ý kỹ năng đã lưu, chỉ tính thêm phần còn thiếu (giới hạn mỗi lần). Khi Gemini
+tắt, lỗi hoặc hết lượt vẫn trả các cặp theo cách viết. Kỹ năng được dùng nhiều hơn (tin + sinh viên) được gợi ý giữ;
+UIT bấm "Xem" để lọc bảng tới kỹ năng còn lại rồi tự ngừng hoạt động nó. Hệ thống không tự gộp hay sửa dữ liệu.
+
 ## Tóm tắt đánh giá cuối kỳ thực tập (Đợt C)
 
 `EVALUATION_SUMMARY`, nút "Tóm tắt bằng AI" dưới phần Phiếu đánh giá trong màn hình Quản lý kỳ thực tập của UIT.
