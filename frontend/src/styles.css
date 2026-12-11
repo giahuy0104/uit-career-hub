@@ -492,7 +492,7 @@ button { cursor: pointer; }
 .internship-rating-summary { margin-top:11px; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }.internship-rating-summary span { padding:8px; border-radius:5px; background:#f5f8fc; text-align:center; }.internship-rating-summary small,.internship-rating-summary strong { display:block; }.internship-rating-summary small { color:var(--muted); font-size:7px; }.internship-rating-summary strong { margin-top:3px; color:#174d8b; font-size:10px; }
 .internship-evaluation-copy { margin-top:10px; }.internship-evaluation-copy small { color:var(--muted); font-size:7px; font-weight:800; text-transform:uppercase; }.internship-evaluation-copy p { margin:4px 0 0; color:#3f526a; font-size:8px; line-height:1.55; }
 .internship-evaluation-result > .internship-evaluation-privacy { margin-top:10px; }
-.admin-placement-evaluations { margin:20px 16px 8px; padding-top:15px; border-top:1px solid var(--line); }.admin-placement-evaluations h4 { margin:0 0 10px; font-size:10px; }.admin-placement-evaluations > div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.admin-placement-evaluations { margin:20px 16px 8px; padding-top:15px; border-top:1px solid var(--line); }.admin-placement-evaluations h4 { margin:0 0 10px; font-size:10px; }.admin-placement-evaluations > div:not(.ai-assist) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .admin-evaluation-card { padding:11px; border:1px solid #d7e4f2; border-radius:7px; background:#f8fbff; }.admin-evaluation-card.empty { display:grid; place-items:center; min-height:95px; color:var(--muted); text-align:center; }.admin-evaluation-card > header { display:flex; justify-content:space-between; gap:8px; }.admin-evaluation-card > header span { color:var(--blue); font-weight:850; }.admin-evaluation-card strong { font-size:8.5px; }.admin-evaluation-card small { margin-top:4px; display:block; color:var(--muted); font-size:7px; }.admin-evaluation-card p { margin:7px 0 0; color:#40546c; font-size:7.5px; line-height:1.45; }.admin-evaluation-card i { margin-top:8px; display:inline-block; color:var(--green); font-size:7px; font-style:normal; font-weight:750; }
 
 @media (max-width: 900px) {
@@ -508,7 +508,7 @@ button { cursor: pointer; }
   .placement-lifecycle-filters { grid-template-columns:1fr; }
   .placement-lifecycle-filters .primary-button { grid-column:auto; }
   .placement-date-grid { grid-template-columns:1fr; }
-  .internship-rating-grid,.admin-placement-evaluations > div { grid-template-columns:1fr; }
+  .internship-rating-grid,.admin-placement-evaluations > div:not(.ai-assist) { grid-template-columns:1fr; }
   .internship-rating-summary { grid-template-columns:repeat(2,1fr); }
 }
 .company-create-modal { width:min(760px,calc(100vw - 30px)); max-height:92vh; overflow:auto; }
