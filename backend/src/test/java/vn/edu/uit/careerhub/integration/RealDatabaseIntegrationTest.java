@@ -110,6 +110,7 @@ class RealDatabaseIntegrationTest {
         registry.add("app.security.trusted-proxy-hops", () -> "0");
         registry.add("app.email.enabled", () -> "false");
         registry.add("app.storage.enabled", () -> "false");
+        registry.add("app.storage.database-fallback", () -> "false");
         registry.add("app.ai.api-key", () -> "integration-test-key");
         registry.add("app.ai.daily-limit-per-user", () -> "0");
     }
@@ -132,6 +133,7 @@ class RealDatabaseIntegrationTest {
             migrated = true;
         }
         tasks.resetDemo();
+        when(storage.maxObjectBytes()).thenReturn(Long.MAX_VALUE);
         when(storage.createUploadUrl(anyString(), anyString(), anyLong())).thenReturn("https://storage.test/upload");
         when(storage.createDownloadUrl(anyString(), anyString(), anyLong())).thenReturn("https://storage.test/download");
         when(storage.headObject(anyString())).thenReturn(new ObjectStorage.Metadata(1000, "application/pdf", "etag-1"));

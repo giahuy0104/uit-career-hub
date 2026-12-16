@@ -48,6 +48,7 @@ public class StudentDocumentService {
 
     public Map<String, Object> createStudentUpload(AuthPrincipal principal, DocumentUploadRequest input) {
         ObjectStorage objects = files.storage();
+        files.ensureFits(input.fileSizeBytes());
         UUID id = UUID.randomUUID();
         String key = "students/" + principal.studentProfileId() + "/" + input.documentType().name().toLowerCase() + "/" + id + ".pdf";
         Instant expires = files.uploadExpiry();

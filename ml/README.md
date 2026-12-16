@@ -203,7 +203,8 @@ dung PDF thủ công"). PDF được đọc trên máy chủ bằng PDFBox, rồ
 | **Logistic Regression (đang dùng)** | **0,958** | **0,958** |
 
 Giới hạn: tài liệu do AI viết sạch hơn bản scan thật; tập test nhỏ (6 tài liệu mỗi loại) nên con số chỉ để tham khảo;
-PDF dạng ảnh scan không có chữ để đọc. Trên Render hiện chưa bật kho lưu trữ R2 nên chức năng báo chưa đọc được tệp.
+PDF dạng ảnh scan không có chữ để đọc. Khi chưa bật R2, tệp được lưu trong Postgres (bảng `stored_objects`, tối đa 4 MB mỗi tệp)
+nên chức năng vẫn đọc được tệp sinh viên tải lên.
 
 ## Góp ý nhật ký tuần cho sinh viên (Đợt D)
 
