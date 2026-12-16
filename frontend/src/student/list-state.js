@@ -30,3 +30,17 @@ export function filterStudentApplications(items, query, status) {
 export function resolveVisibleSelection(items, selectedId) {
   return items.find((item) => item.id === selectedId) || items[0] || null;
 }
+
+// Same list as the backend's countActive: a withdrawn, rejected or declined application
+// does not stop the student from applying to that job again.
+const ACTIVE_APPLICATION_STATUSES = new Set([
+  "UIT_REVIEWING", "NEEDS_SUPPLEMENT", "FORWARDED_TO_COMPANY", "COMPANY_REVIEWING",
+  "INTERVIEW_INVITED", "OFFER_PENDING_STUDENT", "ACCEPTED_PENDING_UIT_CONFIRMATION", "HIRED",
+]);
+
+export function activeAppliedJobIds(applications) {
+  return new Set(applications
+    .filter((application) => ACTIVE_APPLICATION_STATUSES.has(application.status))
+    .map((application) => application.job?.id)
+    .filter(Boolean));
+}
