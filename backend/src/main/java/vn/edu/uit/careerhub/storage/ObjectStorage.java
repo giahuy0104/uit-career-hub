@@ -8,4 +8,7 @@ public interface ObjectStorage {
     Metadata headObject(String key);
     byte[] readObjectPrefix(String key, int byteCount);
     void deleteObject(String key);
+
+    /** Largest file this storage accepts; uploads are refused before a link is handed out. */
+    default long maxObjectBytes() { return Long.MAX_VALUE; }
 }

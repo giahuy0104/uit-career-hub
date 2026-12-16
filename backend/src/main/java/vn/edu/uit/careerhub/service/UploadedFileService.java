@@ -35,6 +35,13 @@ public class UploadedFileService {
         return storage;
     }
 
+    /** Storage that cannot take the file says so before the browser starts uploading. */
+    public void ensureFits(long sizeBytes) {
+        long max = storage().maxObjectBytes();
+        if (sizeBytes > max) throw new AppException(ErrorType.INVALID_INPUT, "FILE_TOO_LARGE",
+                "Tệp tối đa " + (max / (1024 * 1024)) + " MB. Vui lòng nén hoặc giảm số trang của PDF.");
+    }
+
     public long uploadTtlSeconds() { return properties.storage().uploadUrlTtlSeconds(); }
 
     public Instant uploadExpiry() { return Instant.now().plusSeconds(uploadTtlSeconds()); }

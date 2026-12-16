@@ -40,6 +40,9 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
                         .requestMatchers("/api", "/api/health/**", "/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/cron/daily-pending-notifications").permitAll()
+                        // Signed, short-lived links checked by StoredObjectController (like R2 presigned URLs).
+                        .requestMatchers(HttpMethod.GET, "/api/v1/storage/objects").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/storage/objects").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/refresh",
                                 "/api/v1/auth/logout", "/api/v1/auth/company-activation").permitAll()
                         .anyRequest().authenticated())

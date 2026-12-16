@@ -61,6 +61,7 @@ public class RecruitmentResultService {
         Map<String, Object> application = applications.application(applicationId, null, principal.companyId(), false).orElseThrow(access::applicationNotFound);
         if (!"INTERVIEW_INVITED".equals(application.get("status")) || application.get("recruitmentResult") != null) throw new AppException(ErrorType.CONFLICT, "OFFER_DOCUMENT_STATE_CONFLICT", "Chỉ có thể tải offer khi ứng viên đang ở bước phỏng vấn.");
         ObjectStorage objects = files.storage();
+        files.ensureFits(input.fileSizeBytes());
         UUID id = UUID.randomUUID();
         String key = "offers/" + principal.companyId() + "/" + applicationId + "/" + id + ".pdf";
         Instant expires = files.uploadExpiry();

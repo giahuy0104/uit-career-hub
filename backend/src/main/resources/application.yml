@@ -51,6 +51,8 @@ app:
     stream-timeout-ms: ${NOTIFICATION_STREAM_TIMEOUT_MS:300000}
   storage:
     enabled: ${OBJECT_STORAGE_ENABLED:false}
+    # Khi chưa bật R2: lưu tệp trong Postgres (bảng stored_objects), tối đa 4 MB mỗi tệp.
+    database-fallback: ${OBJECT_STORAGE_DATABASE_FALLBACK:true}
     account-id: ${R2_ACCOUNT_ID:}
     access-key-id: ${R2_ACCESS_KEY_ID:}
     secret-access-key: ${R2_SECRET_ACCESS_KEY:}

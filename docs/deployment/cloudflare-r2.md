@@ -2,6 +2,16 @@
 
 UIT Career Hub dùng bucket R2 **private** và S3-compatible API. Frontend không giữ API key: backend tạo URL ký trước cho đúng một thao tác `PUT` hoặc `GET`, đúng một object và trong thời gian ngắn.
 
+## 0. Không dùng R2: lưu tệp trong Postgres
+
+Khi `OBJECT_STORAGE_ENABLED=false` (mặc định), backend lưu tệp PDF trong bảng `stored_objects` của chính database
+(migration `0030_stored_objects.sql`), không cần tài khoản hay thẻ thanh toán. Link tải lên/tải về vẫn là URL ký trước
+ngắn hạn (HMAC từ `JWT_ACCESS_SECRET`), dạng tương đối `/api/v1/storage/objects?...`, nên đi qua rewrite `/api/*` của Vercel.
+
+- Mỗi tệp tối đa **4 MB** (proxy của Vercel từ chối body lớn hơn khoảng 4,5 MB); backend báo lỗi ngay khi tạo phiên tải.
+- Tệp chiếm dung lượng database (gói Neon miễn phí 0,5 GB), phù hợp demo và số lượng nhỏ.
+- Tắt hẳn kho tệp: `OBJECT_STORAGE_DATABASE_FALLBACK=false`. Chuyển sang R2: làm các bước dưới đây; tệp cũ trong Postgres không tự chuyển sang.
+
 ## 1. Tạo bucket và API token
 
 1. Trong Cloudflare Dashboard, vào **Storage & databases → R2**.
