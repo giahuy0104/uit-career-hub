@@ -37,6 +37,7 @@ import { InternshipEvaluationPanel } from "./placements/InternshipEvaluationPane
 import { logJobEvent } from "./student/job-events.js";
 import { WorkspaceShell } from "./shared/WorkspaceShell.jsx";
 import {
+  activeAppliedJobIds,
   filterStudentApplications,
   filterStudentJobs,
   resolveVisibleSelection,
@@ -141,7 +142,7 @@ function LiveJobsScreen({ navigate, user, onLogout, initialCompanyId = null, ini
     return () => { active = false; };
   }, [authorizedRequest, initialCompanyId, reloadVersion]);
 
-  const appliedJobIds = useMemo(() => new Set(applications.map((application) => application.job.id)), [applications]);
+  const appliedJobIds = useMemo(() => activeAppliedJobIds(applications), [applications]);
   const semanticActive = Boolean(semantic?.available && semantic.query === query.trim());
   // By meaning: every open job, in the order of the hybrid score, instead of the keyword filter.
   const filtered = useMemo(() => {

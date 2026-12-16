@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  activeAppliedJobIds,
   filterStudentApplications,
   filterStudentJobs,
   resolveVisibleSelection,
@@ -55,4 +56,15 @@ test("không giữ mục đã chọn khi mục đó nằm ngoài kết quả l�
 
   assert.equal(resolveVisibleSelection(filtered, "application-1")?.id, "application-2");
   assert.equal(resolveVisibleSelection([], "application-1"), null);
+});
+
+test("a withdrawn or closed application does not block applying again", () => {
+  const ids = activeAppliedJobIds([
+    { status: "WITHDRAWN", job: { id: "job-withdrawn" } },
+    { status: "UIT_REJECTED", job: { id: "job-rejected" } },
+    { status: "COMPANY_REVIEWING", job: { id: "job-active" } },
+    { status: "WITHDRAWN", job: { id: "job-reapplied" } },
+    { status: "UIT_REVIEWING", job: { id: "job-reapplied" } },
+  ]);
+  assert.deepEqual([...ids].sort(), ["job-active", "job-reapplied"]);
 });
