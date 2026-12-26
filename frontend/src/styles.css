@@ -313,11 +313,6 @@ button { cursor: pointer; }
 .workspace-shell.route-internships { grid-template-columns:282px minmax(0,1fr); background:#fff; }
 .route-internships .workspace-main { background:#fff; }
 .route-internships .workspace-topbar { height:84px; padding:0 28px; }
-.route-internships .workspace-topbar > .workspace-greeting { display:grid; grid-template-columns:auto auto; justify-content:start; align-content:center; column-gap:8px; row-gap:4px; color:#10233f; }
-.workspace-greeting strong { font-size:18px; letter-spacing:-.025em; }
-.workspace-greeting strong span { color:var(--blue); }
-.workspace-greeting > svg { align-self:center; color:#dfa71a; }
-.workspace-greeting small { grid-column:1 / -1; color:var(--muted); font-size:10px; }
 .route-internships .workspace-page { padding:18px 0 88px; }
 .route-internships .portal-brand strong { font-size:var(--type-brand); }
 .route-internships .portal-brand small { font-size:var(--type-caption); }

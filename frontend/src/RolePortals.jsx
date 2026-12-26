@@ -153,8 +153,8 @@ export function StudentExtraScreen({ route, navigate, navigationPayload, user, o
   };
   const [title, description] = titles[route] || titles.dashboard;
   return (
-    <WorkspaceShell role="student" route={route} navigate={navigate} title={title} description={description} user={user} onLogout={onLogout} actions={route === "dashboard" ? <button className="primary-button" onClick={() => navigate("jobs")}><MagnifyingGlass size={18} />Tìm việc ngay</button> : null}>
-      {route === "dashboard" && <LiveStudentDashboard navigate={navigate} />}
+    <WorkspaceShell role="student" route={route} navigate={navigate} title={title} description={description} user={user} onLogout={onLogout}>
+      {route === "dashboard" && <LiveStudentDashboard navigate={navigate} user={user} />}
       {route === "companies" && <CompaniesScreen navigate={navigate} />}
       {route === "profile" && <ProfileScreen />}
       {route === "interviews" && <LiveInterviewsScreen />}

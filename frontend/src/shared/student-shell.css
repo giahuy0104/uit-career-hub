@@ -1,0 +1,87 @@
+/* Student workspace frame (sidebar, top bar, page header, phone tab bar). Loaded after styles.css. */
+.workspace-shell.role-student {
+  --font-ui: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
+  --navy: #123e7c;
+  --blue: #123e7c;
+  --blue-50: #e9f0fa;
+  --line: #dfe5ec;
+  --muted: #56657a;
+  --canvas: #f5f7fa;
+  --type-body: 14px;
+  --type-nav: 15px;
+  --type-page-title: 26px;
+  grid-template-columns: 256px minmax(0, 1fr);
+  color: #14233b;
+  background: var(--canvas);
+}
+.role-student :is(button, a, input, select, textarea, summary):focus-visible { outline: 3px solid #6d9be0; outline-offset: 2px; }
+
+.role-student .workspace-main { background: var(--canvas); }
+
+/* Sidebar */
+.role-student .workspace-sidebar { gap: 24px; padding: 24px 16px; background: #fff; color: inherit; border-right: 1px solid var(--line); overflow-y: auto; }
+.role-student .portal-brand { min-height: 0; padding: 0 8px; gap: 12px; }
+.role-student .portal-brand > span { flex: none; width: 40px; height: 40px; border: 0; border-radius: 10px; background: var(--navy); color: #fff; font-size: 13px; font-weight: 700; }
+.role-student .portal-brand strong { font-size: 16px; font-weight: 700; line-height: 1.35; letter-spacing: 0; }
+.role-student .portal-brand small { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.35; }
+.role-student .workspace-sidebar nav { padding: 0; gap: 4px; }
+.role-student .workspace-sidebar nav button { flex: none; min-height: 44px; border-radius: 8px; color: #3c4b61; font-size: var(--type-nav); font-weight: 500; }
+.role-student .workspace-sidebar nav button:hover { background: #f1f4f8; color: #14233b; }
+.role-student .workspace-sidebar nav button.active { background: var(--blue-50); color: var(--navy); font-weight: 600; }
+.role-student .workspace-sidebar nav button i,
+.role-student .workspace-more i { min-width: 22px; height: 22px; margin-left: auto; padding: 0 6px; display: grid; place-items: center; border-radius: 11px; background: #b42318; color: #fff; font-size: 12px; font-style: normal; font-weight: 600; }
+.role-student .workspace-sidebar nav :is(.nav-short, .nav-more), .role-student .workspace-more { display: none; }
+.role-student .workspace-identity { min-height: 0; padding: 16px 8px 0; gap: 12px; border-top: 1px solid var(--line); }
+.role-student .workspace-identity > span { width: 40px; height: 40px; background: var(--blue-50); color: var(--navy); font-size: 14px; font-weight: 600; }
+.role-student .workspace-identity strong { white-space: normal; font-size: 14px; font-weight: 600; line-height: 1.45; }
+.role-student .workspace-identity small { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.role-student .workspace-identity button { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 10px; color: #3c4b61; }
+.role-student .workspace-identity button:hover { background: #f1f4f8; }
+
+/* Top bar */
+.role-student .workspace-topbar { height: 72px; padding: 0 32px; gap: 12px; border-bottom: 1px solid var(--line); }
+.role-student .workspace-topbar > .portal-brand { display: none; }
+.role-student .workspace-top-actions { flex: 1; gap: 8px; }
+.role-student .workspace-quick-nav { flex: 0 1 440px; min-width: 0; width: auto; height: 44px; margin-right: auto; padding-left: 14px; border-color: #c5cfdb; border-radius: 10px; background: #fff; }
+.role-student .workspace-quick-nav input { font-size: 15px; }
+.role-student .workspace-quick-nav button { width: 44px; border-radius: 0 9px 9px 0; }
+.role-student .workspace-quick-message { top: 62px; right: auto; left: 32px; font-size: 13px; }
+.role-student .icon-button { width: 44px; height: 44px; border-radius: 10px; color: #3c4b61; }
+.role-student .icon-button:hover { background: #f1f4f8; }
+.role-student .notification-bell > span { min-width: 20px; height: 20px; background: #b42318; font-size: 11px; font-weight: 600; }
+
+/* Page header and shared pieces */
+.role-student .workspace-page-header { width: 100%; max-width: 1240px; min-height: 0; margin: 0 auto; padding: 32px 32px 0; align-items: center; border: 0; background: transparent; }
+.role-student .workspace-page-header h1 { margin: 0; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+.role-student .workspace-page-header p { margin: 6px 0 0; font-size: 15px; line-height: 1.55; }
+.role-student .workspace-page { width: 100%; max-width: 1240px; margin: 0 auto; padding: 24px 32px 48px; }
+.role-student .primary-button, .role-student .secondary-button { min-height: 44px; border-radius: 8px; font-size: 14px; font-weight: 600; }
+.role-student .primary-button:hover:not(:disabled) { background: #0a2a57; }
+.role-student .secondary-button:hover:not(:disabled) { background: #f1f4f8; }
+.role-student .link-button { font-size: 14px; font-weight: 600; }
+
+@media (max-width: 900px) {
+  .workspace-shell.role-student { --type-body: 14px; --type-nav: 12px; --type-page-title: 22px; display: block; }
+  .role-student .workspace-sidebar { display: contents; }
+  .role-student .workspace-sidebar > :is(.portal-brand, .workspace-identity) { display: none; }
+  .role-student .workspace-topbar { position: sticky; top: 0; z-index: 50; display: flex; height: 68px; padding: 0 16px; }
+  .role-student .workspace-topbar > .portal-brand { display: flex; padding: 0; }
+  .role-student .workspace-quick-nav { display: none; }
+  .role-student .workspace-top-actions { justify-content: flex-end; }
+
+  .role-student .workspace-sidebar nav { height: auto; padding: 0 4px env(safe-area-inset-bottom); gap: 0; overflow: visible; background: #fff; border-top: 1px solid var(--line); box-shadow: none; }
+  .role-student .workspace-sidebar nav button { flex: 1 1 0; min-width: 0; min-height: 60px; padding: 4px 2px; border-radius: 0; color: #4a596e; }
+  .role-student .workspace-sidebar nav button.active { background: transparent; }
+  .role-student .workspace-sidebar nav button svg { width: 22px; height: 22px; }
+  .role-student .workspace-sidebar nav button span { max-width: 100%; line-height: 1.5; }
+  .role-student .workspace-sidebar nav :is(.nav-secondary, .nav-full) { display: none; }
+  .role-student .workspace-sidebar nav .nav-short { display: block; }
+  .role-student .workspace-sidebar nav .nav-more { display: grid; }
+  .role-student .workspace-more { position: fixed; z-index: 60; right: 8px; bottom: calc(68px + env(safe-area-inset-bottom)); width: min(280px, calc(100vw - 16px)); padding: 8px; display: grid; gap: 2px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 12px 32px rgba(18, 35, 58, .16); }
+  .role-student .workspace-more button { min-height: 48px; padding: 0 12px; display: flex; align-items: center; gap: 12px; border: 0; border-radius: 8px; background: transparent; color: #14233b; font-size: 15px; text-align: left; }
+  .role-student .workspace-more button:is(:hover, [aria-current]) { background: var(--blue-50); color: var(--navy); }
+
+  .role-student .workspace-page-header { padding: 24px 16px 0; align-items: stretch; }
+  .role-student .workspace-page-header p { font-size: 15px; }
+  .role-student .workspace-page { padding: 20px 16px calc(84px + env(safe-area-inset-bottom)); }
+}
