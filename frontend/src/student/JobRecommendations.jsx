@@ -1,12 +1,8 @@
-import { useEffect, useState } from "react";
-import { CircleNotch, Lightning, Sparkle, Warning } from "@phosphor-icons/react";
+import { Check, CircleNotch, Sparkle, Warning } from "@phosphor-icons/react";
 
-import { useAuth } from "../auth/AuthContext.jsx";
 import { AiResultFrame, useAiRequest } from "../internships/AiAssistant.jsx";
-import { describeFactor, jobFactorCopy, modelLabel } from "../shared/ml-copy.js";
-import { logJobEvent } from "./job-events.js";
 import { AiFeedback } from "../shared/AiFeedback.jsx";
-import "./job-match.css";
+import { describeFactor, jobFactorCopy, modelLabel } from "../shared/ml-copy.js";
 
 const criterionLabels = {
   REQUIRED_SKILLS: "Kỹ năng bắt buộc",
@@ -18,85 +14,70 @@ const criterionLabels = {
 const points = (value) => value.toLocaleString("vi-VN", { maximumFractionDigits: 1 });
 
 /** AI3: ranking computed by the system; the AI only adds an explanation when asked. */
-export function JobRecommendations({ selectedId, onSelect, onEditSkills }) {
-  const { authorizedRequest } = useAuth();
-  const [data, setData] = useState(null);
-  const [error, setError] = useState("");
-  const [reload, setReload] = useState(0);
+export function JobRecommendations({ data, error, onRetry, selectedId, onSelect, onEditSkills }) {
   const items = data?.items || [];
   const { busy, suggestion, stale, error: aiError, run, dismiss } = useAiRequest(items.map((item) => item.job.id).join());
-
-  useEffect(() => {
-    let ignore = false;
-    setError("");
-    authorizedRequest("/students/me/job-recommendations")
-      .then((response) => {
-        if (ignore) return;
-        setData(response.data);
-        const modelVersion = response.data.model?.version;
-        response.data.items.forEach((item, position) => logJobEvent(authorizedRequest,
-          { jobId: item.job.id, type: "IMPRESSION", source: "RECOMMENDATIONS", position, modelVersion }));
-      })
-      .catch((requestError) => { if (!ignore) setError(requestError?.message || "Không thể tải gợi ý việc làm."); });
-    return () => { ignore = true; };
-  }, [authorizedRequest, reload]);
-
   const explained = suggestion?.result?.items || [];
   const titleOf = (jobId) => items.find((item) => item.job.id === jobId)?.job.title;
-  const byModel = data?.ranking === "MODEL";
-  const open = (jobId, position) => {
-    logJobEvent(authorizedRequest, { jobId, type: "RECOMMENDATION_CLICK", source: "RECOMMENDATIONS", position, modelVersion: data?.model?.version });
-    onSelect(jobId);
-  };
+  const open = (jobId) => onSelect(jobId, items.findIndex((item) => item.job.id === jobId));
 
-  return <section className="job-match" aria-label="Việc phù hợp với bạn">
+  return <section className="jobs-card" aria-label="Việc phù hợp với bạn">
     <header>
-      <div><h2><Sparkle weight="duotone" />Phù hợp với bạn</h2><p>{byModel
-        ? <>Xếp bởi mô hình học máy ({modelLabel(data.model)}), học từ kỹ năng, mong muốn và hành vi ứng tuyển.</>
-        : "Xếp theo kỹ năng và mong muốn bạn đã chọn."}</p></div>
-      <button type="button" className="secondary-button small" onClick={onEditSkills}>Sửa kỹ năng</button>
+      <div><h2>Phù hợp với bạn</h2><p>{data?.ranking === "MODEL" ? "Mô hình học máy chấm theo hồ sơ của bạn." : "Xếp theo kỹ năng và mong muốn bạn đã chọn."}</p></div>
+      <button type="button" className="secondary-button" onClick={onEditSkills}>{data?.needsSkills ? "Chọn kỹ năng" : "Sửa kỹ năng"}</button>
     </header>
     {error
-      ? <div className="portal-error" role="alert"><Warning />{error}<button type="button" className="secondary-button small" onClick={() => setReload((value) => value + 1)}>Thử lại</button></div>
+      ? <div className="portal-error" role="alert"><Warning />{error}<button type="button" className="secondary-button" onClick={onRetry}>Thử lại</button></div>
       : !data
         ? <div className="portal-loading" role="status"><CircleNotch className="spin" />Đang tìm việc phù hợp...</div>
-        : data.needsSkills
-          ? <div className="job-match-empty"><strong>Bạn chưa chọn kỹ năng</strong><p>Chọn kỹ năng trong hồ sơ để nhận gợi ý việc làm.</p><button type="button" className="primary-button small" onClick={onEditSkills}>Chọn kỹ năng</button></div>
-          : items.length === 0
-            ? <div className="job-match-empty"><strong>Chưa có tin phù hợp</strong><p>Các tin đang tuyển chưa trùng kỹ năng nào của bạn, hoặc bạn đã ứng tuyển rồi.</p></div>
-            : <>
-              <ol className="job-match-list">{items.map(({ job, score, ruleScore, factors, criteria, matchedSkills, missingSkills, optionalSkills }, position) => <li key={job.id}>
-                <button type="button" aria-pressed={selectedId === job.id} className={selectedId === job.id ? "selected" : ""} onClick={() => open(job.id, position)}>
-                  <span className="job-match-score"><strong>{score}</strong><small>/100</small></span>
-                  <span className="job-match-body">
-                    <strong>{job.title}</strong><small>{job.company.name}</small>
-                    <span className="job-match-tags">
-                      {matchedSkills.map((name) => <i key={name} className="have">{name}</i>)}
-                      {missingSkills.map((name) => <i key={name} className="miss">Thiếu {name}</i>)}
-                      {optionalSkills.map((name) => <i key={name}>Nên có {name}</i>)}
-                    </span>
-                    {byModel && factors.length > 0 && <span className="job-match-why">{factors.map((factor) => describeFactor(jobFactorCopy, factor)).join(" · ")}</span>}
+        : items.length === 0
+          ? <div className="empty-state">{data.needsSkills
+            ? <><strong>Bạn chưa chọn kỹ năng</strong><span>Chọn kỹ năng trong hồ sơ để nhận gợi ý việc làm.</span></>
+            : <><strong>Chưa có tin phù hợp</strong><span>Các tin đang tuyển chưa trùng kỹ năng nào của bạn, hoặc bạn đã ứng tuyển rồi.</span></>}</div>
+          : <>
+            <ol>{items.map(({ job, score, matchedSkills, missingSkills, optionalSkills }) => <li key={job.id}>
+              <button type="button" aria-pressed={selectedId === job.id} className={`job-row ${selectedId === job.id ? "selected" : ""}`} onClick={() => open(job.id)}>
+                <span className="job-row__score"><strong>{score}</strong><small>/100</small></span>
+                <span className="job-row__main">
+                  <strong>{job.title}</strong><small>{job.company.name}</small>
+                  <span className="job-tags">
+                    {matchedSkills.map((name) => <span key={name} className="job-tag have">Có {name}</span>)}
+                    {missingSkills.map((name) => <span key={name} className="job-tag miss">Thiếu {name}</span>)}
+                    {optionalSkills.map((name) => <span key={name} className="job-tag">Nên có {name}</span>)}
                   </span>
+                </span>
+              </button>
+            </li>)}</ol>
+            <div className="ai-assist jobs-ai">
+              <div className="ai-assist-bar">
+                <span>AI có thể giải thích vì sao {Math.min(5, items.length)} tin đầu hợp và bạn nên chuẩn bị gì.</span>
+                <button type="button" className="secondary-button ai-trigger" disabled={busy} onClick={() => void run("/students/me/job-recommendations/ai-explanation")}>
+                  {busy ? <><CircleNotch className="spin" />AI đang đọc...</> : <><Sparkle size={18} />Nhờ AI giải thích</>}
                 </button>
-                {byModel && <div className="job-match-feedback"><AiFeedback feature="JOB_RANKER" subjectId={job.id} modelVersion={data.model?.version} question="Gợi ý này hợp với bạn?" /></div>}
-                <details><summary>Cách tính điểm</summary>{byModel && <p className="job-match-model">Mô hình dự đoán mức phù hợp <strong>{score}/100</strong>. Công thức cũ cho <strong>{ruleScore}/100</strong>, gồm:</p>}<ul>{criteria.map((item) => <li key={item.key}>{criterionLabels[item.key] || item.key}<span>{points(item.earned)} / {item.weight}</span></li>)}</ul></details>
-              </li>)}</ol>
-              <div className="ai-assist">
-                <div className="ai-assist-bar">
-                  <span><Sparkle weight="duotone" />Nhờ AI giải thích vì sao hợp và nên chuẩn bị gì cho {Math.min(5, items.length)} tin đầu. AI không đổi thứ tự.</span>
-                  <button type="button" className="secondary-button small ai-trigger" disabled={busy} onClick={() => void run("/students/me/job-recommendations/ai-explanation")}>
-                    {busy ? <><CircleNotch className="spin" />AI đang đọc...</> : <><Lightning />Nhờ AI giải thích</>}
-                  </button>
-                </div>
-                <AiResultFrame suggestion={suggestion} stale={stale} error={aiError} onDismiss={dismiss}
-                  staleText="Danh sách gợi ý đã đổi sau lần giải thích này. Bấm “Nhờ AI giải thích” để cập nhật.">
-                  <ul className="job-match-explain">{explained.filter((item) => titleOf(item.jobId)).map((item) => <li key={item.jobId}>
-                    <button type="button" className="text-button" onClick={() => open(item.jobId, items.findIndex((entry) => entry.job.id === item.jobId))}>{titleOf(item.jobId)}</button>
-                    <p>{item.why}</p>
-                    {item.prepare && <p><strong>Nên chuẩn bị:</strong> {item.prepare}</p>}
-                  </li>)}</ul>
-                </AiResultFrame>
               </div>
-            </>}
+              <AiResultFrame suggestion={suggestion} stale={stale} error={aiError} onDismiss={dismiss}
+                staleText="Danh sách gợi ý đã đổi sau lần giải thích này. Bấm “Nhờ AI giải thích” để cập nhật.">
+                <ul className="jobs-ai__list">{explained.filter((item) => titleOf(item.jobId)).map((item) => <li key={item.jobId}>
+                  <button type="button" className="link-button" onClick={() => open(item.jobId)}>{titleOf(item.jobId)}</button>
+                  <p>{item.why}</p>
+                  {item.prepare && <p><strong>Nên chuẩn bị:</strong> {item.prepare}</p>}
+                </li>)}</ul>
+              </AiResultFrame>
+            </div>
+          </>}
+  </section>;
+}
+
+/** Shown in the job detail when the open job is one of the recommendations. */
+export function JobMatchReason({ item, model }) {
+  const { job, score, ruleScore, factors, criteria } = item;
+  return <section className="job-why">
+    <h3>Vì sao hợp với bạn: {score}/100</h3>
+    {model && factors.length > 0 && <ul>{factors.map((factor) => <li key={factor.feature}><Check size={16} weight="bold" />{describeFactor(jobFactorCopy, factor)}</li>)}</ul>}
+    <details><summary>Cách tính điểm</summary>
+      {model && <p>Mô hình {modelLabel(model)} dự đoán mức phù hợp {score}/100. Công thức cũ cho {ruleScore}/100, gồm:</p>}
+      <ul>{criteria.map((criterion) => <li key={criterion.key}>{criterionLabels[criterion.key] || criterion.key}<span>{points(criterion.earned)} / {criterion.weight}</span></li>)}</ul>
+    </details>
+    {model && <AiFeedback key={job.id} feature="JOB_RANKER" subjectId={job.id} modelVersion={model.version} question="Gợi ý này hợp với bạn?" />}
   </section>;
 }

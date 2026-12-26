@@ -4,25 +4,21 @@ import {
   ArrowRight,
   BookOpenText,
   Briefcase,
-  Buildings,
   CalendarBlank,
   CaretDown,
   CaretRight,
   Check,
   CheckCircle,
   CircleNotch,
-  Clock,
   DownloadSimple,
   FilePdf,
   FileText,
-  FunnelSimple,
   Info,
   ListChecks,
   MagnifyingGlass,
   MapPin,
   SealCheck,
   ShieldCheck,
-  SlidersHorizontal,
   Trash,
   UploadSimple,
   User,
@@ -35,6 +31,9 @@ import { CompanyActivationScreen } from "./auth/CompanyActivationScreen.jsx";
 import { LoginScreen, SessionLoadingScreen } from "./auth/LoginScreen.jsx";
 import { InternshipEvaluationPanel } from "./placements/InternshipEvaluationPanel.jsx";
 import { logJobEvent } from "./student/job-events.js";
+import { JobMatchReason, JobRecommendations } from "./student/JobRecommendations.jsx";
+import "./student/jobs.css";
+import { companyInitials } from "./shared/company-initials.js";
 import { WorkspaceShell } from "./shared/WorkspaceShell.jsx";
 import {
   activeAppliedJobIds,
@@ -47,8 +46,6 @@ const AdminPortal = lazy(() => import("./RolePortals.jsx").then((module) => ({ d
 const CompanyPortal = lazy(() => import("./RolePortals.jsx").then((module) => ({ default: module.CompanyPortal })));
 const StudentExtraScreen = lazy(() => import("./RolePortals.jsx").then((module) => ({ default: module.StudentExtraScreen })));
 
-const JobRecommendations = lazy(() => import("./student/JobRecommendations.jsx").then((module) => ({ default: module.JobRecommendations })));
-
 const opportunityLabels = {
   INTERNSHIP: "Thực tập",
   PART_TIME: "Bán thời gian",
@@ -56,7 +53,7 @@ const opportunityLabels = {
   FRESHER: "Fresher",
 };
 
-const workModeLabels = { ONSITE: "Tại văn phòng", REMOTE: "Từ xa", HYBRID: "Hybrid" };
+const workModeLabels = { ONSITE: "Tại văn phòng", REMOTE: "Từ xa", HYBRID: "Kết hợp" };
 
 const applicationStatusLabels = {
   UIT_REVIEWING: "UIT đang kiểm duyệt",
@@ -101,12 +98,14 @@ function LiveJobsScreen({ navigate, user, onLogout, initialCompanyId = null, ini
   const [applications, setApplications] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
   const [query, setQuery] = useState("");
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const [internOnly, setInternOnly] = useState(false);
   const [loadingJobs, setLoadingJobs] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [reloadVersion, setReloadVersion] = useState(0);
-  const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(false); // only matters on narrow screens
+  const [recommended, setRecommended] = useState({ data: null, error: "" });
+  const [recommendedReload, setRecommendedReload] = useState(0);
+  const [mySkillIds, setMySkillIds] = useState(null);
   const [semantic, setSemantic] = useState(null);
   const [semanticBusy, setSemanticBusy] = useState(false);
   const runSemanticSearch = async () => {
@@ -132,7 +131,6 @@ function LiveJobsScreen({ navigate, user, onLogout, initialCompanyId = null, ini
       if (!active) return;
       setItems(jobResponse.data);
       setApplications(applicationResponse.data);
-      setSelectedId((current) => current || jobResponse.data[0]?.id || null);
       setLoadError("");
     }).catch((error) => {
       if (active) setLoadError(error.message);
@@ -141,6 +139,30 @@ function LiveJobsScreen({ navigate, user, onLogout, initialCompanyId = null, ini
     });
     return () => { active = false; };
   }, [authorizedRequest, initialCompanyId, reloadVersion]);
+
+  useEffect(() => {
+    if (initialCompanyId) return undefined;
+    let active = true;
+    setRecommended({ data: null, error: "" });
+    authorizedRequest("/students/me/job-recommendations").then(({ data }) => {
+      if (!active) return;
+      setRecommended({ data, error: "" });
+      data.items.forEach((item, position) => logJobEvent(authorizedRequest,
+        { jobId: item.job.id, type: "IMPRESSION", source: "RECOMMENDATIONS", position, modelVersion: data.model?.version }));
+    }).catch((error) => {
+      if (active) setRecommended({ data: null, error: error?.message || "Không thể tải gợi ý việc làm." });
+    });
+    return () => { active = false; };
+  }, [authorizedRequest, initialCompanyId, recommendedReload]);
+
+  // Only colours the skill tags, so a failure just leaves them neutral.
+  useEffect(() => {
+    let active = true;
+    authorizedRequest("/students/me/job-preferences")
+      .then(({ data }) => { if (active && data.skills.length) setMySkillIds(new Set(data.skills.map((skill) => skill.id))); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [authorizedRequest]);
 
   const appliedJobIds = useMemo(() => activeAppliedJobIds(applications), [applications]);
   const semanticActive = Boolean(semantic?.available && semantic.query === query.trim());
@@ -151,12 +173,21 @@ function LiveJobsScreen({ navigate, user, onLogout, initialCompanyId = null, ini
     return semantic.items.map((hit) => byId.get(hit.jobId)).filter(Boolean)
       .filter((job) => !internOnly || job.opportunityType === "INTERNSHIP");
   }, [items, query, internOnly, semantic, semanticActive]);
-  const selected = resolveVisibleSelection(filtered, selectedId);
+  const selected = resolveVisibleSelection(filtered, selectedId ?? recommended.data?.items[0]?.job.id);
+  const match = recommended.data?.items.find((item) => item.job.id === selected?.id);
+  const applied = Boolean(selected) && appliedJobIds.has(selected.id);
   const filtersActive = Boolean(query.trim() || internOnly);
   const clearFilters = () => {
     setQuery("");
     setInternOnly(false);
   };
+  const openJob = (jobId, event) => {
+    setSelectedId(jobId);
+    setDetailOpen(true);
+    logJobEvent(authorizedRequest, { jobId, ...event });
+  };
+  const openRecommendation = (jobId, position) => openJob(jobId,
+    { type: "RECOMMENDATION_CLICK", source: "RECOMMENDATIONS", position, modelVersion: recommended.data?.model?.version });
 
   return (
     <WorkspaceShell
@@ -164,53 +195,70 @@ function LiveJobsScreen({ navigate, user, onLogout, initialCompanyId = null, ini
       route="jobs"
       navigate={navigate}
       title="Việc làm"
-      description="Khám phá cơ hội đã được UIT kiểm duyệt từ các doanh nghiệp đối tác."
+      description="Các tin đã được UIT kiểm duyệt từ doanh nghiệp đối tác."
       user={user}
       onLogout={onLogout}
-      actions={<button className="secondary-button jobs-application-link" onClick={() => navigate("applications")}><FileText size={18} />Đơn đã nộp <span>{applications.length}</span></button>}
+      actions={<button className="secondary-button" onClick={() => navigate("applications")}><FileText size={18} />Đơn đã nộp ({applications.length})</button>}
     >
-      <div className="jobs-layout workspace-jobs-layout">
-        <section className="jobs-list-pane">
-          {!initialCompanyId && <Suspense fallback={null}><JobRecommendations selectedId={selected?.id} onEditSkills={() => navigate("profile")}
-            onSelect={(jobId) => { clearFilters(); setSelectedId(jobId); setMobileDetailOpen(true); }} /></Suspense>}
-          <div className="search-row">
-            <label className="search-field"><MagnifyingGlass size={22} /><input aria-label="Tìm việc làm" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tìm vị trí, công ty hoặc kỹ năng" /></label>
-            <button className="secondary-button" disabled={!query.trim() || semanticBusy} onClick={() => void runSemanticSearch()} title="Tìm cả những tin cùng ý nghĩa dù không chứa đúng từ bạn gõ">{semanticBusy ? <CircleNotch className="spin" size={20} /> : <MagnifyingGlass size={20} />}Tìm theo nghĩa</button>
-            <button className={`secondary-button ${filtersOpen ? "selected" : ""}`} aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}><FunnelSimple size={20} />Bộ lọc</button>
+      <div className="jobs-screen">
+        <div className="jobs-search" role="search">
+          <label><MagnifyingGlass size={20} /><input type="search" aria-label="Tìm việc làm" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Vị trí, công ty hoặc kỹ năng" /></label>
+          <div>
+            <button type="button" className="secondary-button" aria-pressed={semanticActive} disabled={!query.trim() || semanticBusy} onClick={() => semanticActive ? setSemantic(null) : void runSemanticSearch()} title="Tìm cả những tin cùng ý nghĩa dù không chứa đúng từ bạn gõ">{semanticBusy && <CircleNotch className="spin" size={18} />}Tìm theo nghĩa</button>
+            <button type="button" className="secondary-button" aria-pressed={internOnly} onClick={() => setInternOnly(!internOnly)}>Chỉ thực tập</button>
           </div>
-          {semantic && semantic.query === query.trim() && <div className="filter-strip" role="status">{semantic.available
-            ? <span><MagnifyingGlass size={18} />Xếp theo nghĩa của “{semantic.query}”, tin hợp nhất ở trên cùng.</span>
-            : <span><Warning size={18} />{semantic.message} Đang tìm theo từ khóa.</span>}<button className="text-button" onClick={() => setSemantic(null)}>Tìm thường</button></div>}
-          {initialCompanyId && <div className="filter-strip company-source-filter"><span><Buildings size={18} />Doanh nghiệp: <strong>{initialCompanyName || "Đối tác đã chọn"}</strong></span><button className="text-button" onClick={() => navigate("jobs")}>Xem tất cả doanh nghiệp</button></div>}
-          {filtersOpen && <div className="filter-strip"><span><SlidersHorizontal size={18} />Lọc nhanh</span><button className={internOnly ? "chip selected" : "chip"} aria-pressed={internOnly} onClick={() => setInternOnly(!internOnly)}>Chỉ thực tập</button><button className="text-button" disabled={!filtersActive} onClick={clearFilters}>Xóa lọc</button></div>}
-          <section className="job-group" aria-label="Danh sách việc làm">
-            <div className="job-table-header"><span>Cơ hội</span><span>Loại hình</span><span>Địa điểm</span><span>Hạn nộp</span><span>Xác thực</span></div>
-            {loadingJobs ? <div className="portal-loading" role="status"><CircleNotch className="spin" size={22} />Đang tải tin tuyển dụng...</div> : loadError ? <div className="portal-error" role="alert"><Warning size={21} /><span>{loadError}</span><button className="secondary-button small" onClick={() => setReloadVersion((value) => value + 1)}>Thử lại</button></div> : filtered.length ? filtered.map((job) => (
-              <button key={job.id} className={`job-row ${selected?.id === job.id ? "selected" : ""}`} aria-pressed={selected?.id === job.id} onClick={() => { setSelectedId(job.id); setMobileDetailOpen(true); logJobEvent(authorizedRequest, { jobId: job.id, type: "VIEW", source: "JOB_LIST" }); }}>
-                <span className="job-title-cell"><LiveCompanyMark company={job.company} /><span><strong>{job.title}</strong><small>{job.company.name}</small></span></span>
-                <span><span className={`type-pill ${job.opportunityType === "INTERNSHIP" ? "intern" : "fulltime"}`}>{opportunityLabels[job.opportunityType]}</span></span>
-                <span className="muted-cell"><MapPin size={17} /><span>{job.location}<small>{workModeLabels[job.workMode]}</small></span></span>
-                <span>{formatDate(job.deadline)}<small>{appliedJobIds.has(job.id) ? "Đã ứng tuyển" : `${job.positions} vị trí`}</small></span>
-                <span className="verified"><ShieldCheck size={18} weight="fill" />Đối tác UIT</span>
-              </button>
-            )) : <div className="empty-state"><MagnifyingGlass size={32} /><strong>{items.length ? "Không tìm thấy cơ hội phù hợp" : "Chưa có cơ hội đang tuyển"}</strong><span>{items.length ? "Hãy thử từ khóa hoặc bộ lọc khác." : "Tin đã được UIT duyệt và còn hạn sẽ xuất hiện tại đây."}</span>{filtersActive && <button className="secondary-button small" onClick={clearFilters}>Xóa bộ lọc</button>}</div>}
-          </section>
-        </section>
-        <aside className={`job-detail-pane ${mobileDetailOpen ? "mobile-open" : ""}`} aria-label="Chi tiết việc làm">
-          <button className="job-detail-mobile-close" aria-label="Đóng chi tiết việc làm" onClick={() => setMobileDetailOpen(false)}><ArrowLeft size={18} />Danh sách việc làm</button>
-          {loadingJobs ? <div className="portal-loading" role="status"><CircleNotch className="spin" size={22} />Đang tải chi tiết tin...</div> : loadError ? <div className="empty-state job-detail-empty"><Warning size={30} /><strong>Chưa tải được chi tiết</strong><span>Thử lại ở danh sách việc làm để đồng bộ dữ liệu mới nhất.</span></div> : selected ? <>
-            <div className="detail-company"><LiveCompanyMark company={selected.company} size="lg" /><span className="verified-tag"><SealCheck size={15} weight="fill" />Đối tác UIT</span></div>
-            <h2>{selected.title}</h2><p className="company-name">{selected.company.name}</p>
-            <div className="meta-line"><span><MapPin size={17} />{selected.location}</span><span><Buildings size={17} />{workModeLabels[selected.workMode]}</span><span><Briefcase size={17} />{opportunityLabels[selected.opportunityType]}</span></div>
-            <section className="detail-section"><h3>Mô tả công việc</h3><p className="preserve-lines">{selected.description}</p></section>
-            <section className="detail-section"><h3>Yêu cầu</h3><p className="preserve-lines">{selected.requirements}</p></section>
-            {selected.benefits && <section className="detail-section"><h3>Quyền lợi</h3><p className="preserve-lines">{selected.benefits}</p></section>}
-            <section className="detail-section"><h3>Kỹ năng</h3><div className="skill-list">{selected.skills.length ? selected.skills.map((skill) => <span key={skill.id}>{skill.name}</span>) : <small>Doanh nghiệp chưa gắn kỹ năng.</small>}</div></section>
-            <div className="readiness-box"><span className="progress-ring"><ShieldCheck size={24} /></span><span><strong>Tin đã được UIT kiểm duyệt</strong><small>Hạn nộp {formatDate(selected.deadline)}</small></span></div>
-            <button className="primary-button full" disabled={appliedJobIds.has(selected.id)} onClick={() => navigate("apply", { job: selected })}>{appliedJobIds.has(selected.id) ? "Đã ứng tuyển" : "Ứng tuyển"}</button>
-            <p className="privacy-note"><ShieldCheck size={19} />CV chỉ được gửi đến doanh nghiệp sau khi UIT kiểm tra và chuyển hồ sơ.</p>
-          </> : <div className="empty-state job-detail-empty"><MagnifyingGlass size={30} /><strong>Không có tin trong kết quả hiện tại</strong><span>Xóa bộ lọc hoặc chọn từ khóa khác để xem chi tiết.</span>{filtersActive && <button className="secondary-button small" onClick={clearFilters}>Xóa bộ lọc</button>}</div>}
-        </aside>
+        </div>
+        {semantic && semantic.query === query.trim() && <p className="jobs-note" role="status">{semantic.available
+          ? <>Xếp theo nghĩa của “{semantic.query}”, tin hợp nhất ở trên cùng.</>
+          : <>{semantic.message} Đang tìm theo từ khóa.</>}</p>}
+        {initialCompanyId && <p className="jobs-note"><span>Doanh nghiệp: <strong>{initialCompanyName || "Đối tác đã chọn"}</strong></span><button type="button" className="link-button" onClick={() => navigate("jobs")}>Xem tất cả doanh nghiệp</button></p>}
+        <div className="jobs-columns">
+          <div className="jobs-column">
+            {!initialCompanyId && <div hidden={filtersActive}><JobRecommendations data={recommended.data} error={recommended.error} onRetry={() => setRecommendedReload((value) => value + 1)}
+              selectedId={selected?.id} onSelect={openRecommendation} onEditSkills={() => navigate("profile")} /></div>}
+            <section className="jobs-card" aria-label="Danh sách việc làm">
+              <header><h2>{filtersActive ? "Kết quả tìm" : "Tất cả việc làm"}</h2>{!loadingJobs && !loadError && <span>{filtersActive ? `${filtered.length} trong ${items.length} tin` : `${items.length} tin đang tuyển`}</span>}</header>
+              {loadingJobs
+                ? <div className="portal-loading" role="status"><CircleNotch className="spin" size={22} />Đang tải tin tuyển dụng...</div>
+                : loadError
+                  ? <div className="portal-error" role="alert"><Warning size={21} /><span>{loadError}</span><button className="secondary-button" onClick={() => setReloadVersion((value) => value + 1)}>Thử lại</button></div>
+                  : filtered.length
+                    ? <ul>{filtered.map((job) => <li key={job.id}>
+                      <button type="button" className={`job-row has-side ${selected?.id === job.id ? "selected" : ""}`} aria-pressed={selected?.id === job.id} onClick={() => openJob(job.id, { type: "VIEW", source: "JOB_LIST" })}>
+                        <span className="job-mark" aria-hidden="true">{companyInitials(job.company.name)}</span>
+                        <span className="job-row__main"><strong>{job.title}</strong><small>{job.company.name}</small><small>{job.workMode === "REMOTE" ? job.location : `${job.location} · ${workModeLabels[job.workMode]}`}</small></span>
+                        <span className="job-row__side"><time dateTime={job.deadline}>Hạn {formatDate(job.deadline)}</time>{appliedJobIds.has(job.id) ? <span className="job-tag have">Đã ứng tuyển</span> : <span>{job.positions} vị trí</span>}</span>
+                      </button>
+                    </li>)}</ul>
+                    : <div className="empty-state"><strong>{items.length ? "Không tìm thấy cơ hội phù hợp" : "Chưa có cơ hội đang tuyển"}</strong><span>{items.length ? "Hãy thử từ khóa khác hoặc bỏ lọc." : "Tin đã được UIT duyệt và còn hạn sẽ xuất hiện tại đây."}</span>{filtersActive && <button className="secondary-button" onClick={clearFilters}>Xóa bộ lọc</button>}</div>}
+            </section>
+          </div>
+          <aside className={`job-detail ${detailOpen ? "open" : ""}`} aria-label="Chi tiết việc làm">
+            <button type="button" className="job-detail__close" onClick={() => setDetailOpen(false)}><ArrowLeft size={20} />Danh sách việc làm</button>
+            {loadingJobs
+              ? <div className="portal-loading" role="status"><CircleNotch className="spin" size={22} />Đang tải chi tiết tin...</div>
+              : !selected
+                ? <div className="empty-state"><strong>Chưa có tin để xem</strong><span>{loadError ? "Bấm “Thử lại” ở danh sách việc làm để tải lại." : "Chọn một tin trong danh sách để xem chi tiết."}</span></div>
+                : <>
+                  <div className="job-detail__head"><span className="job-mark" aria-hidden="true">{companyInitials(selected.company.name)}</span><div><h2>{selected.title}</h2><p>{selected.company.name}</p></div></div>
+                  <dl className="job-detail__facts">
+                    <div><dt>Địa điểm</dt><dd>{selected.location}</dd></div>
+                    <div><dt>Hình thức</dt><dd>{workModeLabels[selected.workMode]}</dd></div>
+                    <div><dt>Loại việc</dt><dd>{opportunityLabels[selected.opportunityType]}, {selected.positions} vị trí</dd></div>
+                    <div><dt>Hạn nộp</dt><dd>{formatDate(selected.deadline)}</dd></div>
+                  </dl>
+                  <div className="job-detail__apply"><button type="button" className="primary-button" disabled={applied} onClick={() => navigate("apply", { job: selected })}>{applied ? "Đã ứng tuyển" : "Ứng tuyển"}</button></div>
+                  <p className="job-detail__note"><ShieldCheck size={18} /><span>UIT đã kiểm duyệt tin này. CV của bạn chỉ được gửi cho doanh nghiệp sau khi UIT kiểm tra.</span></p>
+                  {match && <JobMatchReason item={match} model={recommended.data.ranking === "MODEL" ? recommended.data.model : null} />}
+                  <section><h3>Mô tả công việc</h3><p>{selected.description}</p></section>
+                  <section><h3>Yêu cầu</h3><p>{selected.requirements}</p></section>
+                  {selected.benefits && <section><h3>Quyền lợi</h3><p>{selected.benefits}</p></section>}
+                  <section><h3>Kỹ năng</h3>{selected.skills.length
+                    ? <><div className="job-tags">{selected.skills.map((skill) => <span key={skill.id} className={`job-tag ${mySkillIds ? mySkillIds.has(skill.id) ? "have" : "miss" : ""}`}>{skill.name}</span>)}</div>{mySkillIds && <p className="job-detail__hint">Xanh là kỹ năng bạn đã có, cam là kỹ năng còn thiếu.</p>}</>
+                    : <p>Doanh nghiệp chưa gắn kỹ năng.</p>}</section>
+                </>}
+          </aside>
+        </div>
       </div>
     </WorkspaceShell>
   );
@@ -528,7 +576,7 @@ function LiveApplyScreen({ job, navigate, user, onLogout }) {
 
 export function App() {
   const { user, loading, login, registerStudent, logout, activateCompanyAccount } = useAuth();
-  const [route, setRoute] = useState("jobs");
+  const [route, setRoute] = useState("dashboard");
   const [selectedJob, setSelectedJob] = useState(null);
   const [navigationPayload, setNavigationPayload] = useState(null);
   const role = user?.role === "UIT_ADMIN" ? "admin" : user?.role === "COMPANY" ? "company" : "student";

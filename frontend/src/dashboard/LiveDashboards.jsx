@@ -18,6 +18,7 @@ import {
 } from "@phosphor-icons/react";
 
 import { useAuth } from "../auth/AuthContext.jsx";
+import { companyInitials } from "../shared/company-initials.js";
 import { applicationStages } from "./application-stages.js";
 import "./student-dashboard.css";
 
@@ -99,8 +100,6 @@ const studentTaskKinds = {
   RESPOND_OFFER: { destination: "applications", action: "Phản hồi", tag: "Cần phản hồi", Icon: UserCheck, tone: "success" },
   SUPPLEMENT_DOCUMENTS: { destination: "profile", action: "Bổ sung", tag: "Cần bổ sung", Icon: UploadSimple, tone: "urgent" },
 };
-
-const companyInitials = (name = "") => name.replace(/\(.*?\)/g, "").split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
 
 function StudentGreeting({ user, title, text, navigate }) {
   const firstName = user?.displayName?.trim().split(/\s+/).at(-1);

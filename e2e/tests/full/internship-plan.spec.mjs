@@ -58,7 +58,7 @@ test("@full kế hoạch thực tập qua đủ ba vai trò và hai vòng chỉn
     await logout(page);
     await login(page, accounts.company);
     await openPortalSection(page, "Sinh viên thực tập", "Sinh viên thực tập");
-    await page.getByRole("button", { name: "Xác nhận" }).click();
+    await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
     const dialog = getDialog(page, "Xác nhận kế hoạch");
     response = waitForApi(page, "POST", "/plan/confirm");
     await dialog.getByRole("button", { name: "Xác nhận kế hoạch" }).click();
