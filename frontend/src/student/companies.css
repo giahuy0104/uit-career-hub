@@ -1,0 +1,28 @@
+/* Student "Doanh nghiệp". List, detail and search come from jobs.css. */
+.companies .jobs-search select { flex: 0 1 240px; min-width: 0; height: 48px; padding: 0 12px; border: 1px solid #b9c5d4; border-radius: 10px; background: #fff; color: #14233b; font-size: 15px; font-weight: 500; }
+.companies { grid-template-columns: minmax(0, 1fr); } /* a long industry name must not widen the page */
+.companies .jobs-search > div { flex: 0 1 auto; min-width: 0; }
+.companies .jobs-search .secondary-button { min-height: 48px; }
+.companies .job-row__side { justify-items: end; }
+.companies > .empty-state .secondary-button { margin-top: 14px; }
+
+.company-verified { margin: 0; display: flex; align-items: center; gap: 8px; color: #14663f; font-size: 14px; font-weight: 500; line-height: 1.5; }
+.company-verified svg { flex: none; }
+.companies .job-detail__facts a { margin: -11px 0; padding: 11px 0; display: inline-flex; align-items: center; gap: 6px; color: var(--navy); font-weight: 600; text-decoration: underline; }
+.companies .job-detail__facts a svg { flex: none; }
+
+.company-jobs { margin: 0; padding: 0; list-style: none; }
+.company-jobs li { border-top: 1px solid var(--line); }
+.company-jobs button { width: 100%; min-height: 64px; padding: 10px 0; display: flex; align-items: center; gap: 12px; border: 0; background: transparent; color: #14233b; text-align: left; }
+.company-jobs button:hover strong { color: var(--navy); text-decoration: underline; }
+.company-jobs button > span { flex: 1; min-width: 0; }
+.company-jobs :is(strong, small) { display: block; line-height: 1.5; overflow-wrap: anywhere; }
+.company-jobs strong { font-size: 15px; }
+.company-jobs small { color: var(--muted); font-size: 14px; }
+.company-jobs svg { flex: none; color: var(--navy); }
+
+@media (max-width: 620px) {
+  .companies .jobs-search > div { flex-basis: 100%; }
+  .companies .jobs-search select { flex: 1 1 0; font-size: 16px; }
+  .companies .jobs-search .secondary-button { flex: none; }
+}
