@@ -70,7 +70,7 @@
 .job-detail__note svg { flex: none; color: #14663f; }
 .job-detail h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; line-height: 1.4; }
 .job-detail section > p { margin: 0; color: #3c4b61; font-size: 15px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
-.job-detail section > p.job-detail__hint { margin-top: 8px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.job-detail section > p.job-tags__hint, .apply-job section > p.job-tags__hint { margin-top: 8px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 
 .job-why { padding: 16px; border-radius: 10px; background: var(--canvas); }
 .job-why > ul { display: grid; gap: 6px; margin: 4px 0 0; padding: 0; list-style: none; }

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import {
+  ArrowLeft,
   ArrowRight,
   Bell,
   Info,
@@ -22,7 +23,7 @@ export function userInitials(name = "") {
   return name.split(/\s+/).filter(Boolean).slice(-2).map((part) => part[0]).join("").toUpperCase() || "UIT";
 }
 
-export function WorkspaceShell({ role, route, navigate, children, title, description, actions, user, onLogout }) {
+export function WorkspaceShell({ role, route, navigate, children, title, description, actions, back, user, onLogout }) {
   const { unreadCount } = useNotifications();
   const { fallbackIdentity, navigation, notificationRoute } = getWorkspaceConfig(role);
   const [quickQuery, setQuickQuery] = useState("");
@@ -129,7 +130,7 @@ export function WorkspaceShell({ role, route, navigate, children, title, descrip
           </div>
           {quickMessage && <p className="workspace-quick-message" role="status">{quickMessage}</p>}
         </header>
-        {!hasOwnHeader && <section className="workspace-page-header"><div>{!isStudent && <p className="eyebrow">{identity.label.toUpperCase()}</p>}<h1>{title}</h1>{description && <p>{description}</p>}</div>{actions && <div className="page-actions">{actions}</div>}</section>}
+        {!hasOwnHeader && <section className="workspace-page-header"><div>{!isStudent && <p className="eyebrow">{identity.label.toUpperCase()}</p>}{back && <button type="button" className="link-button page-back" onClick={back.onClick}><ArrowLeft size={18} />{back.label}</button>}<h1>{title}</h1>{description && <p>{description}</p>}</div>{actions && <div className="page-actions">{actions}</div>}</section>}
         <div className="workspace-page">{children}</div>
       </main>
     </div>
