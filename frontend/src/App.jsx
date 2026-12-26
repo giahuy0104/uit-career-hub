@@ -18,17 +18,17 @@ const AdminPortal = lazy(() => import("./RolePortals.jsx").then((module) => ({ d
 const CompanyPortal = lazy(() => import("./RolePortals.jsx").then((module) => ({ default: module.CompanyPortal })));
 const StudentExtraScreen = lazy(() => import("./RolePortals.jsx").then((module) => ({ default: module.StudentExtraScreen })));
 
-function LiveJobsScreen({ navigate, user, onLogout, initialCompanyId = null, initialCompanyName = "" }) {
+function LiveJobsScreen({ navigate, user, onLogout, initialCompanyId = null, initialCompanyName = "", initialJobId = null }) {
   const { authorizedRequest } = useAuth();
   const [items, setItems] = useState([]);
   const [applications, setApplications] = useState([]);
-  const [selectedId, setSelectedId] = useState(null);
+  const [selectedId, setSelectedId] = useState(initialJobId);
   const [query, setQuery] = useState("");
   const [internOnly, setInternOnly] = useState(false);
   const [loadingJobs, setLoadingJobs] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [reloadVersion, setReloadVersion] = useState(0);
-  const [detailOpen, setDetailOpen] = useState(false); // only matters on narrow screens
+  const [detailOpen, setDetailOpen] = useState(Boolean(initialJobId)); // only matters on narrow screens
   const [recommended, setRecommended] = useState({ data: null, error: "" });
   const [recommendedReload, setRecommendedReload] = useState(0);
   const mySkillIds = useMySkillIds();
@@ -204,7 +204,7 @@ export function App() {
   else if (route === "applications") content = <ApplicationsScreen navigate={navigate} targetApplicationId={navigationPayload?.notification?.resourceId} user={user} onLogout={logout} />;
   else if (route === "apply") content = <ApplyScreen job={selectedJob} navigate={navigate} user={user} onLogout={logout} />;
   else if (["dashboard", "companies", "profile", "interviews", "internships", "notifications"].includes(route)) content = <StudentExtraScreen route={route} navigate={navigate} navigationPayload={navigationPayload} user={user} onLogout={logout} />;
-  else content = <LiveJobsScreen navigate={navigate} user={user} onLogout={logout} initialCompanyId={navigationPayload?.companyId} initialCompanyName={navigationPayload?.companyName} />;
+  else content = <LiveJobsScreen navigate={navigate} user={user} onLogout={logout} initialCompanyId={navigationPayload?.companyId} initialCompanyName={navigationPayload?.companyName} initialJobId={navigationPayload?.jobId} />;
   return (
     <Suspense fallback={<div className="portal-route-loading" role="status"><CircleNotch className="spin" size={24} />Đang tải không gian làm việc...</div>}>
       {content}
