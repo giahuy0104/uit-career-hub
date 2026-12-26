@@ -64,7 +64,7 @@ test("@full happy flow ba vai trò đến placement", async ({ page }) => {
     expect((await applyResponse).status()).toBe(201);
     await expect(page.getByRole("heading", { name: "Đơn ứng tuyển", level: 1 })).toBeVisible();
     await selectApplication(page, jobTitle);
-    await expect(page.locator(".active-application .status-pill")).toHaveText("UIT đang kiểm duyệt");
+    await expect(page.locator(".application-detail .application-status")).toHaveText("UIT đang kiểm tra");
   });
 
   await test.step("UIT chuyển hồ sơ", async () => {
@@ -112,13 +112,13 @@ test("@full happy flow ba vai trò đến placement", async ({ page }) => {
     await login(page, accounts.studentAuxiliary);
     await page.getByRole("button", { name: "Đơn ứng tuyển", exact: true }).first().click();
     await selectApplication(page, jobTitle);
-    await page.getByRole("button", { name: "Nhận offer", exact: true }).click();
-    const dialog = getDialog(page, "Xác nhận nhận offer");
+    await page.getByRole("button", { name: "Nhận lời mời", exact: true }).click();
+    const dialog = getDialog(page, "Nhận lời mời?");
     const acceptResponse = waitForApi(page, "POST", "/offer/accept");
-    await dialog.getByRole("button", { name: "Xác nhận nhận offer" }).click();
+    await dialog.getByRole("button", { name: "Nhận lời mời", exact: true }).click();
     expect((await acceptResponse).status()).toBe(200);
-    await expect(page.getByText("Bạn đã nhận offer. UIT sẽ xác nhận nơi thực tập ở bước tiếp theo.")).toBeVisible();
-    await expect(page.locator(".active-application .status-pill")).toHaveText("Chờ UIT xác nhận");
+    await expect(page.getByText("Bạn đã nhận lời mời. UIT sẽ xác nhận nơi thực tập ở bước tiếp theo.")).toBeVisible();
+    await expect(page.locator(".application-detail .application-status")).toHaveText("Chờ UIT xác nhận");
   });
 
   await test.step("UIT xác nhận placement", async () => {
@@ -182,7 +182,7 @@ test("@full happy flow ba vai trò đến placement", async ({ page }) => {
     await login(page, accounts.studentAuxiliary);
     await page.getByRole("button", { name: "Đơn ứng tuyển", exact: true }).first().click();
     await selectApplication(page, jobTitle);
-    await expect(page.locator(".active-application .status-pill")).toHaveText("Đã nhận việc");
+    await expect(page.locator(".application-detail .application-status")).toHaveText("Đã nhận việc");
     const panel = page.getByTestId("student-internship-evaluation");
     await expect(panel.getByTestId("evaluation-company-result")).toContainText("5/5");
     await panel.getByTestId("rating-workQualityRating").selectOption("4");

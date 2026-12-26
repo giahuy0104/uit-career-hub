@@ -1,0 +1,19 @@
+/* Document cards shared by the apply form and the "Bổ sung hồ sơ" dialog. */
+.apply-choices { display: grid; gap: 10px; }
+.apply-choice { min-height: 64px; padding: 12px 16px; display: flex; align-items: center; gap: 14px; border: 1px solid #c5cfdb; border-radius: 10px; background: #fff; cursor: pointer; }
+.apply-choice:hover { border-color: var(--navy); }
+.apply-choice.checked { border-color: var(--navy); background: var(--blue-50); }
+.apply-choice.disabled { border-color: var(--line); background: var(--canvas); cursor: not-allowed; }
+.apply-choice > span:nth-of-type(1) { flex: 1; min-width: 0; }
+.apply-choice :is(strong, small) { display: block; overflow-wrap: anywhere; }
+.apply-choice input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--navy); }
+.apply-choice strong { font-size: 15px; font-weight: 600; line-height: 1.45; }
+.apply-choice small { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.apply-choice .job-tag { flex: none; }
+.apply-choice .job-tag.plain { background: #fff; color: var(--navy); }
+
+@media (max-width: 620px) {
+  .apply-choice { flex-wrap: wrap; gap: 6px 14px; }
+  .apply-choice > span:nth-of-type(1) { flex-basis: calc(100% - 34px); }
+  .apply-choice .job-tag { margin-left: 34px; }
+}

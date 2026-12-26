@@ -24,21 +24,7 @@
 .apply-facts dt { color: var(--muted); font-size: 13px; line-height: 1.5; }
 .apply-facts dd { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
 
-.apply-choices { display: grid; gap: 10px; }
-.apply-choice { min-height: 64px; padding: 12px 16px; display: flex; align-items: center; gap: 14px; border: 1px solid #c5cfdb; border-radius: 10px; background: #fff; cursor: pointer; }
-.apply-choice:hover { border-color: var(--navy); }
-.apply-choice.checked { border-color: var(--navy); background: var(--blue-50); }
-.apply-choice.disabled { border-color: var(--line); background: var(--canvas); cursor: not-allowed; }
-.apply-main input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--navy); }
-.apply-choice > span:nth-of-type(1) { flex: 1; min-width: 0; }
-.apply-choice :is(strong, small) { display: block; overflow-wrap: anywhere; }
-.apply-choice strong { font-size: 15px; line-height: 1.45; }
-.apply-choice small { color: var(--muted); font-size: 14px; line-height: 1.5; }
-.apply-choice .job-tag { flex: none; }
-.apply-choice .job-tag.plain { background: #fff; color: var(--navy); }
-
-.apply-alert { margin: 0; padding: 14px 16px; display: flex; gap: 10px; border: 1px solid #f0c8c4; border-radius: 10px; background: #fdf1f0; color: #8f1c13; font-size: 14px; line-height: 1.55; }
-.apply-alert svg { flex: none; }
+.apply-card input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--navy); }
 
 .apply-review { margin: 0 0 -14px; }
 .apply-review > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 2px 16px; padding: 14px 0; border-top: 1px solid var(--line); }
@@ -96,9 +82,6 @@
   .apply-job__note { padding: 0; border: 0; }
   .apply-facts { gap: 12px 16px; }
   .apply-main .apply-facts > :nth-child(5) { grid-column: 1 / -1; }
-  .apply-choice { flex-wrap: wrap; gap: 6px 14px; }
-  .apply-choice > span:nth-of-type(1) { flex-basis: calc(100% - 34px); }
-  .apply-choice .job-tag { margin-left: 34px; }
   .apply-review > div { grid-template-columns: minmax(0, 1fr); }
 }
 

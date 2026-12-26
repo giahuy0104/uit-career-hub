@@ -30,7 +30,7 @@ export async function selectApplication(page, jobTitle) {
   const row = page.locator(".application-row").filter({ hasText: jobTitle });
   await expect(row).toHaveCount(1);
   await row.click();
-  await expect(page.locator(".active-application .application-title").getByRole("heading", { name: jobTitle })).toBeVisible();
+  await expect(page.locator(".application-detail").getByRole("heading", { name: jobTitle })).toBeVisible();
 }
 
 export async function selectCompanyCandidate(page, jobTitle) {
