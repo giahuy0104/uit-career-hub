@@ -41,6 +41,7 @@ import {
 } from "./companies/CompanyManagement.jsx";
 import { NotificationInbox } from "./notifications/NotificationInbox.jsx";
 import { InternshipPlanWorkspace } from "./internships/InternshipPlanWorkspace.jsx";
+import { InternshipScreen } from "./student/InternshipScreen.jsx";
 import { AdminReports } from "./reports/AdminReports.jsx";
 import { AiSettingsPanel } from "./internships/AiAssistant.jsx";
 import { ApplicantFitBadge, ApplicantFitNote, ApplicantFitToggle, useApplicantRanking } from "./company/ApplicantFit.jsx";
@@ -146,7 +147,7 @@ export function StudentExtraScreen({ route, navigate, navigationPayload, user, o
     companies: ["Doanh nghiệp đối tác", "Khám phá các doanh nghiệp đã được UIT xác thực và đang hợp tác tuyển dụng."],
     profile: ["Hồ sơ & CV", "CV, giấy tờ và kỹ năng bạn dùng khi ứng tuyển."],
     interviews: ["Lịch phỏng vấn", "Theo dõi lịch hẹn, hình thức và kết quả phỏng vấn của bạn."],
-    internships: ["Quá trình thực tập", "Lập kế hoạch, báo cáo tiến độ hằng tuần và theo dõi phản hồi từ doanh nghiệp, UIT."],
+    internships: ["Quá trình thực tập", "Nhật ký hằng tuần và kế hoạch thực tập của bạn."],
     notifications: ["Thông báo", "Các cập nhật từ UIT, doanh nghiệp và hệ thống."],
   };
   const [title, description] = titles[route] || titles.dashboard;
@@ -156,7 +157,7 @@ export function StudentExtraScreen({ route, navigate, navigationPayload, user, o
       {route === "companies" && <CompaniesScreen navigate={navigate} />}
       {route === "profile" && <ProfileScreen />}
       {route === "interviews" && <LiveInterviewsScreen />}
-      {route === "internships" && <InternshipPlanWorkspace role="student" targetPlacementId={navigationPayload?.notification?.payload?.placementId} />}
+      {route === "internships" && <InternshipScreen notification={navigationPayload?.notification} navigate={navigate} />}
       {route === "notifications" && <StudentNotifications navigate={navigate} />}
     </WorkspaceShell>
   );

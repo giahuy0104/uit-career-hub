@@ -11,7 +11,6 @@ import {
   PaperPlaneTilt,
   PencilSimple,
   SealCheck,
-  User,
   Warning,
   X,
 } from "@phosphor-icons/react";
@@ -19,7 +18,6 @@ import {
 import { useAuth } from "../auth/AuthContext.jsx";
 import { EmptyHint, MetricCard, Panel, Status, userInitials } from "../shared/WorkspaceShell.jsx";
 import { WeeklyLogPanel } from "./WeeklyLogPanel.jsx";
-import { AiPlanReview } from "./AiAssistant.jsx";
 import { RiskBadge, RiskCard } from "./InternshipRisk.jsx";
 import { LogSimilarityCard } from "./LogSimilarity.jsx";
 import "./internship-plan.css";
@@ -45,21 +43,8 @@ const actionCopy = {
 };
 
 const roleEndpoints = {
-  student: "/student/internships",
   company: "/company/internships",
   admin: "/uit/internship-supervision",
-};
-
-const emptyForm = {
-  title: "",
-  department: "",
-  companySupervisorName: "",
-  companySupervisorEmail: "",
-  objectives: "",
-  expectedTasks: "",
-  expectedSkills: "",
-  startDate: "",
-  endDate: "",
 };
 
 const dateFormatter = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium" });
@@ -77,21 +62,6 @@ function getError(error) {
 
 function statusOf(item) {
   return item?.plan?.status || "NOT_CREATED";
-}
-
-function planToForm(item) {
-  const plan = item?.plan;
-  return {
-    title: plan?.title || "",
-    department: plan?.department || "",
-    companySupervisorName: plan?.companySupervisorName || "",
-    companySupervisorEmail: plan?.companySupervisorEmail || "",
-    objectives: plan?.objectives || "",
-    expectedTasks: plan?.expectedTasks || "",
-    expectedSkills: plan?.expectedSkills || "",
-    startDate: plan?.startDate || item?.placement?.expectedStartDate || "",
-    endDate: plan?.endDate || "",
-  };
 }
 
 function ReviewModal({ mode, role, busy, error, onClose, onSubmit }) {
@@ -117,20 +87,7 @@ function ReviewModal({ mode, role, busy, error, onClose, onSubmit }) {
   );
 }
 
-function PlanFields({ item, form, setForm, editable }) {
-  const set = (field) => (event) => setForm((current) => ({ ...current, [field]: event.target.value }));
-  if (editable) return <div className="internship-plan-form">
-    <label className="full"><span>Tên kế hoạch / vị trí thực tập</span><input value={form.title} onChange={set("title")} maxLength={200} placeholder={item.placement.job.title} /></label>
-    <label><span>Bộ phận thực tập</span><input value={form.department} onChange={set("department")} maxLength={200} placeholder="Ví dụ: Phòng Phát triển phần mềm" /></label>
-    <label><span>Người hướng dẫn tại doanh nghiệp</span><input value={form.companySupervisorName} onChange={set("companySupervisorName")} maxLength={200} placeholder="Họ và tên" /></label>
-    <label className="full"><span>Email người hướng dẫn</span><input type="email" value={form.companySupervisorEmail} onChange={set("companySupervisorEmail")} maxLength={320} placeholder="supervisor@company.com" /></label>
-    <label><span>Ngày bắt đầu</span><input type="date" value={form.startDate} onChange={set("startDate")} /></label>
-    <label><span>Ngày kết thúc</span><input type="date" value={form.endDate} min={form.startDate || undefined} onChange={set("endDate")} /></label>
-    <label className="full"><span>Mục tiêu thực tập</span><textarea value={form.objectives} onChange={set("objectives")} maxLength={4000} placeholder="Kiến thức, năng lực và kết quả mong muốn đạt được..." /></label>
-    <label className="full"><span>Công việc dự kiến</span><textarea value={form.expectedTasks} onChange={set("expectedTasks")} maxLength={6000} placeholder="Các đầu việc chính, sản phẩm bàn giao và phạm vi tham gia..." /></label>
-    <label className="full"><span>Kỹ năng dự kiến phát triển</span><textarea value={form.expectedSkills} onChange={set("expectedSkills")} maxLength={4000} placeholder="Kỹ năng chuyên môn và kỹ năng làm việc..." /></label>
-  </div>;
-
+function PlanFields({ item }) {
   const plan = item.plan;
   if (!plan) return <EmptyHint icon={ClipboardText} title="Sinh viên chưa tạo kế hoạch" text="Nội dung sẽ xuất hiện tại đây sau khi sinh viên lưu bản nháp đầu tiên." />;
   return <div className="internship-plan-readonly">
@@ -160,7 +117,6 @@ export function InternshipPlanWorkspace({ role, targetPlacementId }) {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [reviewMode, setReviewMode] = useState("");
-  const [form, setForm] = useState(emptyForm);
   const [risk, setRisk] = useState(null);
   const [similarity, setSimilarity] = useState(null);
 
@@ -196,46 +152,11 @@ export function InternshipPlanWorkspace({ role, targetPlacementId }) {
   }, [role]);
   const riskOf = (placementId) => risk?.items?.find((item) => item.placementId === placementId);
   useEffect(() => { if (targetPlacementId) setSelectedId(targetPlacementId); }, [targetPlacementId]);
-  useEffect(() => { setForm(selected ? planToForm(selected) : emptyForm); setError(""); }, [selected?.placement.id, selected?.plan?.version]);
+  useEffect(() => { setError(""); }, [selected?.placement.id, selected?.plan?.version]);
 
   const replaceItem = (next) => {
     setItems((current) => current.map((item) => item.placement.id === next.placement.id ? next : item));
     setSelectedId(next.placement.id);
-  };
-
-  const save = async () => {
-    if (!selected || busy) return;
-    setBusy(true); setError(""); setMessage("");
-    try {
-      const response = await authorizedRequest(`/student/internships/${selected.placement.id}/plan`, {
-        method: "PUT",
-        body: JSON.stringify({ ...form, expectedVersion: selected.plan?.version || null }),
-      });
-      replaceItem(response.data);
-      setMessage("Đã lưu bản nháp kế hoạch thực tập.");
-    } catch (requestError) {
-      setError(getError(requestError));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const submit = async () => {
-    if (!selected?.plan || busy) return;
-    setBusy(true); setError(""); setMessage("");
-    try {
-      const response = await authorizedRequest(`/student/internships/${selected.placement.id}/plan/submit`, {
-        method: "POST",
-        headers: { "Idempotency-Key": crypto.randomUUID() },
-        body: JSON.stringify({ expectedVersion: selected.plan.version }),
-      });
-      replaceItem(response.data);
-      setMessage("Đã nộp kế hoạch đến bên phụ trách duyệt.");
-    } catch (requestError) {
-      setError(getError(requestError));
-    } finally {
-      setBusy(false);
-    }
   };
 
   const review = async (payload) => {
@@ -259,73 +180,28 @@ export function InternshipPlanWorkspace({ role, targetPlacementId }) {
     }
   };
 
-  const waitingCount = items.filter((item) => role === "company" ? statusOf(item) === "PENDING_COMPANY_REVIEW" : role === "admin" ? statusOf(item) === "PENDING_UIT_REVIEW" : ["NOT_CREATED", "DRAFT", "COMPANY_REVISION_REQUIRED", "UIT_REVISION_REQUIRED"].includes(statusOf(item))).length;
+  const waitingCount = items.filter((item) => role === "company" ? statusOf(item) === "PENDING_COMPANY_REVIEW" : statusOf(item) === "PENDING_UIT_REVIEW").length;
   const approvedCount = items.filter((item) => statusOf(item) === "APPROVED").length;
   const draftCount = items.filter((item) => ["NOT_CREATED", "DRAFT"].includes(statusOf(item))).length;
 
   if (loading) return <div className="portal-loading" role="status"><CircleNotch className="spin" />Đang tải kế hoạch thực tập...</div>;
   if (error && !items.length) return <Panel title="Kế hoạch thực tập"><div className="portal-error" role="alert"><Warning />{error}<button type="button" className="secondary-button small" onClick={() => void load()}>Thử lại</button></div></Panel>;
 
-  if (role === "student" && selected) {
-    const selectedPlanStatus = statusCopy[statusOf(selected)];
-    return <>
-      {message && <div className="toast" role="status"><CheckCircle weight="fill" />{message}</div>}
-      {error && <p className="review-error internship-page-error" role="alert"><Warning />{error}</p>}
-      <div className="student-internship-experience">
-        <section className="student-internship-profile" aria-label="Thông tin kỳ thực tập">
-          <span className="student-internship-avatar">{userInitials(selected.placement.student.fullName)}</span>
-          <div className="student-internship-profile-copy">
-            <h1>{selected.placement.student.fullName}</h1>
-            <p>{selected.placement.job.title}</p>
-            <small>{selected.placement.job.company.name}</small>
-          </div>
-          <div className="student-internship-profile-state">
-            <Status tone="success"><span className="student-active-dot" />Đang thực tập</Status>
-            <small>{selectedPlanStatus[0]}</small>
-          </div>
-        </section>
-
-        {items.length > 1 && <label className="student-placement-switcher">
-          <span>Kỳ thực tập</span>
-          <select value={selected.placement.id} onChange={(event) => setSelectedId(event.target.value)}>
-            {filteredItems.map((item) => <option key={item.placement.id} value={item.placement.id}>{item.placement.job.title} · {item.placement.job.company.name}</option>)}
-          </select>
-        </label>}
-
-        <WeeklyLogPanel key={selected.placement.id} role={role} placementId={selected.placement.id} />
-
-        <section className="student-plan-support" aria-labelledby="student-plan-heading">
-          <div className="student-plan-support-heading"><span>01</span><div><p>Kế hoạch thực tập</p><h2 id="student-plan-heading">Thông tin nền tảng cho hành trình của bạn</h2><small>Kế hoạch vẫn được giữ đầy đủ bên dưới nhật ký để bạn có thể cập nhật khi cần.</small></div></div>
-          <Panel title="Nội dung kế hoạch" action={<Status tone={selectedPlanStatus[1]}>{selectedPlanStatus[0]}</Status>} className="internship-detail-panel">
-            <div className="internship-heading"><span className="large-avatar small">{userInitials(selected.placement.student.fullName)}</span><div><h2>{selected.placement.student.fullName}</h2><p>{selected.placement.student.studentCode} · {selected.placement.job.title}</p><small>{selected.placement.job.company.name}</small></div>{selected.plan && <span className="version-label">Phiên bản {selected.plan.version} · Lần nộp {selected.plan.currentSubmissionNo}</span>}</div>
-            {selected.plan?.latestNote && ["COMPANY_REVISION_REQUIRED", "UIT_REVISION_REQUIRED"].includes(selected.plan.status) && <div className="internship-revision-note"><Warning /><div><strong>Nội dung cần chỉnh sửa</strong><p>{selected.plan.latestNote}</p></div></div>}
-            <PlanFields item={selected} form={form} setForm={setForm} editable={selected.availableActions.includes("SAVE")} />
-            {selected.availableActions.includes("SAVE") && <AiPlanReview key={selected.placement.id} placementId={selected.placement.id} form={form} />}
-            {error && <p className="form-error" role="alert"><Warning />{error}</p>}
-            <div className="review-actions internship-actions"><button type="button" className="secondary-button" disabled={busy} onClick={() => void load()}><ClockCounterClockwise />Làm mới</button>{selected.availableActions.includes("SAVE") && <button type="button" className="secondary-button" disabled={busy} onClick={() => void save()}>{busy ? <CircleNotch className="spin" /> : <PencilSimple />}Lưu bản nháp</button>}{selected.availableActions.includes("SUBMIT") && <button type="button" className="primary-button" disabled={busy || !selected.plan} onClick={() => void submit()}><PaperPlaneTilt />Nộp kế hoạch</button>}</div>
-          </Panel>
-          <PlanHistory history={selected.plan?.history} />
-        </section>
-      </div>
-      {reviewMode && <ReviewModal mode={reviewMode} role={role} busy={busy} error={error} onClose={() => { if (!busy) { setReviewMode(""); setError(""); } }} onSubmit={(payload) => void review(payload)} />}
-    </>;
-  }
-
   return <>
     {message && <div className="toast" role="status"><CheckCircle weight="fill" />{message}</div>}
-    <div className="metric-grid three internship-metrics"><MetricCard label="Tổng kỳ thực tập" value={items.length} helper="Placement thuộc phạm vi tài khoản" Icon={ClipboardText} /><MetricCard label={role === "student" ? "Cần bạn hoàn thiện" : "Đang chờ bạn duyệt"} value={waitingCount} helper="Ưu tiên xử lý trong hàng chờ" Icon={CalendarBlank} tone="amber" /><MetricCard label="Đã phê duyệt" value={approvedCount} helper={draftCount ? `${draftCount} kế hoạch chưa nộp` : "Không còn bản nháp tồn"} Icon={SealCheck} tone="green" /></div>
+    <div className="metric-grid three internship-metrics"><MetricCard label="Tổng kỳ thực tập" value={items.length} helper="Placement thuộc phạm vi tài khoản" Icon={ClipboardText} /><MetricCard label="Đang chờ bạn duyệt" value={waitingCount} helper="Ưu tiên xử lý trong hàng chờ" Icon={CalendarBlank} tone="amber" /><MetricCard label="Đã phê duyệt" value={approvedCount} helper={draftCount ? `${draftCount} kế hoạch chưa nộp` : "Không còn bản nháp tồn"} Icon={SealCheck} tone="green" /></div>
     {error && <p className="review-error internship-page-error" role="alert"><Warning />{error}</p>}
     {!items.length ? <Panel title="Kế hoạch thực tập"><EmptyHint icon={ClipboardText} title="Chưa có kỳ thực tập" text="Kế hoạch được mở sau khi UIT xác nhận sinh viên đã nhận việc." /></Panel> : <div className="internship-workspace">
-      <Panel title={role === "student" ? "Kỳ thực tập của tôi" : "Danh sách theo dõi"} action={<Status tone="info">{filteredItems.length} hồ sơ</Status>} className="internship-list-panel">
+      <Panel title="Danh sách theo dõi" action={<Status tone="info">{filteredItems.length} hồ sơ</Status>} className="internship-list-panel">
         <label className="internship-search"><MagnifyingGlass /><input aria-label="Tìm kỳ thực tập" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tìm sinh viên, vị trí, doanh nghiệp..." /></label>
-        <div className="internship-list">{filteredItems.map((item) => { const status = statusCopy[statusOf(item)]; return <button type="button" key={item.placement.id} className={selected?.placement.id === item.placement.id ? "selected" : ""} onClick={() => setSelectedId(item.placement.id)}><span className="candidate-initials">{userInitials(role === "student" ? item.placement.job.company.name : item.placement.student.fullName)}</span><span><strong>{role === "student" ? item.placement.job.title : item.placement.student.fullName}</strong><small>{role === "student" ? item.placement.job.company.name : `${item.placement.student.studentCode} · ${item.placement.job.title}`}</small></span><span className="internship-list-status"><Status tone={status[1]}>{status[0]}</Status>{role === "admin" && <RiskBadge assessment={riskOf(item.placement.id)} />}</span><ArrowRight /></button>; })}</div>
+        <div className="internship-list">{filteredItems.map((item) => { const status = statusCopy[statusOf(item)]; return <button type="button" key={item.placement.id} className={selected?.placement.id === item.placement.id ? "selected" : ""} onClick={() => setSelectedId(item.placement.id)}><span className="candidate-initials">{userInitials(item.placement.student.fullName)}</span><span><strong>{item.placement.student.fullName}</strong><small>{item.placement.student.studentCode} · {item.placement.job.title}</small></span><span className="internship-list-status"><Status tone={status[1]}>{status[0]}</Status>{role === "admin" && <RiskBadge assessment={riskOf(item.placement.id)} />}</span><ArrowRight /></button>; })}</div>
       </Panel>
       {selected && <div className="internship-detail-column">{role === "admin" && <RiskCard assessment={riskOf(selected.placement.id)} model={risk?.model} />}{role === "admin" && <LogSimilarityCard result={similarity} placementId={selected.placement.id} />}<Panel title="Nội dung kế hoạch" action={<Status tone={statusCopy[statusOf(selected)][1]}>{statusCopy[statusOf(selected)][0]}</Status>} className="internship-detail-panel">
         <div className="internship-heading"><span className="large-avatar small">{userInitials(selected.placement.student.fullName)}</span><div><h2>{selected.placement.student.fullName}</h2><p>{selected.placement.student.studentCode} · {selected.placement.job.title}</p><small>{selected.placement.job.company.name}</small></div>{selected.plan && <span className="version-label">Phiên bản {selected.plan.version} · Lần nộp {selected.plan.currentSubmissionNo}</span>}</div>
         {selected.plan?.latestNote && ["COMPANY_REVISION_REQUIRED", "UIT_REVISION_REQUIRED"].includes(selected.plan.status) && <div className="internship-revision-note"><Warning /><div><strong>Nội dung cần chỉnh sửa</strong><p>{selected.plan.latestNote}</p></div></div>}
-        <PlanFields item={selected} form={form} setForm={setForm} editable={role === "student" && selected.availableActions.includes("SAVE")} />
+        <PlanFields item={selected} />
         {error && <p className="form-error" role="alert"><Warning />{error}</p>}
-        <div className="review-actions internship-actions"><button type="button" className="secondary-button" disabled={busy} onClick={() => void load()}><ClockCounterClockwise />Làm mới</button>{role === "student" && selected.availableActions.includes("SAVE") && <button type="button" className="secondary-button" disabled={busy} onClick={() => void save()}>{busy ? <CircleNotch className="spin" /> : <PencilSimple />}Lưu bản nháp</button>}{role === "student" && selected.availableActions.includes("SUBMIT") && <button type="button" className="primary-button" disabled={busy || !selected.plan} onClick={() => void submit()}><PaperPlaneTilt />Nộp kế hoạch</button>}{selected.availableActions.includes("REQUEST_REVISION") && <button type="button" className="secondary-button danger-text" disabled={busy} onClick={() => { setError(""); setReviewMode("revision"); }}><PencilSimple />Yêu cầu sửa</button>}{(selected.availableActions.includes("CONFIRM") || selected.availableActions.includes("APPROVE")) && <button type="button" className="primary-button" disabled={busy} onClick={() => { setError(""); setReviewMode("approve"); }}><SealCheck />{role === "admin" ? "Phê duyệt" : "Xác nhận"}</button>}</div>
+        <div className="review-actions internship-actions"><button type="button" className="secondary-button" disabled={busy} onClick={() => void load()}><ClockCounterClockwise />Làm mới</button>{selected.availableActions.includes("REQUEST_REVISION") && <button type="button" className="secondary-button danger-text" disabled={busy} onClick={() => { setError(""); setReviewMode("revision"); }}><PencilSimple />Yêu cầu sửa</button>}{(selected.availableActions.includes("CONFIRM") || selected.availableActions.includes("APPROVE")) && <button type="button" className="primary-button" disabled={busy} onClick={() => { setError(""); setReviewMode("approve"); }}><SealCheck />{role === "admin" ? "Phê duyệt" : "Xác nhận"}</button>}</div>
       </Panel><WeeklyLogPanel key={selected.placement.id} role={role} placementId={selected.placement.id} /><PlanHistory history={selected.plan?.history} /></div>}
     </div>}
     {reviewMode && <ReviewModal mode={reviewMode} role={role} busy={busy} error={error} onClose={() => { if (!busy) { setReviewMode(""); setError(""); } }} onSubmit={(payload) => void review(payload)} />}

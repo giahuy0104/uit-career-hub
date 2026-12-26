@@ -8,6 +8,11 @@ async function openWeek(page, weekNumber) {
   await week.click();
 }
 
+async function openStudentWeek(page, weekNumber) {
+  await page.getByRole("tab", { name: "Nhật ký tuần" }).click();
+  await page.locator(".internship-weeks li button").filter({ hasText: `Tuần ${weekNumber}` }).click();
+}
+
 test("@full nhật ký thực tập tuần qua đủ ba vai trò", async ({ page }) => {
   await test.step("UIT thấy hàng đợi quá hạn và số liệu toàn trường", async () => {
     await login(page, accounts.admin);
@@ -22,19 +27,19 @@ test("@full nhật ký thực tập tuần qua đủ ba vai trò", async ({ page
     await logout(page);
     await login(page, accounts.student);
     await openStudentInternships(page);
-    await openWeek(page, 2);
-    await page.getByLabel("Kết quả đạt được *").fill("Hoàn thành API, bộ kiểm thử đơn vị và tài liệu mô tả endpoint.");
-    await page.getByLabel("Kế hoạch tuần tiếp theo *").fill("Tích hợp API vào luồng chính và bổ sung kiểm thử tích hợp.");
+    await openStudentWeek(page, 2);
+    await page.getByLabel("Kết quả đạt được").fill("Hoàn thành API, bộ kiểm thử đơn vị và tài liệu mô tả endpoint.");
+    await page.getByLabel("Kế hoạch tuần sau").fill("Tích hợp API vào luồng chính và bổ sung kiểm thử tích hợp.");
 
     let response = waitForApi(page, "PUT", "/student/internships/");
-    await page.getByRole("button", { name: "Lưu nhật ký" }).click();
+    await page.getByRole("button", { name: "Lưu nháp" }).click();
     expect((await response).status()).toBe(200);
     await expect(page.getByText("Đã lưu nhật ký tuần 2.")).toBeVisible();
 
     response = waitForApi(page, "POST", "/submit");
     await page.getByRole("button", { name: "Nộp nhật ký" }).click();
     expect((await response).status()).toBe(200);
-    await expect(page.locator(".weekly-log-detail")).toContainText("Chờ doanh nghiệp");
+    await expect(page.locator(".internship-log")).toContainText("Chờ doanh nghiệp");
   });
 
   await test.step("Doanh nghiệp yêu cầu chỉnh sửa", async () => {
@@ -56,11 +61,11 @@ test("@full nhật ký thực tập tuần qua đủ ba vai trò", async ({ page
     await logout(page);
     await login(page, accounts.student);
     await openStudentInternships(page);
-    await openWeek(page, 2);
+    await openStudentWeek(page, 2);
     await expect(page.getByText("Vui lòng bổ sung kết quả kiểm thử và sản phẩm đã bàn giao trong tuần.").first()).toBeVisible();
-    await page.getByLabel("Kết quả đạt được *").fill("Hoàn thành 18 ca kiểm thử; bàn giao mã nguồn, báo cáo coverage và tài liệu endpoint cho mentor.");
+    await page.getByLabel("Kết quả đạt được").fill("Hoàn thành 18 ca kiểm thử; bàn giao mã nguồn, báo cáo coverage và tài liệu endpoint cho mentor.");
     let response = waitForApi(page, "PUT", "/student/internships/");
-    await page.getByRole("button", { name: "Lưu nhật ký" }).click();
+    await page.getByRole("button", { name: "Lưu nháp" }).click();
     expect((await response).status()).toBe(200);
     response = waitForApi(page, "POST", "/submit");
     await page.getByRole("button", { name: "Nộp nhật ký" }).click();
