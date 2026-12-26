@@ -1,19 +1,7 @@
-import { lazy, Suspense, useState } from "react";
-import {
-  ArrowRight,
-  Buildings,
-  EnvelopeSimple,
-  Eye,
-  EyeSlash,
-  GraduationCap,
-  LockKey,
-  SealCheck,
-  ShieldCheck,
-  SpinnerGap,
-  UserCircle,
-} from "@phosphor-icons/react";
+import { useState } from "react";
+import { Buildings, Eye, EyeSlash, GraduationCap, SealCheck, ShieldCheck, SpinnerGap } from "@phosphor-icons/react";
 
-const KineticOrbit3D = lazy(() => import("./KineticOrbit3D.jsx").then((module) => ({ default: module.KineticOrbit3D })));
+import "./login.css";
 
 const demoAccounts = [
   { label: "Sinh viên", icon: GraduationCap, email: "20521067@student.uit.edu.vn", password: "Student@12345" },
@@ -73,44 +61,49 @@ export function LoginScreen({ onLogin, onRegister }) {
     setError("");
   };
 
+  const registering = mode === "register";
+  const errorMessage = error && <div className="auth-error" role="alert">{error}</div>;
+
   return (
-    <main className="login-screen">
-      <section className="login-story" aria-label="Hành trình học tập và nghề nghiệp tại UIT">
-        <div className="login-brand">
+    <main className="auth-screen">
+      <section className="auth-intro">
+        <div className="auth-brand">
           <img src="/images/uit-mark-official.png" alt="Logo Trường Đại học Công nghệ Thông tin" />
-          <div><strong>UIT Career Hub</strong><small>Kết nối tri thức · Dẫn lối sự nghiệp</small></div>
+          <div><strong>UIT Career Hub</strong><span>Trường Đại học Công nghệ Thông tin</span></div>
         </div>
-        <div className="login-journey-stage">
-          <img
-            className="login-journey-art"
-            src="/images/login-career-journey-v1.png"
-            alt="Sinh viên UIT học tập trên hành trình dẫn đến cơ hội nghề nghiệp"
-            fetchPriority="high"
-          />
-          <div className="login-orbit-slot"><Suspense fallback={null}><KineticOrbit3D /></Suspense></div>
+        <div className="auth-art">
+          <p>Việc làm và thực tập cho sinh viên UIT</p>
+          <img src="/images/login-career-journey.webp" width="1050" height="990" alt="" loading="lazy" />
         </div>
       </section>
 
-      <section className="login-panel">
-        <form className={`login-card ${mode === "register" ? "register-card" : ""}`} onSubmit={submit}>
-          <div className="login-card-heading"><p className="eyebrow">CỔNG VIỆC LÀM VÀ THỰC TẬP UIT</p><h2>{mode === "register" ? "Tạo tài khoản sinh viên" : "Chào mừng bạn trở lại"}</h2><p>{mode === "register" ? "Đăng ký bằng email sinh viên UIT để bắt đầu sử dụng hệ thống." : "Tiếp tục hành trình học tập và nghề nghiệp của bạn."}</p></div>
-          {mode === "register" && <>
-            <div className="login-field"><label htmlFor="register-name">Họ và tên</label><div><UserCircle size={20} /><input id="register-name" value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Nguyễn Văn An" autoComplete="name" minLength={2} maxLength={120} required /></div></div>
-            <div className="login-field"><label htmlFor="register-student-code">Mã số sinh viên</label><div><GraduationCap size={20} /><input id="register-student-code" inputMode="numeric" pattern="[0-9]{8,12}" value={studentCode} onChange={(event) => setStudentCode(event.target.value.replace(/\D/g, ""))} placeholder="20521067" autoComplete="off" required /></div></div>
+      <section className="auth-panel">
+        <form key={mode} className="auth-form" onSubmit={submit}>
+          <div className="auth-heading"><h1>{registering ? "Đăng ký sinh viên" : "Đăng nhập"}</h1><p>{registering ? "Dùng email sinh viên UIT của bạn." : "Dành cho sinh viên, doanh nghiệp và bộ phận UIT."}</p></div>
+          {!registering && errorMessage}
+          {registering && <>
+            <div className="auth-field"><label htmlFor="register-name">Họ và tên</label><input id="register-name" value={fullName} onChange={(event) => setFullName(event.target.value)} autoComplete="name" minLength={2} maxLength={120} required /></div>
+            <div className="auth-field"><label htmlFor="register-student-code">Mã số sinh viên</label><input id="register-student-code" inputMode="numeric" pattern="[0-9]{8,12}" title="Mã số sinh viên gồm 8 đến 12 chữ số" value={studentCode} onChange={(event) => setStudentCode(event.target.value.replace(/\D/g, ""))} autoComplete="off" required /></div>
           </>}
-          <div className="login-field"><label htmlFor="login-email">Email</label><div><EnvelopeSimple size={20} /><input id="login-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder={mode === "register" ? "mssv@student.uit.edu.vn" : "you@uit.edu.vn"} autoComplete="username" required /></div></div>
-          <div className="login-field"><label htmlFor="login-password">Mật khẩu</label><div><LockKey size={20} /><input id="login-password" type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={mode === "register" ? "Tối thiểu 8 ký tự" : "Nhập mật khẩu"} autoComplete={mode === "register" ? "new-password" : "current-password"} minLength={mode === "register" ? 8 : undefined} required /><button className="login-password-toggle" type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"} aria-pressed={showPassword}>{showPassword ? <EyeSlash size={20} /> : <Eye size={20} />}</button></div></div>
-          {mode === "register" && <>
-            <div className="login-field"><label htmlFor="register-password-confirmation">Xác nhận mật khẩu</label><div><LockKey size={20} /><input id="register-password-confirmation" type={showPassword ? "text" : "password"} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Nhập lại mật khẩu" autoComplete="new-password" minLength={8} required /></div></div>
-            <label className="registration-terms"><input type="checkbox" checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} required /><span>Tôi đồng ý sử dụng thông tin đã nhập để tạo hồ sơ sinh viên trên UIT Career Hub.</span></label>
+          <div className="auth-field"><label htmlFor="login-email">{registering ? "Email sinh viên" : "Email"}</label><input id="login-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="username" required /></div>
+          <div className="auth-field">
+            <label htmlFor="login-password">Mật khẩu</label>
+            <div className="auth-password"><input id="login-password" type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={registering ? "new-password" : "current-password"} minLength={registering ? 8 : undefined} aria-describedby={registering ? "register-password-hint" : undefined} required /><button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"} aria-pressed={showPassword}>{showPassword ? <EyeSlash size={20} /> : <Eye size={20} />}</button></div>
+            {registering && <small id="register-password-hint">Ít nhất 8 ký tự, có chữ hoa, chữ thường và chữ số.</small>}
+          </div>
+          {registering && <>
+            <div className="auth-field"><label htmlFor="register-password-confirmation">Nhập lại mật khẩu</label><input id="register-password-confirmation" type={showPassword ? "text" : "password"} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" minLength={8} required /></div>
+            <label className="auth-terms"><input type="checkbox" checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} required /><span>Tôi đồng ý dùng thông tin trên để tạo hồ sơ sinh viên trên UIT Career Hub.</span></label>
+            {errorMessage}
           </>}
-          {error && <div className="login-error" role="alert">{error}</div>}
-          <button className="primary-button login-submit" type="submit" disabled={submitting}>{submitting ? <><SpinnerGap className="spin" size={20} />Đang xử lý</> : <>{mode === "register" ? "Đăng ký" : "Đăng nhập"}<ArrowRight size={19} /></>}</button>
+          <button className="auth-submit" type="submit" disabled={submitting}>{submitting ? <><SpinnerGap className="spin" size={20} />Đang xử lý</> : registering ? "Tạo tài khoản" : "Đăng nhập"}</button>
 
-          <p className="auth-mode-switch">{mode === "register" ? "Đã có tài khoản?" : "Chưa có tài khoản?"}<button type="button" onClick={switchMode}>{mode === "register" ? "Đăng nhập" : "Đăng ký sinh viên"}</button></p>
+          <div className="auth-foot">
+            <p>{registering ? "Đã có tài khoản?" : "Sinh viên chưa có tài khoản?"}<button type="button" onClick={switchMode}>{registering ? "Đăng nhập" : "Đăng ký"}</button></p>
+            {!registering && <small>Doanh nghiệp nhận tài khoản từ UIT.</small>}
+          </div>
 
-          {mode === "login" && showDemoAccounts && <div className="demo-accounts"><div><span>Tài khoản demo</span><small>Chọn vai trò để tự điền thông tin đăng nhập.</small></div><div>{demoAccounts.map((account) => { const Icon = account.icon; return <button type="button" key={account.label} onClick={() => selectDemo(account)}><Icon size={18} /><span><strong>{account.label}</strong><small>{account.email}</small></span></button>; })}</div></div>}
-          <p className="login-privacy"><ShieldCheck size={18} />{mode === "register" ? "Mật khẩu được mã hóa trước khi lưu; tài khoản mới chỉ nhận quyền sinh viên." : "Refresh token được bảo vệ trong cookie HttpOnly; mật khẩu không được lưu trên trình duyệt."}</p>
+          {!registering && showDemoAccounts && <div className="auth-demo" role="group" aria-label="Tài khoản demo"><span>Tài khoản demo (chỉ hiện trên máy phát triển)</span>{demoAccounts.map((account) => { const Icon = account.icon; return <button type="button" key={account.label} onClick={() => selectDemo(account)}><Icon size={18} />{account.label}</button>; })}</div>}
         </form>
       </section>
     </main>

@@ -28,7 +28,7 @@ export const accounts = {
 
 export async function login(page, account, { useDemoButton = false, dashboardPath = null } = {}) {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Chào mừng bạn trở lại" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
 
   if (useDemoButton && account.demoLabel) {
     await page.getByRole("button", { name: new RegExp(`^${account.demoLabel}\\b`) }).click();
@@ -56,7 +56,7 @@ export async function logout(page) {
   );
   await page.getByRole("button", { name: "Đăng xuất", exact: true }).first().click();
   expect((await logoutResponse).status()).toBe(204);
-  await expect(page.getByRole("heading", { name: "Chào mừng bạn trở lại" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
 }
 
 export async function apiLogin(request, account) {
