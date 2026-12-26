@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
-  BookOpenText,
   Briefcase,
   Buildings,
   CalendarBlank,
@@ -9,7 +8,6 @@ import {
   Check,
   CheckCircle,
   ClipboardText,
-  Clock,
   CircleNotch,
   DotsThree,
   DownloadSimple,
@@ -26,7 +24,6 @@ import {
   Plus,
   SealCheck,
   ShieldCheck,
-  User,
   UserCheck,
   UserPlus,
   Users,
@@ -42,6 +39,7 @@ import {
 import { NotificationInbox } from "./notifications/NotificationInbox.jsx";
 import { InternshipPlanWorkspace } from "./internships/InternshipPlanWorkspace.jsx";
 import { InternshipScreen } from "./student/InternshipScreen.jsx";
+import { InterviewsScreen } from "./student/InterviewsScreen.jsx";
 import { AdminReports } from "./reports/AdminReports.jsx";
 import { AiSettingsPanel } from "./internships/AiAssistant.jsx";
 import { ApplicantFitBadge, ApplicantFitNote, ApplicantFitToggle, useApplicantRanking } from "./company/ApplicantFit.jsx";
@@ -146,7 +144,7 @@ export function StudentExtraScreen({ route, navigate, navigationPayload, user, o
     dashboard: ["Tổng quan", "Thông tin quan trọng và bước tiếp theo trong hành trình nghề nghiệp của bạn."],
     companies: ["Doanh nghiệp đối tác", "Khám phá các doanh nghiệp đã được UIT xác thực và đang hợp tác tuyển dụng."],
     profile: ["Hồ sơ & CV", "CV, giấy tờ và kỹ năng bạn dùng khi ứng tuyển."],
-    interviews: ["Lịch phỏng vấn", "Theo dõi lịch hẹn, hình thức và kết quả phỏng vấn của bạn."],
+    interviews: ["Lịch phỏng vấn", "Xác nhận lịch hẹn, xem giờ, địa điểm và kết quả."],
     internships: ["Quá trình thực tập", "Nhật ký hằng tuần và kế hoạch thực tập của bạn."],
     notifications: ["Thông báo", "Các cập nhật từ UIT, doanh nghiệp và hệ thống."],
   };
@@ -156,7 +154,7 @@ export function StudentExtraScreen({ route, navigate, navigationPayload, user, o
       {route === "dashboard" && <LiveStudentDashboard navigate={navigate} user={user} />}
       {route === "companies" && <CompaniesScreen navigate={navigate} />}
       {route === "profile" && <ProfileScreen />}
-      {route === "interviews" && <LiveInterviewsScreen />}
+      {route === "interviews" && <InterviewsScreen navigate={navigate} />}
       {route === "internships" && <InternshipScreen notification={navigationPayload?.notification} navigate={navigate} />}
       {route === "notifications" && <StudentNotifications navigate={navigate} />}
     </WorkspaceShell>
@@ -238,7 +236,6 @@ const interviewStatusCopy = {
   COMPLETED: ["Đã hoàn tất", "neutral"],
   NO_SHOW: ["Vắng mặt", "urgent"],
 };
-const interviewModeCopy = { ONLINE: "Trực tuyến", ONSITE: "Tại văn phòng", PHONE: "Điện thoại" };
 
 function interviewTiming(value) {
   const date = new Date(value);
@@ -258,74 +255,6 @@ function interviewPlace(interview) {
   if (interview.mode === "ONLINE") return interview.meetingUrl ? "Liên kết họp trực tuyến" : "Trực tuyến";
   if (interview.mode === "PHONE") return "Phỏng vấn qua điện thoại";
   return interview.location || "Doanh nghiệp sẽ cập nhật địa điểm";
-}
-
-function InterviewCancelModal({ interview, busy, error, onClose, onSubmit }) {
-  const [note, setNote] = useState("");
-  return <div className="modal-backdrop" onMouseDown={onClose}><div className="modal portal-modal" role="dialog" aria-modal="true" onMouseDown={event => event.stopPropagation()}><button className="modal-close" aria-label="Đóng" onClick={onClose} disabled={busy}><X /></button><span className="modal-icon danger"><Warning /></span><h2>Hủy tham gia phỏng vấn</h2><p>Đơn ứng tuyển <strong>{interview.job.title}</strong> sẽ được chuyển sang trạng thái đã rút. Lý do được gửi đến doanh nghiệp và lưu trong lịch sử.</p><div className="modal-form"><label><span>Lý do hủy *</span><textarea autoFocus value={note} onChange={event => setNote(event.target.value)} maxLength={2000} placeholder="Ví dụ: Tôi đã nhận một cơ hội khác và không thể tham gia lịch phỏng vấn này." /></label></div>{error && <p className="form-error" role="alert"><Warning />{error}</p>}<div className="modal-actions"><button className="secondary-button" onClick={onClose} disabled={busy}>Quay lại</button><button className="primary-button danger-fill" disabled={busy || note.trim().length < 5} onClick={() => onSubmit(note.trim())}>{busy ? <><CircleNotch className="spin" />Đang xử lý</> : "Xác nhận hủy"}</button></div></div></div>;
-}
-
-function LiveInterviewsScreen() {
-  const { authorizedRequest } = useAuth();
-  const [interviews, setInterviews] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
-  const [busyId, setBusyId] = useState("");
-  const [cancelTarget, setCancelTarget] = useState(null);
-  const [refreshKey, setRefreshKey] = useState(0);
-
-  useEffect(() => {
-    let ignore = false;
-    setLoading(true);
-    setError("");
-    authorizedRequest("/students/me/interviews?page=1&pageSize=100&scope=all")
-      .then(response => { if (!ignore) setInterviews(response.data); })
-      .catch(requestError => { if (!ignore) setError(getApiError(requestError)); })
-      .finally(() => { if (!ignore) setLoading(false); });
-    return () => { ignore = true; };
-  }, [authorizedRequest, refreshKey]);
-
-  const upcoming = interviews.filter(isUpcomingInterview);
-  const history = interviews.filter(interview => !isUpcomingInterview(interview));
-
-  const confirm = async interview => {
-    setBusyId(interview.id);
-    setError("");
-    setMessage("");
-    try {
-      const response = await authorizedRequest(`/students/me/interviews/${interview.id}/confirm`, { method: "POST" });
-      setInterviews(items => items.map(item => item.id === interview.id ? response.data : item));
-      setMessage("Đã xác nhận tham gia phỏng vấn. Doanh nghiệp đã nhận được thông báo.");
-    } catch (requestError) {
-      setError(getApiError(requestError));
-    } finally {
-      setBusyId("");
-    }
-  };
-
-  const cancel = async note => {
-    const interview = cancelTarget;
-    setBusyId(interview.id);
-    setError("");
-    try {
-      await authorizedRequest(`/applications/${interview.applicationId}/cancel-interview`, {
-        method: "POST",
-        headers: { "Idempotency-Key": crypto.randomUUID() },
-        body: JSON.stringify({ reasonCode: "STUDENT_CANCELLED_INTERVIEW", note }),
-      });
-      setCancelTarget(null);
-      setMessage("Đã hủy tham gia và ghi nhận lý do trong lịch sử đơn ứng tuyển.");
-      setRefreshKey(value => value + 1);
-    } catch (requestError) {
-      setError(getApiError(requestError));
-    } finally {
-      setBusyId("");
-    }
-  };
-
-  if (loading) return <div className="portal-loading" role="status"><CircleNotch className="spin" />Đang tải lịch phỏng vấn...</div>;
-  return <><>{message && <div className="toast" role="status"><CheckCircle weight="fill" />{message}</div>}</>{error && !cancelTarget && <p className="review-error" role="alert"><Warning />{error}</p>}<div className="portal-two-column wide-left"><div><Panel title={`Sắp tới (${upcoming.length})`}><div className="live-interview-list">{upcoming.length === 0 ? <EmptyHint icon={CalendarBlank} title="Chưa có lịch sắp tới" text="Lời mời mới từ doanh nghiệp sẽ xuất hiện tại đây." /> : upcoming.map(interview => { const timing = interviewTiming(interview.scheduledAt); const status = interviewStatusCopy[interview.status] || [interview.status, "neutral"]; const busy = busyId === interview.id; return <article className="interview-card" key={interview.id}><div className="calendar-tile"><strong>{timing.day}</strong><small>{timing.month}</small></div><div className="interview-main"><Status tone={status[1]}>{status[0]}</Status><h2>Phỏng vấn {interview.job.title}</h2><p>{interview.job.company.name} · {interviewModeCopy[interview.mode] || interview.mode}</p><div><span><Clock size={18} />{timing.time} · {timing.date}</span><span><MapPin size={18} />{interviewPlace(interview)}</span><span><User size={18} />{interview.interviewerName || "Nhà tuyển dụng"}</span></div></div><div className="interview-actions">{interview.status === "PENDING_STUDENT_CONFIRMATION" ? <button className="primary-button" disabled={busy} onClick={() => void confirm(interview)}>{busy ? <CircleNotch className="spin" /> : <Check size={17} />}Xác nhận tham gia</button> : interview.meetingUrl ? <a className="primary-button" href={interview.meetingUrl} target="_blank" rel="noreferrer"><ArrowRight size={17} />Mở liên kết họp</a> : <button className="primary-button" disabled><Check size={17} />Đã xác nhận</button>}<button className="secondary-button" disabled={busy} onClick={() => { setError(""); setCancelTarget(interview); }}>Không thể tham gia</button></div></article>; })}</div></Panel><Panel title="Lịch sử phỏng vấn"><div className="simple-table interview-history"><div className="table-head"><span>Vị trí</span><span>Doanh nghiệp</span><span>Ngày phỏng vấn</span><span>Kết quả</span></div>{history.length === 0 ? <EmptyHint icon={CalendarCheck} title="Chưa có lịch sử" text="Các lịch đã hoàn tất hoặc bị hủy sẽ được lưu tại đây." /> : history.map(interview => { const result = interview.recruitmentResult?.outcome === "PASS" ? ["Đạt", "success"] : interview.recruitmentResult?.outcome === "FAIL" ? ["Không đạt", "neutral"] : interview.status === "CANCELLED" ? ["Đã hủy", "urgent"] : [interviewStatusCopy[interview.status]?.[0] || "Chờ kết quả", "neutral"]; return <div key={interview.id}><strong>{interview.job.title}</strong><span>{interview.job.company.name}</span><span>{interviewTiming(interview.scheduledAt).date}</span><Status tone={result[1]}>{result[0]}</Status></div>; })}</div></Panel></div><Panel title="Chuẩn bị phỏng vấn"><div className="preparation-list"><div><span>1</span><strong>Kiểm tra thiết bị, đường truyền hoặc tuyến đường đến địa điểm</strong></div><div><span>2</span><strong>Đọc lại mô tả công việc và chuẩn bị dự án nổi bật để trình bày</strong></div><div><span>3</span><strong>Tham gia trước giờ hẹn 10 phút và dùng đúng email UIT</strong></div></div><button className="secondary-button full"><BookOpenText size={17} />Xem hướng dẫn từ UIT</button></Panel></div>{cancelTarget && <InterviewCancelModal interview={cancelTarget} busy={busyId === cancelTarget.id} error={error} onClose={() => { if (!busyId) { setCancelTarget(null); setError(""); } }} onSubmit={note => void cancel(note)} />}</>;
 }
 
 function StudentNotifications({ navigate }) {

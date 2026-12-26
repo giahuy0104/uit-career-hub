@@ -97,6 +97,21 @@ export function WithdrawDialog({ application, interview = false, onClose, onDone
   </Dialog>;
 }
 
+export function InterviewCancelDialog({ interview, onClose, onDone }) {
+  const [note, setNote] = useState("");
+  const { job, applicationId } = interview;
+  const { busy, error, send } = useCommand({ id: applicationId }, onDone);
+
+  return <Dialog title="Không thể tham gia?" busy={busy} onClose={onClose}>
+    <p>Hủy buổi phỏng vấn cũng sẽ <strong>rút đơn {job.title}</strong> tại {job.company.name}. Bạn không lấy lại được buổi hẹn này.</p>
+    <label><span>Lý do</span><textarea rows={4} maxLength={2000} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Vài chữ để doanh nghiệp nắm được" /></label>
+    <DialogError>{error}</DialogError>
+    <small>Lý do được gửi đến doanh nghiệp và lưu trong lịch sử đơn.</small>
+    <DialogActions danger busy={busy} disabled={note.trim().length < minimumNote} cancel="Giữ lịch hẹn" confirm="Hủy và rút đơn" onCancel={onClose}
+      onConfirm={() => void send("cancel-interview", { reasonCode: "STUDENT_CANCELLED_INTERVIEW", note: note.trim() }, "Đã hủy buổi phỏng vấn, rút đơn và báo cho doanh nghiệp.")} />
+  </Dialog>;
+}
+
 export function OfferDialog({ application, decline = false, onClose, onDone }) {
   const [note, setNote] = useState("");
   const { busy, error, send } = useCommand(application, onDone);

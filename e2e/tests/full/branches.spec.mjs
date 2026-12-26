@@ -134,6 +134,13 @@ test("@full Student hủy tham gia phỏng vấn", async ({ page, request }) => 
   expect(scheduleResponse.status()).toBe(201);
 
   await login(page, accounts.studentAuxiliary);
+  await page.getByRole("button", { name: "Lịch phỏng vấn", exact: true }).first().click();
+  const interview = page.locator(".interview").filter({ hasText: dataJob });
+  const confirmResponse = waitForApi(page, "POST", "/confirm");
+  await interview.getByRole("button", { name: "Xác nhận tham gia" }).click();
+  expect((await confirmResponse).status()).toBe(200);
+  await expect(interview.getByText("Đã xác nhận")).toBeVisible();
+
   await page.getByRole("button", { name: "Đơn ứng tuyển", exact: true }).first().click();
   await selectApplication(page, dataJob);
   await page.getByRole("button", { name: "Hủy tham gia", exact: true }).click();
