@@ -40,6 +40,7 @@ import { InternshipPlanWorkspace } from "./internships/InternshipPlanWorkspace.j
 import { CompaniesScreen } from "./student/CompaniesScreen.jsx";
 import { InternshipScreen } from "./student/InternshipScreen.jsx";
 import { InterviewsScreen } from "./student/InterviewsScreen.jsx";
+import { NotificationsScreen } from "./student/NotificationsScreen.jsx";
 import { AdminReports } from "./reports/AdminReports.jsx";
 import { AiSettingsPanel } from "./internships/AiAssistant.jsx";
 import { ApplicantFitBadge, ApplicantFitNote, ApplicantFitToggle, useApplicantRanking } from "./company/ApplicantFit.jsx";
@@ -146,7 +147,7 @@ export function StudentExtraScreen({ route, navigate, navigationPayload, user, o
     profile: ["Hồ sơ & CV", "CV, giấy tờ và kỹ năng bạn dùng khi ứng tuyển."],
     interviews: ["Lịch phỏng vấn", "Xác nhận lịch hẹn, xem giờ, địa điểm và kết quả."],
     internships: ["Quá trình thực tập", "Nhật ký hằng tuần và kế hoạch thực tập của bạn."],
-    notifications: ["Thông báo", "Các cập nhật từ UIT, doanh nghiệp và hệ thống."],
+    notifications: ["Thông báo", "Cập nhật từ UIT và doanh nghiệp về hồ sơ, đơn và thực tập của bạn."],
   };
   const [title, description] = titles[route] || titles.dashboard;
   return (
@@ -156,7 +157,7 @@ export function StudentExtraScreen({ route, navigate, navigationPayload, user, o
       {route === "profile" && <ProfileScreen />}
       {route === "interviews" && <InterviewsScreen navigate={navigate} />}
       {route === "internships" && <InternshipScreen notification={navigationPayload?.notification} navigate={navigate} />}
-      {route === "notifications" && <StudentNotifications navigate={navigate} />}
+      {route === "notifications" && <NotificationsScreen navigate={navigate} />}
     </WorkspaceShell>
   );
 }
@@ -202,10 +203,6 @@ function interviewPlace(interview) {
   if (interview.mode === "ONLINE") return interview.meetingUrl ? "Liên kết họp trực tuyến" : "Trực tuyến";
   if (interview.mode === "PHONE") return "Phỏng vấn qua điện thoại";
   return interview.location || "Doanh nghiệp sẽ cập nhật địa điểm";
-}
-
-function StudentNotifications({ navigate }) {
-  return <NotificationInbox role="student" onOpen={(notification, destination) => navigate(destination, { notification })} />;
 }
 
 export function AdminPortal({ route, navigate, navigationPayload, user, onLogout }) {

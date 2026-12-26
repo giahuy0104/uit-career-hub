@@ -1,0 +1,37 @@
+/* Student "Thông báo". Cards come from jobs.css. */
+.notices { gap: 16px; }
+.notices__bar { margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; }
+.notices__bar > div { display: flex; gap: 8px; }
+.notices__bar .secondary-button { gap: 8px; }
+.notices__bar .secondary-button[aria-pressed="true"] { border-color: var(--navy); background: var(--blue-50); color: var(--navy); }
+.notices .jobs-card > h2 { padding: 14px 24px; font-size: 16px; }
+.notices > .empty-state .secondary-button { margin-top: 14px; }
+
+.notice { width: 100%; padding: 16px 24px; display: flex; align-items: flex-start; gap: 16px; border: 0; background: transparent; color: #14233b; text-align: left; }
+.notice.unread { background: #f7fafe; }
+.notice:hover { background: var(--blue-50); }
+.notice:focus-visible { outline-offset: -3px !important; }
+.notice__icon { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; background: var(--blue-50); color: var(--navy); }
+.notice:hover .notice__icon:not(.attention) { background: #fff; }
+.notice__icon.attention { background: #fff3de; color: #8a4b00; }
+.notice__main { flex: 1; min-width: 0; }
+.notice__main > * { display: block; overflow-wrap: anywhere; }
+.notice__main strong { font-size: 15px; font-weight: 500; line-height: 1.5; }
+.notice.unread strong { font-weight: 600; }
+.notice__main span { color: #3c4b61; font-size: 14px; line-height: 1.55; }
+.notice__main time { margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.notice__new { flex: none; align-self: center; display: inline-flex; align-items: center; gap: 6px; color: var(--navy); font-size: 13px; font-weight: 600; }
+.notice__new::before { width: 8px; height: 8px; border-radius: 50%; background: currentColor; content: ""; }
+.notice__arrow { flex: none; align-self: center; color: var(--muted); }
+
+.notices__pages { display: flex; align-items: center; justify-content: center; gap: 16px; color: var(--muted); font-size: 14px; }
+
+@media (max-width: 620px) {
+  .notices__bar > *, .notices__bar > div > * { flex: 1 1 100%; }
+  .notices__bar > div > * { flex: 1; }
+  .notices .jobs-card > h2 { padding: 14px 16px; }
+  .notice { position: relative; padding: 14px 16px; gap: 12px; }
+  .notice__arrow { display: none; }
+  .notice__new { position: absolute; right: 16px; bottom: 14px; }
+  .notices__pages { justify-content: space-between; }
+}
