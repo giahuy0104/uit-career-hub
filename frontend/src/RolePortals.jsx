@@ -11,7 +11,6 @@ import {
   ClipboardText,
   Clock,
   CircleNotch,
-  Database,
   DotsThree,
   DownloadSimple,
   Eye,
@@ -27,7 +26,6 @@ import {
   Plus,
   SealCheck,
   ShieldCheck,
-  Trash,
   User,
   UserCheck,
   UserPlus,
@@ -56,7 +54,7 @@ import { JobDraftReview } from "./company/JobDraftReview.jsx";
 import { AdminPlacementLifecycle } from "./placements/AdminPlacementLifecycle.jsx";
 import { InternshipEvaluationPanel } from "./placements/InternshipEvaluationPanel.jsx";
 import { AdminTaxonomyManagement } from "./taxonomy/TaxonomyManagement.jsx";
-import { JobPreferencesPanel } from "./student/JobPreferencesPanel.jsx";
+import { ProfileScreen } from "./student/ProfileScreen.jsx";
 import { TagPicker } from "./shared/TagPicker.jsx";
 import { TagSuggestions } from "./shared/TagSuggestions.jsx";
 import {
@@ -146,7 +144,7 @@ export function StudentExtraScreen({ route, navigate, navigationPayload, user, o
   const titles = {
     dashboard: ["Tổng quan", "Thông tin quan trọng và bước tiếp theo trong hành trình nghề nghiệp của bạn."],
     companies: ["Doanh nghiệp đối tác", "Khám phá các doanh nghiệp đã được UIT xác thực và đang hợp tác tuyển dụng."],
-    profile: ["Hồ sơ & CV", "Quản lý hồ sơ dùng cho quy trình UIT kiểm duyệt và chuyển đến doanh nghiệp."],
+    profile: ["Hồ sơ & CV", "CV, giấy tờ và kỹ năng bạn dùng khi ứng tuyển."],
     interviews: ["Lịch phỏng vấn", "Theo dõi lịch hẹn, hình thức và kết quả phỏng vấn của bạn."],
     internships: ["Quá trình thực tập", "Lập kế hoạch, báo cáo tiến độ hằng tuần và theo dõi phản hồi từ doanh nghiệp, UIT."],
     notifications: ["Thông báo", "Các cập nhật từ UIT, doanh nghiệp và hệ thống."],
@@ -229,210 +227,6 @@ const documentVerificationCopy = {
   PENDING: ["Chờ xác minh", "warning"],
   REJECTED: ["Bị từ chối", "urgent"],
 };
-
-const academicStatusCopy = {
-  ACTIVE: ["Đang học", "success"],
-  SUSPENDED: ["Tạm đình chỉ", "warning"],
-  GRADUATED: ["Đã tốt nghiệp", "info"],
-  INACTIVE: ["Không hoạt động", "neutral"],
-};
-
-function formatDocumentSize(bytes) {
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function ProfilePhoneModal({ profile, busy, error, onClose, onSave }) {
-  const [phone, setPhone] = useState(profile.phone || "");
-  return <div className="modal-backdrop" onMouseDown={onClose}><div className="modal portal-modal profile-phone-modal" role="dialog" aria-modal="true" onMouseDown={event => event.stopPropagation()}><button className="modal-close" aria-label="Đóng" onClick={onClose} disabled={busy}><X /></button><span className="modal-icon"><User /></span><h2>Cập nhật thông tin bổ sung</h2><p>Thông tin học tập do UIT quản lý. Sinh viên chỉ có thể bổ sung số điện thoại liên hệ ở giai đoạn hiện tại.</p><div className="modal-form"><label><span>Số điện thoại</span><input autoFocus value={phone} onChange={event => setPhone(event.target.value)} maxLength={30} placeholder="Ví dụ: 0912 345 678" /></label></div>{error && <p className="form-error" role="alert"><Warning />{error}</p>}<div className="modal-actions"><button className="secondary-button" onClick={onClose} disabled={busy}>Hủy</button><button className="primary-button" onClick={() => onSave(phone.trim() || null)} disabled={busy}>{busy ? <><CircleNotch className="spin" />Đang lưu</> : "Lưu thay đổi"}</button></div></div></div>;
-}
-
-function ProfileDocumentUploadModal({ initialType, busy, error, onClose, onUpload }) {
-  const [documentType, setDocumentType] = useState(initialType);
-  const [file, setFile] = useState(null);
-  const localError = file && (file.type !== "application/pdf" || !file.name.toLowerCase().endsWith(".pdf"))
-    ? "Chỉ chấp nhận tệp PDF."
-    : file?.size > 10 * 1024 * 1024
-      ? "Tệp không được vượt quá 10 MB."
-      : "";
-  return <div className="modal-backdrop" onMouseDown={onClose}><div className="modal portal-modal profile-upload-modal" role="dialog" aria-modal="true" onMouseDown={event => event.stopPropagation()}><button className="modal-close" aria-label="Đóng" onClick={onClose} disabled={busy}><X /></button><span className="modal-icon"><FileText /></span><h2>Tải tài liệu lên hồ sơ</h2><p>Tệp được lưu trữ riêng tư. Hệ thống chỉ lưu hồ sơ sau khi kiểm tra đúng định dạng và dung lượng.</p><div className="modal-form"><label><span>Loại tài liệu</span><select value={documentType} onChange={event => setDocumentType(event.target.value)} disabled={busy}>{Object.entries(profileDocumentCopy).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><label className="profile-file-picker"><span>Tệp PDF · tối đa 10 MB</span><input type="file" accept="application/pdf,.pdf" onChange={event => setFile(event.target.files?.[0] || null)} disabled={busy} /><small>{file ? `${file.name} · ${formatDocumentSize(file.size)}` : "Chưa chọn tệp"}</small></label></div>{(localError || error) && <p className="form-error" role="alert"><Warning />{localError || error}</p>}<div className="modal-actions"><button className="secondary-button" onClick={onClose} disabled={busy}>Hủy</button><button className="primary-button" disabled={busy || !file || Boolean(localError)} onClick={() => onUpload({ documentType, file })}>{busy ? <><CircleNotch className="spin" />Đang tải lên</> : "Tải lên"}</button></div></div></div>;
-}
-
-function ProfileDocumentDeleteModal({ document, busy, error, onClose, onConfirm }) {
-  return <div className="modal-backdrop" onMouseDown={onClose}><div className="modal portal-modal profile-document-delete-modal" role="dialog" aria-modal="true" onMouseDown={event => event.stopPropagation()}><button className="modal-close" aria-label="Đóng" onClick={onClose} disabled={busy}><X /></button><span className="modal-icon danger"><Trash /></span><h2>Xóa tài liệu?</h2><p>Tệp <strong>{document.fileName}</strong> sẽ bị xóa vĩnh viễn khỏi hồ sơ và kho lưu trữ.</p><div className="profile-delete-warning"><Warning /><span>Tài liệu đã dùng trong đơn ứng tuyển không thể xóa để bảo toàn lịch sử hồ sơ.</span></div>{error && <p className="form-error" role="alert"><Warning />{error}</p>}<div className="modal-actions"><button className="secondary-button" onClick={onClose} disabled={busy}>Giữ lại</button><button className="primary-button danger-fill" onClick={onConfirm} disabled={busy}>{busy ? <><CircleNotch className="spin" />Đang xóa</> : <><Trash />Xóa vĩnh viễn</>}</button></div></div></div>;
-}
-
-function ProfileDocumentCard({ document, busy, onSetDefault, onDownload, onDelete }) {
-  const verification = documentVerificationCopy[document.verificationStatus] || [document.verificationStatus, "neutral"];
-  const canSetDefault = document.documentType === "CV" && document.verificationStatus === "VERIFIED" && !document.isDefault;
-  return <article><FileText size={28} className={document.verificationStatus === "VERIFIED" ? "green" : ""} /><div><strong>{document.fileName}</strong><small>{profileDocumentCopy[document.documentType] || document.documentType} · Phiên bản {document.version} · {formatDocumentSize(document.fileSizeBytes)} · {formatSubmitted(document.createdAt)}</small></div>{document.isDefault ? <Status tone="info">Mặc định</Status> : <Status tone={verification[1]}>{verification[0]}</Status>}<div className="document-card-actions"><button className="document-download-button" title="Tải xuống" aria-label={`Tải xuống ${document.fileName}`} disabled={busy} onClick={() => onDownload(document)}>{busy ? <CircleNotch className="spin" /> : <DownloadSimple />}</button>{canSetDefault ? <button className="document-default-button" disabled={busy} onClick={() => onSetDefault(document)}>{busy ? <CircleNotch className="spin" /> : <Check />}Đặt mặc định</button> : null}<button className="document-delete-button" title={document.isDefault ? "Chọn CV khác làm mặc định trước khi xóa" : "Xóa tài liệu"} aria-label={`Xóa ${document.fileName}`} disabled={busy || document.isDefault} onClick={() => onDelete(document)}><Trash /></button></div></article>;
-}
-
-function MissingProfileDocument({ type }) {
-  return <article className="missing-document"><Warning size={27} /><div><strong>{profileDocumentCopy[type]}</strong><small>Chưa có tài liệu trong hồ sơ</small></div><Status tone="urgent">Cần bổ sung</Status></article>;
-}
-
-function ProfileScreen() {
-  const { authorizedRequest } = useAuth();
-  const [profile, setProfile] = useState(null);
-  const [documents, setDocuments] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
-  const [editing, setEditing] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [busyDocumentId, setBusyDocumentId] = useState("");
-  const [uploadOpen, setUploadOpen] = useState(false);
-  const [uploadInitialType, setUploadInitialType] = useState("CV");
-  const [uploadBusy, setUploadBusy] = useState(false);
-  const [uploadError, setUploadError] = useState("");
-  const [documentToDelete, setDocumentToDelete] = useState(null);
-  const [deleteBusy, setDeleteBusy] = useState(false);
-  const [deleteError, setDeleteError] = useState("");
-  const [refreshKey, setRefreshKey] = useState(0);
-
-  useEffect(() => {
-    let ignore = false;
-    setLoading(true);
-    setError("");
-    Promise.all([
-      authorizedRequest("/students/me"),
-      authorizedRequest("/students/me/documents"),
-    ])
-      .then(([profileResponse, documentResponse]) => {
-        if (!ignore) {
-          setProfile(profileResponse.data);
-          setDocuments(documentResponse.data);
-        }
-      })
-      .catch(requestError => { if (!ignore) setError(getApiError(requestError)); })
-      .finally(() => { if (!ignore) setLoading(false); });
-    return () => { ignore = true; };
-  }, [authorizedRequest, refreshKey]);
-
-  const verifiedTypes = new Set(documents.filter(document => document.verificationStatus === "VERIFIED").map(document => document.documentType));
-  const hasDefaultCv = documents.some(document => document.documentType === "CV" && document.isDefault && document.verificationStatus === "VERIFIED");
-  const completion = profile
-    ? 25 + (profile.phone ? 10 : 0) + (profile.gpa !== null ? 10 : 0) + (hasDefaultCv ? 30 : 0) + (verifiedTypes.has("TRANSCRIPT") ? 15 : 0) + (verifiedTypes.has("STUDENT_CONFIRMATION") ? 10 : 0)
-    : 0;
-  const cvDocuments = documents.filter(document => document.documentType === "CV");
-  const verificationDocuments = documents.filter(document => document.documentType !== "CV");
-  const academicStatus = academicStatusCopy[profile?.academicStatus] || [profile?.academicStatus || "—", "neutral"];
-
-  const savePhone = async phone => {
-    setBusy(true);
-    setError("");
-    try {
-      const response = await authorizedRequest("/students/me", {
-        method: "PATCH",
-        body: JSON.stringify({ phone }),
-      });
-      setProfile(response.data);
-      setEditing(false);
-      setMessage("Đã cập nhật số điện thoại và ghi nhận lịch sử thay đổi.");
-    } catch (requestError) {
-      setError(getApiError(requestError));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const setDefaultCv = async document => {
-    setBusyDocumentId(document.id);
-    setError("");
-    setMessage("");
-    try {
-      const response = await authorizedRequest(`/students/me/documents/${document.id}/default`, { method: "POST" });
-      setDocuments(response.data);
-      setMessage(`Đã chọn “${document.fileName}” làm CV mặc định.`);
-    } catch (requestError) {
-      setError(getApiError(requestError));
-    } finally {
-      setBusyDocumentId("");
-    }
-  };
-
-  const openUpload = documentType => {
-    setUploadInitialType(documentType);
-    setUploadError("");
-    setMessage("");
-    setUploadOpen(true);
-  };
-
-  const uploadDocument = async ({ documentType, file }) => {
-    setUploadBusy(true);
-    setUploadError("");
-    try {
-      const intentResponse = await authorizedRequest("/students/me/documents/uploads", {
-        method: "POST",
-        body: JSON.stringify({
-          documentType,
-          fileName: file.name,
-          mimeType: "application/pdf",
-          fileSizeBytes: file.size,
-        }),
-      });
-      const intent = intentResponse.data;
-      const uploadResponse = await fetch(intent.uploadUrl, {
-        method: intent.method,
-        headers: intent.headers,
-        body: file,
-      });
-      if (!uploadResponse.ok) {
-        throw new Error(`Kho lưu trữ từ chối tệp tải lên (${uploadResponse.status}).`);
-      }
-      const completed = await authorizedRequest(`/students/me/documents/uploads/${intent.uploadId}/complete`, {
-        method: "POST",
-      });
-      setDocuments(completed.data);
-      setUploadOpen(false);
-      setMessage(`Đã tải “${file.name}” lên hồ sơ và chuyển sang trạng thái chờ UIT xác minh.`);
-    } catch (requestError) {
-      setUploadError(getApiError(requestError));
-    } finally {
-      setUploadBusy(false);
-    }
-  };
-
-  const downloadDocument = async document => {
-    setBusyDocumentId(document.id);
-    setError("");
-    try {
-      const response = await authorizedRequest(`/students/me/documents/${document.id}/download`, { method: "POST" });
-      window.location.assign(response.data.downloadUrl);
-    } catch (requestError) {
-      setError(getApiError(requestError));
-    } finally {
-      setBusyDocumentId("");
-    }
-  };
-
-  const openDeleteDocument = document => {
-    setDeleteError("");
-    setMessage("");
-    setDocumentToDelete(document);
-  };
-
-  const deleteDocument = async () => {
-    if (!documentToDelete) return;
-    setDeleteBusy(true);
-    setDeleteError("");
-    try {
-      const response = await authorizedRequest(`/students/me/documents/${documentToDelete.id}`, { method: "DELETE" });
-      setDocuments(response.data);
-      setDocumentToDelete(null);
-      setMessage(`Đã xóa “${documentToDelete.fileName}” khỏi hồ sơ và kho lưu trữ.`);
-    } catch (requestError) {
-      setDeleteError(getApiError(requestError));
-    } finally {
-      setDeleteBusy(false);
-    }
-  };
-
-  if (loading) return <div className="portal-loading" role="status"><CircleNotch className="spin" />Đang tải hồ sơ sinh viên...</div>;
-  if (!profile) return <div className="portal-error" role="alert"><Warning />{error || "Không tìm thấy hồ sơ sinh viên."}<button className="secondary-button small" onClick={() => setRefreshKey(value => value + 1)}>Thử lại</button></div>;
-  return <>{message && <div className="toast" role="status"><CheckCircle weight="fill" />{message}</div>}{error && !editing && <p className="review-error" role="alert"><Warning />{error}</p>}<div className="profile-layout"><aside className="profile-summary-card"><div className="large-avatar">{userInitials(profile.fullName)}</div><h2>{profile.fullName}</h2><p>{profile.email}</p><div className="profile-progress"><div><span style={{ width: `${completion}%` }} /></div><strong>{completion}% hoàn thiện</strong></div><ul><li className="done"><CheckCircle />Thông tin UIT</li><li className={profile.phone ? "done" : "current"}>{profile.phone ? <CheckCircle /> : <Warning />}Số điện thoại</li><li className={hasDefaultCv ? "done" : "current"}>{hasDefaultCv ? <CheckCircle /> : <Warning />}CV mặc định đã xác minh</li><li className={verifiedTypes.has("TRANSCRIPT") ? "done" : "current"}>{verifiedTypes.has("TRANSCRIPT") ? <CheckCircle /> : <Warning />}Bảng điểm</li><li className={verifiedTypes.has("STUDENT_CONFIRMATION") ? "done" : "current"}>{verifiedTypes.has("STUDENT_CONFIRMATION") ? <CheckCircle /> : <Warning />}Giấy xác nhận</li></ul></aside><div className="profile-content"><Panel title="Thông tin học tập" action={<button className="secondary-button small" onClick={() => { setError(""); setEditing(true); }}><PencilSimple size={16} />Cập nhật bổ sung</button>}><div className="detail-grid"><div><small>Họ và tên</small><strong>{profile.fullName}</strong></div><div><small>Mã số sinh viên</small><strong>{profile.studentCode}</strong></div><div><small>Khoa</small><strong>{profile.faculty}</strong></div><div><small>Ngành</small><strong>{profile.major}</strong></div><div><small>Khóa</small><strong>{profile.cohort}</strong></div><div><small>GPA</small><strong>{profile.gpa === null ? "Chưa cập nhật" : `${profile.gpa} / 4.0`}</strong></div><div><small>Số điện thoại</small><strong>{profile.phone || "Chưa bổ sung"}</strong></div><div><small>Email UIT</small><strong>{profile.email}</strong></div><div><small>Tình trạng</small><Status tone={academicStatus[1]}>{academicStatus[0]}</Status></div></div></Panel><JobPreferencesPanel /><Panel title={`CV của tôi (${cvDocuments.length})`} action={<button className="secondary-button small" onClick={() => openUpload("CV")}><Plus size={16} />Thêm CV</button>}><div className="document-cards">{cvDocuments.length ? cvDocuments.map(document => <ProfileDocumentCard key={document.id} document={document} busy={busyDocumentId === document.id} onSetDefault={item => void setDefaultCv(item)} onDownload={item => void downloadDocument(item)} onDelete={openDeleteDocument} />) : <EmptyHint icon={FileText} title="Chưa có CV" text="Tải CV PDF để UIT kiểm tra trước khi dùng ứng tuyển." />}</div></Panel><Panel title="Tài liệu xác minh" action={<button className="secondary-button small" onClick={() => openUpload("TRANSCRIPT")}><Plus size={16} />Thêm tài liệu</button>}><div className="document-cards">{verificationDocuments.map(document => <ProfileDocumentCard key={document.id} document={document} busy={busyDocumentId === document.id} onSetDefault={() => undefined} onDownload={item => void downloadDocument(item)} onDelete={openDeleteDocument} />)}{!documents.some(document => document.documentType === "TRANSCRIPT") && <MissingProfileDocument type="TRANSCRIPT" />}{!documents.some(document => document.documentType === "STUDENT_CONFIRMATION") && <MissingProfileDocument type="STUDENT_CONFIRMATION" />}</div><div className="profile-storage-note"><Database size={18} /><span><strong>Lưu trữ tài liệu riêng tư</strong><small>Tải lên và tải xuống qua liên kết bảo mật có thời hạn; thông tin truy cập kho lưu trữ không được gửi xuống trình duyệt.</small></span><button className="secondary-button small" onClick={() => setRefreshKey(value => value + 1)}><ListBullets />Tải lại dữ liệu</button></div></Panel></div></div>{editing && <ProfilePhoneModal profile={profile} busy={busy} error={error} onClose={() => { if (!busy) { setEditing(false); setError(""); } }} onSave={phone => void savePhone(phone)} />}{uploadOpen && <ProfileDocumentUploadModal key={uploadInitialType} initialType={uploadInitialType} busy={uploadBusy} error={uploadError} onClose={() => { if (!uploadBusy) { setUploadOpen(false); setUploadError(""); } }} onUpload={payload => void uploadDocument(payload)} />}{documentToDelete && <ProfileDocumentDeleteModal document={documentToDelete} busy={deleteBusy} error={deleteError} onClose={() => { if (!deleteBusy) { setDocumentToDelete(null); setDeleteError(""); } }} onConfirm={() => void deleteDocument()} />}</>;
-}
 
 const activeInterviewStatuses = new Set(["PENDING_STUDENT_CONFIRMATION", "CONFIRMED", "RESCHEDULE_REQUESTED"]);
 const interviewStatusCopy = {
@@ -762,7 +556,7 @@ function AdminStudentDocumentReview({ targetDocumentId = null }) {
   ];
   const statusCopy = documentVerificationCopy[status] || [status, "neutral"];
 
-  return <>{message && <div className="toast" role="status"><CheckCircle weight="fill" />{message}</div>}<Panel title="Bộ lọc tài liệu" action={<span className="panel-count">{meta.totalItems} tài liệu</span>}><div className="document-review-toolbar"><form className="portal-search" onSubmit={applySearch}><MagnifyingGlass size={18} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Tên sinh viên, MSSV hoặc tên tệp..." /><button type="submit" aria-label="Tìm kiếm"><ArrowRight /></button></form><div className="document-status-filters" role="group" aria-label="Lọc trạng thái tài liệu">{filters.map(([value, label]) => <button key={value} aria-pressed={status === value} className={status === value ? "active" : ""} onClick={() => { setStatus(value); setSelectedId(null); }}>{label}</button>)}</div><button className="secondary-button small" onClick={() => void loadDocuments()}><ListBullets />Làm mới</button></div></Panel>{loading ? <Panel title="Hàng đợi xác minh"><div className="portal-loading" role="status"><CircleNotch className="spin" />Đang tải tài liệu...</div></Panel> : error && !selected ? <Panel title="Hàng đợi xác minh"><div className="portal-error" role="alert"><Warning />{error}<button className="secondary-button small" onClick={() => void loadDocuments()}>Thử lại</button></div></Panel> : !selected ? <Panel title="Hàng đợi xác minh" action={<Status tone={statusCopy[1]}>0 tài liệu</Status>}><EmptyHint icon={ClipboardText} title={status === "PENDING" ? "Đã xử lý hết hàng đợi" : "Không có tài liệu trong bộ lọc"} text={appliedQuery ? "Thử từ khóa khác hoặc xóa bộ lọc tìm kiếm." : "Tài liệu phù hợp sẽ xuất hiện tại đây."} /></Panel> : <div className="review-workspace document-review-workspace"><Panel title="Danh sách tài liệu" action={<Status tone={statusCopy[1]}>{documents.length} hiển thị</Status>} className="review-list-panel"><div className="review-list application-review-list document-review-list">{documents.map(document => { const verification = documentVerificationCopy[document.verificationStatus] || [document.verificationStatus, "neutral"]; return <button key={document.id} className={selected.id === document.id ? "selected" : ""} onClick={() => { setSelectedId(document.id); setError(""); }}><div className="candidate-initials">{userInitials(document.student.fullName)}</div><div><strong>{document.student.fullName}</strong><small>{document.student.studentCode} · {profileDocumentCopy[document.documentType] || document.documentType}</small><p>{document.fileName} · {formatSubmitted(document.createdAt)}</p></div><Status tone={verification[1]}>{verification[0]}</Status></button>; })}</div></Panel><Panel title="Chi tiết tài liệu" action={<Status tone={(documentVerificationCopy[selected.verificationStatus] || ["", "neutral"])[1]}>{(documentVerificationCopy[selected.verificationStatus] || [selected.verificationStatus])[0]}</Status>} className="review-detail-panel"><div className="student-review-heading"><div className="large-avatar small">{userInitials(selected.student.fullName)}</div><div><h2>{selected.student.fullName}</h2><p>MSSV {selected.student.studentCode} · {selected.student.faculty}</p><span>{selected.student.major} · {selected.student.email}</span></div><span className="version-label">Phiên bản {selected.version}</span></div><section className="document-inspection-card"><FileText /><div><small>{profileDocumentCopy[selected.documentType] || selected.documentType}</small><strong>{selected.fileName}</strong><span>PDF · {formatDocumentSize(selected.fileSizeBytes)} · Tải lên {formatSubmitted(selected.createdAt)}</span></div><button className="secondary-button" disabled={Boolean(busyAction)} onClick={() => void downloadDocument(selected)}>{busyAction === `download:${selected.id}` ? <CircleNotch className="spin" /> : <DownloadSimple />}Mở bản PDF</button></section><DocumentCheckAssist key={`${selected.id}:${selected.version}`} documentId={selected.id} />{error && <p className="review-error" role="alert"><Warning />{error}</p>}{selected.verificationStatus === "PENDING" ? <div className="review-actions"><button className="secondary-button danger" disabled={Boolean(busyAction)} onClick={() => { setError(""); setDecision("REJECT"); }}>Từ chối</button><button className="primary-button" disabled={Boolean(busyAction)} onClick={() => { setError(""); setDecision("VERIFY"); }}><SealCheck />Xác minh hợp lệ</button></div> : <div className="document-review-complete"><ShieldCheck /><span><strong>Quyết định đã hoàn tất</strong><small>Không thể đổi sang trạng thái khác. Chi tiết người xử lý và ghi chú được lưu trong nhật ký hệ thống.</small></span></div>}</Panel></div>}{decision && selected && <StudentDocumentReviewModal document={selected} decision={decision} busy={busyAction === `review:${selected.id}`} error={error} onClose={() => { if (!busyAction) { setDecision(null); setError(""); } }} onSubmit={note => void submitDecision(note)} />}</>;
+  return <>{message && <div className="toast" role="status"><CheckCircle weight="fill" />{message}</div>}<Panel title="Bộ lọc tài liệu" action={<span className="panel-count">{meta.totalItems} tài liệu</span>}><div className="document-review-toolbar"><form className="portal-search" onSubmit={applySearch}><MagnifyingGlass size={18} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Tên sinh viên, MSSV hoặc tên tệp..." /><button type="submit" aria-label="Tìm kiếm"><ArrowRight /></button></form><div className="document-status-filters" role="group" aria-label="Lọc trạng thái tài liệu">{filters.map(([value, label]) => <button key={value} aria-pressed={status === value} className={status === value ? "active" : ""} onClick={() => { setStatus(value); setSelectedId(null); }}>{label}</button>)}</div><button className="secondary-button small" onClick={() => void loadDocuments()}><ListBullets />Làm mới</button></div></Panel>{loading ? <Panel title="Hàng đợi xác minh"><div className="portal-loading" role="status"><CircleNotch className="spin" />Đang tải tài liệu...</div></Panel> : error && !selected ? <Panel title="Hàng đợi xác minh"><div className="portal-error" role="alert"><Warning />{error}<button className="secondary-button small" onClick={() => void loadDocuments()}>Thử lại</button></div></Panel> : !selected ? <Panel title="Hàng đợi xác minh" action={<Status tone={statusCopy[1]}>0 tài liệu</Status>}><EmptyHint icon={ClipboardText} title={status === "PENDING" ? "Đã xử lý hết hàng đợi" : "Không có tài liệu trong bộ lọc"} text={appliedQuery ? "Thử từ khóa khác hoặc xóa bộ lọc tìm kiếm." : "Tài liệu phù hợp sẽ xuất hiện tại đây."} /></Panel> : <div className="review-workspace document-review-workspace"><Panel title="Danh sách tài liệu" action={<Status tone={statusCopy[1]}>{documents.length} hiển thị</Status>} className="review-list-panel"><div className="review-list application-review-list document-review-list">{documents.map(document => { const verification = documentVerificationCopy[document.verificationStatus] || [document.verificationStatus, "neutral"]; return <button key={document.id} className={selected.id === document.id ? "selected" : ""} onClick={() => { setSelectedId(document.id); setError(""); }}><div className="candidate-initials">{userInitials(document.student.fullName)}</div><div><strong>{document.student.fullName}</strong><small>{document.student.studentCode} · {profileDocumentCopy[document.documentType] || document.documentType}</small><p>{document.fileName} · {formatSubmitted(document.createdAt)}</p></div><Status tone={verification[1]}>{verification[0]}</Status></button>; })}</div></Panel><Panel title="Chi tiết tài liệu" action={<Status tone={(documentVerificationCopy[selected.verificationStatus] || ["", "neutral"])[1]}>{(documentVerificationCopy[selected.verificationStatus] || [selected.verificationStatus])[0]}</Status>} className="review-detail-panel"><div className="student-review-heading"><div className="large-avatar small">{userInitials(selected.student.fullName)}</div><div><h2>{selected.student.fullName}</h2><p>MSSV {selected.student.studentCode} · {selected.student.faculty}</p><span>{selected.student.major} · {selected.student.email}</span></div><span className="version-label">Phiên bản {selected.version}</span></div><section className="document-inspection-card"><FileText /><div><small>{profileDocumentCopy[selected.documentType] || selected.documentType}</small><strong>{selected.fileName}</strong><span>PDF · {formatBytes(selected.fileSizeBytes)} · Tải lên {formatSubmitted(selected.createdAt)}</span></div><button className="secondary-button" disabled={Boolean(busyAction)} onClick={() => void downloadDocument(selected)}>{busyAction === `download:${selected.id}` ? <CircleNotch className="spin" /> : <DownloadSimple />}Mở bản PDF</button></section><DocumentCheckAssist key={`${selected.id}:${selected.version}`} documentId={selected.id} />{error && <p className="review-error" role="alert"><Warning />{error}</p>}{selected.verificationStatus === "PENDING" ? <div className="review-actions"><button className="secondary-button danger" disabled={Boolean(busyAction)} onClick={() => { setError(""); setDecision("REJECT"); }}>Từ chối</button><button className="primary-button" disabled={Boolean(busyAction)} onClick={() => { setError(""); setDecision("VERIFY"); }}><SealCheck />Xác minh hợp lệ</button></div> : <div className="document-review-complete"><ShieldCheck /><span><strong>Quyết định đã hoàn tất</strong><small>Không thể đổi sang trạng thái khác. Chi tiết người xử lý và ghi chú được lưu trong nhật ký hệ thống.</small></span></div>}</Panel></div>}{decision && selected && <StudentDocumentReviewModal document={selected} decision={decision} busy={busyAction === `review:${selected.id}`} error={error} onClose={() => { if (!busyAction) { setDecision(null); setError(""); } }} onSubmit={note => void submitDecision(note)} />}</>;
 }
 
 function LiveAdminApplicationReview({ targetApplicationId = null }) {

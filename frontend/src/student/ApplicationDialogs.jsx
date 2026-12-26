@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { CircleNotch, Warning } from "@phosphor-icons/react";
+import { CircleNotch } from "@phosphor-icons/react";
 
 import { useAuth } from "../auth/AuthContext.jsx";
-import { Dialog } from "./Dialog.jsx";
+import { Dialog, DialogActions, DialogError } from "./Dialog.jsx";
 import { DocumentChoice } from "./DocumentChoice.jsx";
 import { documentTypeLabels, formatDate } from "./labels.js";
 
@@ -29,17 +29,6 @@ function useCommand(application, onDone) {
     }
   };
   return { busy, error, send };
-}
-
-function DialogError({ children }) {
-  return children ? <p className="student-alert" role="alert"><Warning size={20} /><span>{children}</span></p> : null;
-}
-
-function DialogActions({ busy, disabled, cancel, confirm, danger, onCancel, onConfirm }) {
-  return <footer>
-    <button type="button" className="secondary-button" disabled={busy} onClick={onCancel}>{cancel}</button>
-    <button type="button" className={`primary-button ${danger ? "danger-fill" : ""}`} disabled={busy || disabled} onClick={onConfirm}>{busy && <CircleNotch className="spin" size={18} />}{confirm}</button>
-  </footer>;
 }
 
 export function SupplementDialog({ application, request, onClose, onDone }) {

@@ -80,23 +80,6 @@
 .application-detail .internship-evaluation-panel :is(.internship-evaluation-status, .internship-evaluation-locked, .internship-recommendation) { background: var(--canvas); }
 .application-detail .internship-evaluation-panel select { min-height: 44px; }
 
-.student-dialog { width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 0; border-radius: 14px; background: #fff; color: #14233b; overflow-y: auto; }
-.student-dialog::backdrop { background: rgba(20, 35, 59, .6); }
-.student-dialog > div { padding: 20px 24px 24px; display: grid; gap: 16px; }
-.student-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.student-dialog h2 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.35; }
-.student-dialog header button { flex: none; width: 44px; height: 44px; margin-right: -10px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: #4a596e; }
-.student-dialog header button:hover { background: var(--canvas); }
-.student-dialog p:not(.student-alert) { margin: 0; color: #3c4b61; font-size: 15px; line-height: 1.6; }
-.student-dialog p strong { color: #14233b; font-weight: 600; }
-.student-dialog small { color: var(--muted); font-size: 13px; line-height: 1.55; }
-.student-dialog label:not(.apply-choice) > span { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; line-height: 1.5; }
-.student-dialog :is(select, textarea) { width: 100%; padding: 12px; border: 1px solid #b9c5d4; border-radius: 10px; background: #fff; color: #14233b; font: inherit; font-size: 15px; line-height: 1.5; }
-.student-dialog select { height: 48px; padding-block: 0; }
-.student-dialog textarea { display: block; resize: vertical; }
-.student-dialog footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
-.student-dialog .primary-button:disabled { border-color: #dfe5ec; background: #e8edf2; color: #4a596e; opacity: 1; }
-
 @media (max-width: 1160px) {
   .applications .jobs-columns { grid-template-columns: minmax(0, 1fr); }
   .application-detail { padding-bottom: 28px; }
@@ -113,7 +96,4 @@
   .application-steps li:not(:last-child)::before { top: 28px; right: auto; bottom: 0; left: 13px; width: 2px; height: auto; }
   .application-steps li > div { padding-top: 4px; }
   .application-detail :is(.application-callout, .application-offer) dl { grid-template-columns: minmax(0, 1fr); }
-  .student-dialog > div { padding: 16px; }
-  .student-dialog :is(select, textarea) { font-size: 16px; }
-  .student-dialog footer > button { flex: 1 1 auto; }
 }

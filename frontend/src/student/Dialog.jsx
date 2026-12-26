@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
-import { X } from "@phosphor-icons/react";
+import { CircleNotch, Warning, X } from "@phosphor-icons/react";
+
+import "./dialog.css";
 
 /** Native modal dialog: the browser keeps focus inside it and closes it on Escape. */
 export function Dialog({ title, busy = false, onClose, children }) {
@@ -12,4 +14,15 @@ export function Dialog({ title, busy = false, onClose, children }) {
       {children}
     </div>
   </dialog>;
+}
+
+export function DialogError({ children }) {
+  return children ? <p className="student-alert" role="alert"><Warning size={20} /><span>{children}</span></p> : null;
+}
+
+export function DialogActions({ busy, disabled, cancel, confirm, danger, onCancel, onConfirm }) {
+  return <footer>
+    <button type="button" className="secondary-button" disabled={busy} onClick={onCancel}>{cancel}</button>
+    <button type="button" className={`primary-button ${danger ? "danger-fill" : ""}`} disabled={busy || disabled} onClick={onConfirm}>{busy && <CircleNotch className="spin" size={18} />}{confirm}</button>
+  </footer>;
 }
