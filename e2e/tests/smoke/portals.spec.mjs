@@ -6,7 +6,7 @@ const portals = [
     name: "Student",
     account: accounts.student,
     dashboardPath: "/students/me/dashboard",
-    heading: "Tổng quan",
+    heading: /^Chào /,
   },
   {
     name: "UIT",
@@ -32,6 +32,5 @@ for (const portal of portals) {
     const payload = await response.json();
     expect(payload.data).toBeTruthy();
     await expect(page.getByRole("heading", { name: portal.heading, level: 1 })).toBeVisible();
-    await expect(page.getByRole("main")).toContainText(portal.heading);
   });
 }

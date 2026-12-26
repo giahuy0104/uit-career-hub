@@ -49,7 +49,7 @@ test("@full happy flow ba vai trò đến placement", async ({ page }) => {
   await test.step("Student ứng tuyển hai bước", async () => {
     await logout(page);
     await login(page, accounts.studentAuxiliary);
-    await expect(page.getByRole("heading", { name: "Tổng quan", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Chào /, level: 1 })).toBeVisible();
     await page.getByRole("button", { name: "Việc làm", exact: true }).first().click();
     await expect(page.getByRole("heading", { name: "Việc làm", level: 1 })).toBeVisible();
     await page.getByLabel("Tìm việc làm").fill(jobTitle);

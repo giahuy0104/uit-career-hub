@@ -2,8 +2,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import {
   ArrowRight,
   Bell,
-  HandWaving,
   Info,
+  List,
   MagnifyingGlass,
   SealCheck,
   SignOut,
@@ -13,7 +13,8 @@ import { useNotifications } from "../notifications/NotificationContext.jsx";
 import { findQuickNavigationTarget, getWorkspaceConfig } from "./workspace-config.js";
 import { HelpAssistant } from "./HelpAssistant.jsx";
 
-function Brand({ inverse = false }) {
+function Brand({ inverse = false, label }) {
+  if (label) return <div className="portal-brand"><span>UIT</span><div><strong>Career Hub</strong><small>{label}</small></div></div>;
   return <div className={`portal-brand ${inverse ? "inverse" : ""}`}><span><SealCheck size={27} weight="duotone" /></span><div><strong>UIT Career Hub</strong><small>Kết nối tri thức · Dẫn lối sự nghiệp</small></div></div>;
 }
 
@@ -26,6 +27,7 @@ export function WorkspaceShell({ role, route, navigate, children, title, descrip
   const { fallbackIdentity, navigation, notificationRoute } = getWorkspaceConfig(role);
   const [quickQuery, setQuickQuery] = useState("");
   const [quickMessage, setQuickMessage] = useState("");
+  const [moreOpen, setMoreOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const quickListId = useId();
   const accountMenuId = useId();
@@ -38,10 +40,15 @@ export function WorkspaceShell({ role, route, navigate, children, title, descrip
     meta: user?.organization || user?.email || fallbackIdentity.meta,
     initials: userInitials(user?.displayName || fallbackIdentity.name),
   };
-  const isStudentInternship = role === "student" && route === "internships";
+  // The redesigned frame: student first, the other portals follow once their screens are approved.
+  const isStudent = role === "student";
+  // The student overview opens with its own greeting heading.
+  const hasOwnHeader = isStudent && route === "dashboard";
+  const moreItems = isStudent ? navigation.filter((item) => !item.shortLabel) : [];
 
   useEffect(() => {
     setAccountOpen(false);
+    setMoreOpen(false);
     setQuickMessage("");
     contentRef.current?.focus({ preventScroll: true });
     const scrollFrame = window.requestAnimationFrame(() => {
@@ -67,6 +74,13 @@ export function WorkspaceShell({ role, route, navigate, children, title, descrip
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [accountOpen]);
 
+  useEffect(() => {
+    if (!moreOpen) return undefined;
+    const closeOnEscape = (event) => { if (event.key === "Escape") setMoreOpen(false); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [moreOpen]);
+
   const submitQuickNavigation = (event) => {
     event.preventDefault();
     const target = findQuickNavigationTarget(role, quickQuery);
@@ -83,33 +97,39 @@ export function WorkspaceShell({ role, route, navigate, children, title, descrip
     <div className={`workspace-shell role-${role} route-${route}`}>
       <a className="skip-link" href="#workspace-content">Bỏ qua điều hướng</a>
       <aside className="workspace-sidebar">
-        <Brand inverse />
-        <div className="workspace-role"><small>KHÔNG GIAN LÀM VIỆC</small><strong>{identity.label}</strong></div>
-        <nav ref={navigationRef} aria-label={`Điều hướng ${identity.label.toLocaleLowerCase("vi-VN")}`}>{navigation.map(({ key, label, Icon, count }) => { const displayCount = key === notificationRoute ? unreadCount : count; return <button key={key} aria-current={route === key ? "page" : undefined} className={route === key ? "active" : ""} onClick={() => navigate(key)}><Icon size={20} /><span>{label}</span>{displayCount ? <i>{displayCount > 99 ? "99+" : displayCount}</i> : null}</button>; })}</nav>
+        <Brand inverse={!isStudent} label={isStudent ? identity.label : undefined} />
+        {!isStudent && <div className="workspace-role"><small>KHÔNG GIAN LÀM VIỆC</small><strong>{identity.label}</strong></div>}
+        <nav ref={navigationRef} aria-label={`Điều hướng ${identity.label.toLocaleLowerCase("vi-VN")}`}>{navigation.map(({ key, label, shortLabel, Icon, count }) => { const displayCount = key === notificationRoute ? unreadCount : count; return <button key={key} aria-current={route === key ? "page" : undefined} className={`${route === key ? "active" : ""}${isStudent && !shortLabel ? " nav-secondary" : ""}`.trim()} aria-label={shortLabel && shortLabel !== label ? label : undefined} onClick={() => navigate(key)}><Icon size={20} /><span className={shortLabel && shortLabel !== label ? "nav-full" : undefined}>{label}</span>{shortLabel && shortLabel !== label && <span className="nav-short">{shortLabel}</span>}{displayCount ? <i>{displayCount > 99 ? "99+" : displayCount}</i> : null}</button>; })}
+          {isStudent && <button type="button" className={`nav-more${moreItems.some(({ key }) => key === route) ? " active" : ""}`} aria-expanded={moreOpen} onClick={() => setMoreOpen((open) => !open)}><List size={20} /><span>Thêm</span></button>}
+        </nav>
+        {isStudent && moreOpen && <div className="workspace-more" role="group" aria-label="Mục khác">
+          {moreItems.map(({ key, label, Icon }) => <button type="button" key={key} aria-current={route === key ? "page" : undefined} onClick={() => { setMoreOpen(false); navigate(key); }}><Icon size={20} />{label}{key === notificationRoute && unreadCount > 0 && <i>{unreadCount > 99 ? "99+" : unreadCount}</i>}</button>)}
+          <button type="button" onClick={onLogout}><SignOut size={20} />Đăng xuất</button>
+        </div>}
         <div className="workspace-identity"><span>{identity.initials}</span><div><strong>{identity.name}</strong><small>{identity.meta}</small></div><button aria-label="Đăng xuất" onClick={onLogout}><SignOut size={19} /></button></div>
       </aside>
       <main className="workspace-main" id="workspace-content" ref={contentRef} tabIndex="-1">
         <header className="workspace-topbar">
-          {isStudentInternship
-            ? <div className="workspace-greeting"><strong>Xin chào, <span>{identity.name}</span></strong><HandWaving size={18} weight="duotone" /><small>Ghi lại hành trình thực tập và phát triển mỗi ngày.</small></div>
+          {isStudent
+            ? <Brand label={identity.label} />
             : <div aria-label="Đường dẫn hiện tại"><span>UIT Career Hub</span><ArrowRight size={13} /><strong>{title}</strong></div>}
           <div className="workspace-top-actions">
-            {!isStudentInternship && <form className="workspace-quick-nav" onSubmit={submitQuickNavigation}>
+            <form className="workspace-quick-nav" onSubmit={submitQuickNavigation}>
               <MagnifyingGlass size={18} />
               <input aria-label="Đi nhanh đến màn hình" list={quickListId} value={quickQuery} onChange={(event) => setQuickQuery(event.target.value)} placeholder="Đi đến màn hình..." />
               <datalist id={quickListId}>{navigation.map(({ key, label }) => <option key={key} value={label} />)}</datalist>
               <button type="submit" aria-label="Mở màn hình đã nhập"><ArrowRight size={16} /></button>
-            </form>}
+            </form>
             <HelpAssistant role={role} />
             <button className="icon-button notification-bell" aria-label={`Thông báo${unreadCount ? `, ${unreadCount} chưa đọc` : ""}`} onClick={() => navigate(notificationRoute)}><Bell size={20} />{unreadCount > 0 && <span>{unreadCount > 99 ? "99+" : unreadCount}</span>}</button>
-            <div className="workspace-account">
+            {!isStudent && <div className="workspace-account">
               <button ref={accountButtonRef} className="workspace-avatar" aria-label="Mở menu tài khoản" aria-expanded={accountOpen} aria-controls={accountMenuId} onClick={() => setAccountOpen((open) => !open)}>{identity.initials}</button>
               {accountOpen && <div className="workspace-account-menu" id={accountMenuId} role="menu"><strong>{identity.name}</strong><small>{user?.email || identity.meta}</small><button role="menuitem" onClick={onLogout}><SignOut size={16} />Đăng xuất</button></div>}
-            </div>
+            </div>}
           </div>
           {quickMessage && <p className="workspace-quick-message" role="status">{quickMessage}</p>}
         </header>
-        {!isStudentInternship && <section className="workspace-page-header"><div><p className="eyebrow">{identity.label.toUpperCase()}</p><h1>{title}</h1>{description && <p>{description}</p>}</div>{actions && <div className="page-actions">{actions}</div>}</section>}
+        {!hasOwnHeader && <section className="workspace-page-header"><div>{!isStudent && <p className="eyebrow">{identity.label.toUpperCase()}</p>}<h1>{title}</h1>{description && <p>{description}</p>}</div>{actions && <div className="page-actions">{actions}</div>}</section>}
         <div className="workspace-page">{children}</div>
       </main>
     </div>

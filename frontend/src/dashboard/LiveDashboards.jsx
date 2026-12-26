@@ -10,13 +10,16 @@ import {
   ClockCountdown,
   FileText,
   TrendUp,
-  User,
+  UploadSimple,
   UserCheck,
   Users,
   Warning,
+  X,
 } from "@phosphor-icons/react";
 
 import { useAuth } from "../auth/AuthContext.jsx";
+import { companyInitials } from "../shared/company-initials.js";
+import { applicationStages } from "./application-stages.js";
 import "./student-dashboard.css";
 
 const applicationStatusCopy = {
@@ -49,19 +52,6 @@ function formatDate(value, withTime = false) {
 
 function MetricCard({ label, value, helper, Icon, tone = "blue" }) {
   return <article className={`metric-card ${tone}`}><span className="metric-icon"><Icon size={22} weight="duotone" /></span><div><small>{label}</small><strong>{value}</strong><p>{helper}</p></div></article>;
-}
-
-function StudentMetric({ label, value, helper, Icon, tone }) {
-  return (
-    <article className={`student-metric student-metric--${tone}`}>
-      <div className="student-metric__label">
-        <span className="student-metric__icon" aria-hidden="true"><Icon size={20} weight="duotone" /></span>
-        <small>{label}</small>
-      </div>
-      <strong>{value}</strong>
-      <p>{helper}</p>
-    </article>
-  );
 }
 
 function Panel({ title, action, children }) {
@@ -105,62 +95,86 @@ function DashboardState({ loading, error, reload }) {
   return null;
 }
 
-export function LiveStudentDashboard({ navigate }) {
+const studentTaskKinds = {
+  UPCOMING_INTERVIEW: { destination: "interviews", action: "Xem lịch", Icon: CalendarCheck, tone: "info" },
+  RESPOND_OFFER: { destination: "applications", action: "Phản hồi", tag: "Cần phản hồi", Icon: UserCheck, tone: "success" },
+  SUPPLEMENT_DOCUMENTS: { destination: "profile", action: "Bổ sung", tag: "Cần bổ sung", Icon: UploadSimple, tone: "urgent" },
+};
+
+function StudentGreeting({ user, title, text, navigate }) {
+  const firstName = user?.displayName?.trim().split(/\s+/).at(-1);
+  return <header className="student-dashboard__header">
+    <div><h1>Chào {firstName || "bạn"}{title ? `, ${title}` : ""}</h1>{text && <p>{text}</p>}</div>
+    <button type="button" className="primary-button" onClick={() => navigate("jobs")}>Tìm việc làm</button>
+  </header>;
+}
+
+export function LiveStudentDashboard({ navigate, user }) {
   const state = useLiveDashboard("/students/me/dashboard");
   const data = state.data;
-  if (!data) return <DashboardState {...state} />;
+  if (!data) return <div className="student-dashboard"><StudentGreeting user={user} navigate={navigate} /><DashboardState {...state} /></div>;
 
-  const profileHelper = data.profile.missingItems.length
-    ? `Thiếu ${data.profile.missingItems[0].toLowerCase()}`
-    : "Hồ sơ đã sẵn sàng";
-  const latest = data.latestApplication;
-  const profileCompletion = Math.max(0, Math.min(100, Number(data.metrics.profileCompleteness) || 0));
+  const { tasks, metrics, latestApplication: latest, opportunities } = data;
+  const nextInterview = tasks.filter((task) => task.type === "UPCOMING_INTERVIEW" && task.dueAt).map((task) => task.dueAt).sort()[0];
+  const profileCompletion = Math.max(0, Math.min(100, Number(metrics.profileCompleteness) || 0));
+  const missing = data.profile.missingItems;
 
   return <div className="student-dashboard">
-    <section className="student-dashboard__metrics" aria-label="Chỉ số tổng quan">
-      <article className="student-profile-metric">
-        <div className="student-profile-metric__heading">
-          <span className="student-profile-metric__icon" aria-hidden="true"><User size={22} weight="duotone" /></span>
-          <div><small>Hồ sơ hoàn thiện</small><strong>{data.metrics.profileCompleteness}%</strong></div>
-        </div>
-        <div
-          className="student-profile-metric__progress"
-          role="progressbar"
-          aria-label="Mức độ hoàn thiện hồ sơ"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow={profileCompletion}
-        >
-          <span style={{ "--student-profile-progress": `${profileCompletion}%` }} />
-        </div>
-        <p>{profileHelper}</p>
-      </article>
-      <StudentMetric label="Đơn đang xử lý" value={data.metrics.activeApplications} helper="Theo dữ liệu hiện tại" Icon={FileText} tone="amber" />
-      <StudentMetric label="Lịch phỏng vấn sắp tới" value={data.metrics.upcomingInterviews} helper="Lịch chưa kết thúc" Icon={CalendarCheck} tone="purple" />
-      <StudentMetric label="Offer cần phản hồi" value={data.metrics.pendingOffers} helper={data.metrics.pendingOffers ? "Cần quyết định sớm" : "Chưa có offer chờ xử lý"} Icon={UserCheck} tone="green" />
-    </section>
-    <div className="student-dashboard__focus-grid">
-      <div className="student-dashboard__tasks">
-        <Panel title="Việc bạn cần làm" action={<button type="button" className="link-button" onClick={() => navigate("applications")}>Xem đơn <ArrowRight size={15} aria-hidden="true" /></button>}>
-        {data.tasks.length ? <div className="todo-list student-dashboard__task-list">{data.tasks.map((task) => {
-          const isInterview = task.type === "UPCOMING_INTERVIEW";
-          const isOffer = task.type === "RESPOND_OFFER";
-          const destination = isInterview ? "interviews" : isOffer ? "applications" : "profile";
-          const Icon = isInterview ? CalendarCheck : isOffer ? UserCheck : Warning;
-          return <button type="button" key={`${task.type}-${task.applicationId}-${task.dueAt || "none"}`} onClick={() => navigate(destination)}><span className={isOffer ? "todo-green" : isInterview ? "todo-blue" : "todo-warning"} aria-hidden="true"><Icon size={20} weight="duotone" /></span><div><strong>{task.title}</strong><small>{task.description}</small></div><Status tone={isOffer ? "success" : isInterview ? "info" : "urgent"}>{task.dueAt ? formatDate(task.dueAt, true) : isOffer ? "Cần phản hồi" : "Cần bổ sung"}</Status><ArrowRight className="student-dashboard__row-arrow" size={18} aria-hidden="true" /></button>;
-        })}</div> : <Empty title="Không có việc cần xử lý" text="Hệ thống sẽ hiển thị tại đây khi có yêu cầu mới." />}
+    <StudentGreeting
+      user={user}
+      navigate={navigate}
+      title={tasks.length ? `bạn có ${tasks.length} việc cần làm` : "bạn chưa có việc cần xử lý"}
+      text={nextInterview ? `Lịch phỏng vấn gần nhất: ${formatDate(nextInterview, true)}.` : tasks.length ? "Xử lý sớm để hồ sơ không bị chậm." : "Khi UIT hoặc doanh nghiệp cần bạn phản hồi, việc đó sẽ hiện ở đây."}
+    />
+    <div className="student-dashboard__layout">
+      <div className="student-dashboard__column">
+        {tasks.length > 0 && <Panel title="Việc bạn cần làm">
+          <ul className="student-tasks">{tasks.map((task) => {
+            const { destination, action, tag, Icon, tone } = studentTaskKinds[task.type] || studentTaskKinds.SUPPLEMENT_DOCUMENTS;
+            return <li key={`${task.type}-${task.applicationId}-${task.dueAt || "none"}`}>
+              <span className={`student-tasks__icon ${tone}`} aria-hidden="true"><Icon size={22} /></span>
+              <div><strong>{task.title}</strong><small>{task.description}</small></div>
+              <Status tone={tone}>{task.dueAt ? formatDate(task.dueAt, true) : tag}</Status>
+              <button type="button" className="secondary-button" onClick={() => navigate(destination)}>{action}</button>
+            </li>;
+          })}</ul>
+        </Panel>}
+        <dl className="student-metrics" aria-label="Chỉ số tổng quan">
+          <div><dt>Đơn đang xử lý</dt><dd>{metrics.activeApplications}</dd></div>
+          <div><dt>Phỏng vấn sắp tới</dt><dd>{metrics.upcomingInterviews}</dd></div>
+          <div><dt>Offer cần phản hồi</dt><dd>{metrics.pendingOffers}</dd></div>
+        </dl>
+        <Panel title="Cơ hội bạn chưa ứng tuyển" action={<button type="button" className="link-button" onClick={() => navigate("jobs")}>Xem tất cả</button>}>
+          {opportunities.length ? <ul className="student-opportunities">{opportunities.map((job) => <li key={job.jobId}>
+            <button type="button" onClick={() => navigate("jobs")}>
+              <span className="student-opportunities__mark" aria-hidden="true">{companyInitials(job.companyName)}</span>
+              <span className="student-opportunities__job"><strong>{job.title}</strong><small>{job.companyName}</small></span>
+              <span className="student-opportunities__mode">{workModeCopy[job.workMode] || job.workMode}</span>
+              <time dateTime={job.deadline}>Hạn {formatDate(job.deadline)}</time>
+              <ArrowRight size={18} aria-hidden="true" />
+            </button>
+          </li>)}</ul> : <Empty title="Bạn đã xem hết cơ hội hiện tại" text="Quay lại sau khi doanh nghiệp đăng tin mới." />}
         </Panel>
       </div>
-      <div className="student-dashboard__journey">
-        <Panel title="Tiến trình gần nhất">
-          {latest ? <div className="mini-timeline student-dashboard__timeline"><div className="done"><span><Check aria-hidden="true" /></span><div><strong>Đã nộp hồ sơ</strong><small>{latest.jobTitle} · {latest.companyName}</small></div></div><div className="current"><span>2</span><div><strong>{applicationStatusCopy[latest.status] || latest.status}</strong><small>Cập nhật {formatDate(latest.lastTransitionAt, true)}</small></div></div><div><span>3</span><div><strong>Bước tiếp theo</strong><small>Hệ thống sẽ thông báo khi trạng thái thay đổi</small></div></div></div> : <Empty title="Chưa có đơn ứng tuyển" text="Hãy chọn cơ hội phù hợp để bắt đầu." />}
+      <div className="student-dashboard__column">
+        <Panel title="Tiến trình gần nhất" action={latest && <button type="button" className="link-button" onClick={() => navigate("applications")}>Xem đơn</button>}>
+          {latest ? <div className="student-progress">
+            <p>{latest.jobTitle} · {latest.companyName}</p>
+            <ol>{applicationStages(latest.status, applicationStatusCopy[latest.status] || latest.status).map(({ label, state: stage }) => <li key={label} className={stage} aria-current={stage === "current" ? "step" : undefined}>
+              <span aria-hidden="true">{stage === "done" && <Check size={14} weight="bold" />}{stage === "stopped" && <X size={14} weight="bold" />}</span>
+              <div><strong>{label}</strong>{["current", "stopped", "finished"].includes(stage) && <small>Cập nhật {formatDate(latest.lastTransitionAt, true)}</small>}</div>
+            </li>)}</ol>
+          </div> : <Empty title="Chưa có đơn ứng tuyển" text="Hãy chọn cơ hội phù hợp để bắt đầu." />}
+        </Panel>
+        <Panel title="Hồ sơ của bạn">
+          <div className="student-profile">
+            <p><strong>{profileCompletion}%</strong> đã hoàn thiện</p>
+            <div className="student-profile__bar" role="progressbar" aria-label="Mức độ hoàn thiện hồ sơ" aria-valuemin="0" aria-valuemax="100" aria-valuenow={profileCompletion}><span style={{ width: `${profileCompletion}%` }} /></div>
+            <small>{missing.length ? `Còn thiếu: ${missing.map((item) => item.toLowerCase()).join(", ")}.` : "Hồ sơ đã đủ thông tin để ứng tuyển."}</small>
+            <button type="button" className="link-button" onClick={() => navigate("profile")}>{missing.length ? "Hoàn thiện hồ sơ" : "Xem hồ sơ"}</button>
+          </div>
         </Panel>
       </div>
-    </div>
-    <div className="student-dashboard__opportunity-panel">
-      <Panel title="Cơ hội đang tuyển chưa ứng tuyển" action={<button type="button" className="link-button" onClick={() => navigate("jobs")}>Xem tất cả <ArrowRight size={15} aria-hidden="true" /></button>}>
-        {data.opportunities.length ? <div className="simple-table opportunities student-dashboard__opportunities"><div className="table-head"><span>Vị trí</span><span>Doanh nghiệp</span><span>Hình thức</span><span>Hạn nộp</span><span /></div>{data.opportunities.map((job) => <button type="button" key={job.jobId} onClick={() => navigate("jobs")}><span className="student-opportunity__position"><span className="student-opportunity__icon" aria-hidden="true"><Briefcase size={18} weight="duotone" /></span><strong>{job.title}</strong></span><span className="student-opportunity__company">{job.companyName}</span><span className="student-opportunity__mode"><Status tone="info">{workModeCopy[job.workMode] || job.workMode}</Status></span><time className="student-opportunity__deadline" dateTime={job.deadline}>{formatDate(job.deadline)}</time><ArrowRight className="student-opportunity__arrow" size={18} aria-hidden="true" /></button>)}</div> : <Empty title="Bạn đã xem hết cơ hội hiện tại" text="Quay lại sau khi doanh nghiệp đăng tin mới." />}
-      </Panel>
     </div>
   </div>;
 }
