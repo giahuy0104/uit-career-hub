@@ -19,7 +19,7 @@ export function AiLogFeedback({ placementId, weekNumber, form }) {
   const result = suggestion?.result;
   return <div className="ai-assist">
     <div className="ai-assist-bar">
-      <span><Sparkle weight="duotone" />Nhờ AI đọc bản nháp trước khi nộp: chỗ còn chung chung, kết quả chưa đo được, nội dung lặp tuần trước. Bạn tự quyết định có sửa hay không.</span>
+      <span><Sparkle weight="duotone" />AI có thể đọc bản nháp và chỉ ra chỗ còn chung chung trước khi bạn nộp. Sửa hay không là do bạn.</span>
       <button type="button" className="secondary-button small ai-trigger" disabled={busy || !hasContent}
         title={hasContent ? undefined : "Viết nhật ký trước"}
         onClick={() => void run(`/student/internships/${placementId}/weekly-logs/ai-feedback`, {

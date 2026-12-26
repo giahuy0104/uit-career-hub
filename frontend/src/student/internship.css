@@ -1,0 +1,103 @@
+/* Student "Quá trình thực tập". Cards and rows come from jobs.css; tags, steps, callouts and history from applications.css. */
+.internships { gap: 24px; }
+.internships .application-tag.bad { background: #fdecea; color: #b42318; }
+.internships .job-row.selected .application-tag { background: #fff; }
+.internships h3 { margin: 0 0 10px; font-size: 16px; font-weight: 600; line-height: 1.4; }
+.internships .primary-button { padding: 0 20px; }
+.internships .student-alert .link-button { min-height: 32px; margin-left: 8px; color: inherit; text-decoration: underline; }
+
+.internship-switcher { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 15px; font-weight: 600; }
+.internship-switcher select { flex: 1 1 260px; min-width: 0; max-width: 560px; height: 48px; padding: 0 12px; border: 1px solid #b9c5d4; border-radius: 10px; background: #fff; color: #14233b; font-size: 16px; }
+
+.internship-summary { padding: 20px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 32px; }
+.internship-summary .job-detail__head { flex: 1 1 320px; min-width: 0; align-items: center; }
+.internship-summary .job-detail__head h2 { font-size: 18px; }
+.internship-summary dl { margin: 0; display: flex; flex-wrap: wrap; gap: 12px 32px; }
+.internship-summary dt { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.internship-summary dd { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
+
+.internship-tabs { display: flex; flex-wrap: wrap; gap: 0 28px; border-bottom: 1px solid #c5cfdb; }
+.internship-tabs button { min-height: 48px; margin-bottom: -1px; padding: 0 4px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: #3c4b61; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.internship-tabs button[aria-selected="true"] { border-bottom-color: var(--navy); color: var(--navy); }
+
+.internships .jobs-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); }
+.internship-weeks > header { padding: 14px 20px; }
+.internship-weeks > header h2 { font-size: 16px; }
+.internship-weeks > header .secondary-button { gap: 8px; }
+.internship-weeks > header > div { flex: 1 1 150px; }
+.internship-weeks > .student-alert { margin: 0 20px 16px; }
+.internship-weeks .job-row { min-height: 68px; padding: 12px 20px; flex-wrap: wrap; }
+.internship-weeks .job-row__main { flex: 1 0 auto; }
+
+/* The log is a long form: it grows with the page instead of scrolling in a box. */
+.internships .internship-log { position: static; max-height: none; }
+.internship-body { display: flex; flex-direction: column; gap: 24px; }
+.internship-plan { padding: 24px; overflow: visible; }
+.internship-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 14px; }
+.internship-head > div { min-width: 0; }
+.internships .internship-head h2 { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.35; }
+.internship-head p { margin: 2px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.internships .application-callout h3 { margin-bottom: 4px; }
+.internships .application-callout p { margin: 0; color: #14233b; font-size: 15px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.internship-plan > .application-steps > li { border: 0; }
+.internships .application-steps .action > span { border-color: #8a4b00; color: #8a4b00; }
+.internships .application-steps .action small { color: #8a4b00; }
+
+.internship-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+.internship-field { min-width: 0; }
+.internship-field.wide { grid-column: 1 / -1; }
+.internship-field > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
+.internship-field label { font-size: 15px; font-weight: 600; line-height: 1.5; }
+.internship-field label span { color: var(--muted); font-weight: 400; }
+.internship-field small { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.internship-field p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.internship-field :is(input, textarea) { width: 100%; min-width: 0; margin-top: 6px; border: 1px solid #b9c5d4; border-radius: 10px; background: #fff; color: #14233b; font: inherit; font-size: 16px; line-height: 1.55; }
+.internship-field input { height: 48px; padding: 0 14px; }
+.internship-field textarea { display: block; min-height: 74px; padding: 12px 14px; resize: vertical; }
+.internship-field :is(input, textarea):focus { border-color: var(--navy); outline: 0; box-shadow: 0 0 0 3px rgba(18, 62, 124, .16); }
+.internship-field [aria-invalid] { border-color: #b42318; }
+.internship-field p.internship-field__error { margin-top: 6px; display: flex; align-items: center; gap: 6px; color: #b42318; font-weight: 500; }
+
+.internship-actions-bar { padding-top: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--line); }
+.internship-actions-bar > span { flex: 1 1 200px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+.internship-facts { margin: 0; }
+.internship-facts > div { padding: 14px 0; border-top: 1px solid var(--line); }
+.internship-facts > div:last-child { padding-bottom: 0; }
+.internship-facts dt { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.internship-facts dd { margin: 2px 0 0; font-size: 15px; font-weight: 500; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
+
+/* AI help is shared with the other portals; here it takes the student look. */
+.internships .ai-assist { margin: 0; }
+.internships .ai-assist-bar { padding: 14px 16px; gap: 12px 16px; border: 0; background: var(--canvas); }
+.internships .ai-assist-bar > span { align-items: flex-start; gap: 10px; color: #3c4b61; font-size: 14px; line-height: 1.55; }
+.internships .ai-assist-bar > span svg { color: var(--navy); font-size: 20px; }
+.internships .ai-card { border-color: var(--line); border-left-color: var(--navy); color: #14233b; font-size: 15px; }
+.internships .ai-badge { background: var(--blue-50); color: var(--navy); font-size: 13px; }
+.internships .ai-card :is(small, .ai-disclaimer) { font-size: 13px; }
+.internships .ai-card h4 { color: #14233b; font-size: 14px; text-transform: none; letter-spacing: 0; }
+.internships .ai-card .status-pill { font-size: 13px; }
+.internships .ai-suggestion { color: #3c4b61; }
+.internships .ai-dismiss { top: 6px; right: 6px; width: 44px; height: 44px; }
+.internships .ai-feedback { gap: 8px; font-size: 14px; }
+.internships .ai-feedback button { width: 44px; height: 44px; border-color: #b9c5d4; font-size: 18px; }
+
+@media (max-width: 1160px) {
+  .internships .jobs-columns { grid-template-columns: minmax(0, 1fr); }
+  .internships .internship-log { position: fixed; padding-bottom: 28px; }
+  .internships .job-row.selected .application-tag.active { background: var(--blue-50); }
+  .internships .job-row.selected .application-tag.action { background: #fff3de; }
+  .internships .job-row.selected .application-tag.good { background: #e6f4ec; }
+  .internships .job-row.selected .application-tag.ended { background: #edf1f5; }
+  .internships .job-row.selected .application-tag.bad { background: #fdecea; }
+}
+
+@media (max-width: 620px) {
+  .internships { gap: 16px; }
+  .internship-summary, .internship-plan { padding: 16px; }
+  .internship-summary .job-detail__head { flex-basis: 100%; }
+  .internship-weeks > header, .internship-weeks .job-row { padding-inline: 16px; }
+  .internship-form { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .internship-actions-bar > span { flex-basis: 100%; }
+  .internship-actions-bar > button { flex: 1 1 auto; }
+}

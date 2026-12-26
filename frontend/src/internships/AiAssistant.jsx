@@ -127,17 +127,17 @@ export function AiPlanReview({ placementId, form }) {
 
   return <div className="ai-assist">
     <div className="ai-assist-bar">
-      <span><Sparkle weight="duotone" />Nhờ AI đối chiếu kế hoạch với mô tả công việc trước khi nộp. Bạn tự quyết định có sửa hay không.</span>
+      <span><Sparkle weight="duotone" />AI có thể soát kế hoạch và chỉ ra chỗ còn thiếu trước khi bạn nộp. Sửa hay không là do bạn.</span>
       <button type="button" className="secondary-button small ai-trigger" disabled={busy || !hasContent}
         title={hasContent ? undefined : "Nhập mục tiêu, công việc hoặc kỹ năng trước"}
         onClick={() => void run(`/student/internships/${placementId}/plan/ai-review`, {
           objectives: form.objectives, expectedTasks: form.expectedTasks, expectedSkills: form.expectedSkills,
         })}>
-        {busy ? <><CircleNotch className="spin" />AI đang đọc...</> : <><Lightning />Nhờ AI góp ý</>}
+        {busy ? <><CircleNotch className="spin" />AI đang đọc...</> : <><Lightning />Nhờ AI soát</>}
       </button>
     </div>
     <AiResultFrame suggestion={suggestion} stale={stale} error={error} onDismiss={dismiss}
-      staleText="Kế hoạch đã thay đổi sau lần góp ý này. Bấm “Nhờ AI góp ý” để nhận góp ý cho nội dung mới.">
+      staleText="Kế hoạch đã thay đổi sau lần góp ý này. Bấm “Nhờ AI soát” để nhận góp ý cho nội dung mới.">
       {result && <>
         <p className="ai-overview">{result.overall}</p>
         {result.strengths?.length > 0 && <div className="ai-block"><h4>Điểm đã tốt</h4><ul className="ai-list ai-list-good">{result.strengths.map((item, index) => <li key={index}><CheckCircle weight="fill" />{item}</li>)}</ul></div>}

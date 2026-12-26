@@ -6,25 +6,26 @@ test("@full kế hoạch thực tập qua đủ ba vai trò và hai vòng chỉn
   await test.step("Sinh viên tạo, lưu nháp và nộp kế hoạch", async () => {
     await login(page, accounts.student);
     await openStudentInternships(page);
+    await page.getByRole("tab", { name: "Kế hoạch" }).click();
 
-    await page.getByLabel("Tên kế hoạch / vị trí thực tập").fill("Kế hoạch thực tập Platform Engineering");
+    await page.getByLabel("Tên kế hoạch").fill("Kế hoạch thực tập Platform Engineering");
     await page.getByLabel("Bộ phận thực tập").fill("Platform Engineering");
     await page.getByLabel("Người hướng dẫn tại doanh nghiệp").fill("Nguyễn Hoàng Nam");
     await page.getByLabel("Email người hướng dẫn").fill("nam@vng.example");
     await page.getByLabel("Ngày kết thúc").fill("2026-12-15");
     await page.getByLabel("Mục tiêu thực tập").fill("Hiểu quy trình phát triển và vận hành một dịch vụ nội bộ.");
     await page.getByLabel("Công việc dự kiến").fill("Phát triển REST API, viết kiểm thử và tham gia theo dõi hệ thống.");
-    await page.getByLabel("Kỹ năng dự kiến phát triển").fill("Java, Spring Boot, PostgreSQL và làm việc nhóm.");
+    await page.getByLabel("Kỹ năng muốn phát triển").fill("Java, Spring Boot, PostgreSQL và làm việc nhóm.");
 
     const saveResponse = waitForApi(page, "PUT", "/student/internships/");
-    await page.getByRole("button", { name: "Lưu bản nháp" }).click();
+    await page.getByRole("button", { name: "Lưu nháp" }).click();
     expect((await saveResponse).status()).toBe(200);
-    await expect(page.getByText("Đã lưu bản nháp kế hoạch thực tập.")).toBeVisible();
+    await expect(page.getByText("Đã lưu bản nháp kế hoạch.")).toBeVisible();
 
     const submitResponse = waitForApi(page, "POST", "/plan/submit");
     await page.getByRole("button", { name: "Nộp kế hoạch" }).click();
     expect((await submitResponse).status()).toBe(200);
-    await expect(page.locator(".internship-detail-panel")).toContainText("Chờ doanh nghiệp duyệt");
+    await expect(page.locator(".internship-plan")).toContainText("Chờ doanh nghiệp duyệt");
   });
 
   await test.step("Doanh nghiệp yêu cầu chỉnh sửa", async () => {
@@ -46,10 +47,11 @@ test("@full kế hoạch thực tập qua đủ ba vai trò và hai vòng chỉn
     await logout(page);
     await login(page, accounts.student);
     await openStudentInternships(page);
+    await page.getByRole("tab", { name: "Kế hoạch" }).click();
     await expect(page.getByText("Vui lòng bổ sung sản phẩm bàn giao dự kiến cho từng nhóm công việc.").first()).toBeVisible();
     await page.getByLabel("Công việc dự kiến").fill("Phát triển REST API; bàn giao mã nguồn, bộ kiểm thử và tài liệu vận hành cuối kỳ.");
     let response = waitForApi(page, "PUT", "/student/internships/");
-    await page.getByRole("button", { name: "Lưu bản nháp" }).click();
+    await page.getByRole("button", { name: "Lưu nháp" }).click();
     expect((await response).status()).toBe(200);
     response = waitForApi(page, "POST", "/plan/submit");
     await page.getByRole("button", { name: "Nộp kế hoạch" }).click();
@@ -63,7 +65,7 @@ test("@full kế hoạch thực tập qua đủ ba vai trò và hai vòng chỉn
     response = waitForApi(page, "POST", "/plan/confirm");
     await dialog.getByRole("button", { name: "Xác nhận kế hoạch" }).click();
     expect((await response).status()).toBe(200);
-    await expect(page.locator(".internship-detail-panel")).toContainText("Chờ UIT duyệt");
+    await expect(page.locator(".internship-plan")).toContainText("Chờ UIT duyệt");
   });
 
   await test.step("UIT yêu cầu sửa, sinh viên nộp thẳng lại UIT", async () => {
@@ -81,14 +83,15 @@ test("@full kế hoạch thực tập qua đủ ba vai trò và hai vòng chỉn
     await logout(page);
     await login(page, accounts.student);
     await openStudentInternships(page);
+    await page.getByRole("tab", { name: "Kế hoạch" }).click();
     await page.getByLabel("Mục tiêu thực tập").fill("Vận dụng kiến thức thiết kế API, kiểm thử và cơ sở dữ liệu để hoàn thành sản phẩm theo chuẩn đầu ra học phần.");
     response = waitForApi(page, "PUT", "/student/internships/");
-    await page.getByRole("button", { name: "Lưu bản nháp" }).click();
+    await page.getByRole("button", { name: "Lưu nháp" }).click();
     expect((await response).status()).toBe(200);
     response = waitForApi(page, "POST", "/plan/submit");
     await page.getByRole("button", { name: "Nộp kế hoạch" }).click();
     expect((await response).status()).toBe(200);
-    await expect(page.locator(".internship-detail-panel")).toContainText("Chờ UIT duyệt");
+    await expect(page.locator(".internship-plan")).toContainText("Chờ UIT duyệt");
   });
 
   await test.step("UIT phê duyệt cuối và lịch sử được giữ lại", async () => {
