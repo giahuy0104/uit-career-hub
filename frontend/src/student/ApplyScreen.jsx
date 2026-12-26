@@ -4,7 +4,8 @@ import { Check, CircleNotch, ShieldCheck, Warning } from "@phosphor-icons/react"
 import { useAuth } from "../auth/AuthContext.jsx";
 import { companyInitials } from "../shared/company-initials.js";
 import { WorkspaceShell } from "../shared/WorkspaceShell.jsx";
-import { documentTypeLabels, formatBytes, formatDate, opportunityLabels, workModeLabels } from "./labels.js";
+import { DocumentChoice } from "./DocumentChoice.jsx";
+import { documentTypeLabels, formatDate, opportunityLabels, workModeLabels } from "./labels.js";
 import { SkillTags, useMySkillIds } from "./SkillTags.jsx";
 import "./apply.css";
 
@@ -13,14 +14,6 @@ const academicStatusLabels = { ACTIVE: "Đang học", SUSPENDED: "Tạm dừng",
 
 function Facts({ items }) {
   return <dl className="apply-facts">{items.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
-}
-
-function DocumentChoice({ type, document, checked, disabled = false, onChange, detail, tag, tone }) {
-  return <label className={`apply-choice ${checked ? "checked" : ""} ${disabled ? "disabled" : ""}`}>
-    <input type={type} name={type === "radio" ? "cv" : undefined} checked={checked} disabled={disabled} onChange={onChange} />
-    <span><strong>{document.fileName}</strong><small>{detail}, {formatBytes(document.fileSizeBytes)}</small></span>
-    {tag && <span className={`job-tag ${tone}`}>{tag}</span>}
-  </label>;
 }
 
 export function ApplyScreen({ job, navigate, user, onLogout }) {
@@ -106,7 +99,7 @@ export function ApplyScreen({ job, navigate, user, onLogout }) {
               {verifiedCvs.length
                 ? <div className="apply-choices" role="radiogroup" aria-label="CV ứng tuyển">{verifiedCvs.map((document) => <DocumentChoice key={document.id} type="radio" document={document} checked={selectedCv === document.id} onChange={() => setSelectedCv(document.id)}
                   detail={`Phiên bản ${document.version}`} tag={document.isDefault && "CV mặc định"} tone="plain" />)}</div>
-                : <p className="apply-alert" role="alert"><Warning size={20} /><span>Bạn chưa có CV đã xác minh nên chưa nộp đơn được. Hãy tải CV lên ở mục Hồ sơ &amp; CV và chờ UIT xác minh.</span></p>}
+                : <p className="student-alert" role="alert"><Warning size={20} /><span>Bạn chưa có CV đã xác minh nên chưa nộp đơn được. Hãy tải CV lên ở mục Hồ sơ &amp; CV và chờ UIT xác minh.</span></p>}
             </section>}
             {profile && <section className="apply-card">
               <header><div><h2>Tài liệu hỗ trợ</h2><p>Không bắt buộc. Chỉ gửi được tài liệu UIT đã xác minh.</p></div></header>
@@ -139,7 +132,7 @@ export function ApplyScreen({ job, navigate, user, onLogout }) {
             </section>
             <label className={`apply-card consent ${consent ? "checked" : ""}`}><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} /><span>Tôi đồng ý để UIT kiểm tra hồ sơ và chuyển các tài liệu đã chọn cho {job.company.name} nếu hồ sơ đạt.</span></label>
           </>}
-        {error && <p className="apply-alert" role="alert"><Warning size={20} /><span>{error}</span></p>}
+        {error && <p className="student-alert" role="alert"><Warning size={20} /><span>{error}</span></p>}
         <footer className="apply-footer">
           <button type="button" className="secondary-button" disabled={submitting} onClick={() => step === 1 ? navigate("jobs") : goTo(1)}>{step === 1 ? "Hủy" : "Quay lại"}</button>
           {step === 1

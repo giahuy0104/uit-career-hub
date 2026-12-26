@@ -1,0 +1,119 @@
+/* Student "Đơn ứng tuyển". The list, rows and detail panel come from jobs.css. */
+.applications .jobs-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); }
+.applications .jobs-column { gap: 16px; }
+.applications .jobs-card > header { padding: 14px 20px; }
+.applications .jobs-card h2 { font-size: 16px; }
+.applications .jobs-card.empty-state h2 { font-size: 18px; }
+.applications .jobs-search select { flex: 0 0 240px; height: 48px; padding: 0 12px; border: 1px solid #b9c5d4; border-radius: 10px; background: #fff; color: #14233b; font-size: 15px; font-weight: 500; }
+.applications .application-row { align-items: flex-start; padding-inline: 20px; }
+.application-row__meta { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; color: var(--muted); font-size: 13px; }
+
+.application-tag { padding: 3px 8px; border-radius: 6px; background: var(--blue-50); color: var(--navy); font-size: 13px; font-weight: 500; line-height: 1.4; white-space: nowrap; }
+.application-tag.action { background: #fff3de; color: #8a4b00; }
+.application-tag.good { background: #e6f4ec; color: #14663f; }
+.application-tag.ended { background: #edf1f5; color: #4a596e; }
+.application-row.selected .application-tag.active { background: #fff; }
+
+.application-detail { gap: 24px; }
+.application-head { flex-wrap: wrap; gap: 12px 14px; }
+.job-detail__head.application-head > div { flex: 1 1 200px; }
+.application-detail h3 { margin-bottom: 10px; }
+
+.application-callout { padding: 16px 18px; border: 1px solid #f0d5a8; border-radius: 10px; background: #fffaf1; }
+.application-callout.good { border-color: #bfe0cd; background: #f4faf6; }
+.application-callout h3 { margin-bottom: 6px; display: flex; align-items: center; gap: 8px; color: #8a4b00; }
+.application-callout.good h3 { color: #14663f; }
+.job-detail .application-callout > p { color: #14233b; }
+.application-callout footer { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; }
+.application-callout .student-alert { margin-top: 12px; }
+.application-detail :is(.application-callout, .application-offer) dl { margin: 12px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; }
+.application-detail .application-offer dl { margin-top: 0; }
+.application-detail dt { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.application-detail dd { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
+.application-detail dd .link-button { min-height: 0; margin: -11px 0; padding: 11px 0; gap: 6px; text-align: left; }
+.application-detail dd .link-button svg { flex: none; }
+.application-detail dd .link-button span { min-width: 0; overflow-wrap: anywhere; }
+
+.application-note { padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; border-radius: 10px; background: var(--canvas); }
+.application-note.good { background: #f4faf6; }
+.application-note p { flex: 1 1 260px; margin: 0; color: #3c4b61; font-size: 15px; line-height: 1.55; }
+
+.application-steps { margin: 0; padding: 0; display: flex; list-style: none; }
+.application-steps li { position: relative; flex: 1 1 0; min-width: 0; padding-right: 8px; }
+.application-steps li:not(:last-child)::before { content: ""; position: absolute; top: 13px; left: 28px; right: 0; height: 2px; background: #d5dde6; }
+.application-steps li.done:not(:last-child)::before { background: var(--navy); }
+.application-steps li > span { position: relative; width: 28px; height: 28px; display: grid; place-items: center; border: 2px solid #b9c5d4; border-radius: 50%; background: #fff; color: var(--muted); font-size: 13px; font-weight: 600; }
+.application-steps .current > span { border-color: var(--navy); color: var(--navy); }
+.application-steps .done > span { border-color: var(--navy); background: var(--navy); color: #fff; }
+.application-steps .stopped > span { border-color: #4a596e; background: #4a596e; color: #fff; }
+.application-steps li > div { padding-top: 8px; }
+.application-steps :is(strong, small) { display: block; line-height: 1.45; }
+.application-steps strong { font-size: 14px; }
+.application-steps small { color: var(--muted); font-size: 13px; }
+.application-steps .next strong { color: var(--muted); font-weight: 500; }
+
+.application-files { margin: 0; padding: 0; display: grid; gap: 8px; list-style: none; }
+.application-files li { padding: 10px 14px; display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 10px; }
+.application-files svg { flex: none; color: var(--navy); }
+.application-files li > div { min-width: 0; }
+.application-files :is(strong, small) { display: block; line-height: 1.45; overflow-wrap: anywhere; }
+.application-files strong { font-size: 14px; }
+.application-files small { color: var(--muted); font-size: 13px; }
+
+.application-history { margin: 0; padding: 0; display: grid; gap: 14px; list-style: none; }
+.application-history li { position: relative; padding-left: 22px; }
+.application-history li::before { content: ""; position: absolute; top: 6px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: #b9c5d4; }
+.application-history li:first-child::before { background: var(--navy); }
+.application-history :is(strong, small) { display: block; line-height: 1.55; }
+.application-history strong { font-size: 14px; }
+.application-history small { color: var(--muted); font-size: 13px; }
+.application-history p { margin: 2px 0 0; color: #3c4b61; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+
+.application-leave { padding-top: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; border-top: 1px solid var(--line); }
+.application-leave p { flex: 1 1 220px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+
+/* The evaluation form is shared with the company portal; here it takes the student type scale. */
+.application-detail .internship-evaluation-panel { margin: 0; border-color: var(--line); border-radius: 10px; background: #fff; }
+.application-detail .internship-evaluation-panel :is(h3, header h3) { margin: 0; color: #14233b; font-size: 16px; }
+.application-detail .internship-evaluation-panel :is(p, small, strong, i, label > span, select, textarea, .internship-evaluation-status, .internship-evaluation-locked, .internship-evaluation-success) { font-size: 14px; line-height: 1.5; text-transform: none; }
+.application-detail .internship-evaluation-panel :is(small, i) { font-size: 13px; }
+.application-detail .internship-evaluation-panel :is(.internship-evaluation-status, .internship-evaluation-locked, .internship-recommendation) { background: var(--canvas); }
+.application-detail .internship-evaluation-panel select { min-height: 44px; }
+
+.student-dialog { width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 0; border-radius: 14px; background: #fff; color: #14233b; overflow-y: auto; }
+.student-dialog::backdrop { background: rgba(20, 35, 59, .6); }
+.student-dialog > div { padding: 20px 24px 24px; display: grid; gap: 16px; }
+.student-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.student-dialog h2 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.35; }
+.student-dialog header button { flex: none; width: 44px; height: 44px; margin-right: -10px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: #4a596e; }
+.student-dialog header button:hover { background: var(--canvas); }
+.student-dialog p:not(.student-alert) { margin: 0; color: #3c4b61; font-size: 15px; line-height: 1.6; }
+.student-dialog p strong { color: #14233b; font-weight: 600; }
+.student-dialog small { color: var(--muted); font-size: 13px; line-height: 1.55; }
+.student-dialog label:not(.apply-choice) > span { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; line-height: 1.5; }
+.student-dialog :is(select, textarea) { width: 100%; padding: 12px; border: 1px solid #b9c5d4; border-radius: 10px; background: #fff; color: #14233b; font: inherit; font-size: 15px; line-height: 1.5; }
+.student-dialog select { height: 48px; padding-block: 0; }
+.student-dialog textarea { display: block; resize: vertical; }
+.student-dialog footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.student-dialog .primary-button:disabled { border-color: #dfe5ec; background: #e8edf2; color: #4a596e; opacity: 1; }
+
+@media (max-width: 1160px) {
+  .applications .jobs-columns { grid-template-columns: minmax(0, 1fr); }
+  .application-detail { padding-bottom: 28px; }
+  .application-row.selected .application-tag.active { background: var(--blue-50); }
+}
+
+@media (max-width: 620px) {
+  .applications .jobs-search select { flex: 1 1 100%; font-size: 16px; }
+  .applications .jobs-card > header, .applications .application-row { padding-inline: 16px; }
+  .application-steps { flex-direction: column; }
+  .application-steps li { flex: none; padding: 0 0 12px 40px; min-height: 40px; }
+  .application-steps li:last-child { padding-bottom: 0; min-height: 28px; }
+  .application-steps li > span { position: absolute; top: 0; left: 0; }
+  .application-steps li:not(:last-child)::before { top: 28px; right: auto; bottom: 0; left: 13px; width: 2px; height: auto; }
+  .application-steps li > div { padding-top: 4px; }
+  .application-detail :is(.application-callout, .application-offer) dl { grid-template-columns: minmax(0, 1fr); }
+  .student-dialog > div { padding: 16px; }
+  .student-dialog :is(select, textarea) { font-size: 16px; }
+  .student-dialog footer > button { flex: 1 1 auto; }
+}

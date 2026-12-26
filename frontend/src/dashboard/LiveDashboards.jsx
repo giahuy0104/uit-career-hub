@@ -19,6 +19,7 @@ import {
 
 import { useAuth } from "../auth/AuthContext.jsx";
 import { companyInitials } from "../shared/company-initials.js";
+import { applicationStatusLabels } from "../student/application-view.js";
 import { applicationStages } from "./application-stages.js";
 import "./student-dashboard.css";
 
@@ -160,7 +161,7 @@ export function LiveStudentDashboard({ navigate, user }) {
         <Panel title="Tiến trình gần nhất" action={latest && <button type="button" className="link-button" onClick={() => navigate("applications")}>Xem đơn</button>}>
           {latest ? <div className="student-progress">
             <p>{latest.jobTitle} · {latest.companyName}</p>
-            <ol>{applicationStages(latest.status, applicationStatusCopy[latest.status] || latest.status).map(({ label, state: stage }) => <li key={label} className={stage} aria-current={stage === "current" ? "step" : undefined}>
+            <ol>{applicationStages(latest.status, applicationStatusLabels[latest.status] || latest.status).map(({ label, state: stage }) => <li key={label} className={stage} aria-current={stage === "current" ? "step" : undefined}>
               <span aria-hidden="true">{stage === "done" && <Check size={14} weight="bold" />}{stage === "stopped" && <X size={14} weight="bold" />}</span>
               <div><strong>{label}</strong>{["current", "stopped", "finished"].includes(stage) && <small>Cập nhật {formatDate(latest.lastTransitionAt, true)}</small>}</div>
             </li>)}</ol>

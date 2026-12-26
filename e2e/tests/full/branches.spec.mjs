@@ -55,14 +55,14 @@ test("@full Student nộp hồ sơ bổ sung theo yêu cầu UIT", async ({ page
   await login(page, accounts.student);
   await page.getByRole("button", { name: "Đơn ứng tuyển", exact: true }).first().click();
   await selectApplication(page, frontendJob);
-  await expect(page.locator(".active-application .status-pill")).toHaveText("Cần bổ sung hồ sơ");
-  await page.getByRole("button", { name: "Bổ sung hồ sơ", exact: true }).click();
+  await expect(page.locator(".application-detail .application-status")).toHaveText("Cần bổ sung hồ sơ");
+  await page.getByRole("button", { name: "Chọn tài liệu", exact: true }).click();
   const supplementDialog = getDialog(page, "Bổ sung hồ sơ");
   await expect(supplementDialog.getByText("Bang_diem_20521067.pdf", { exact: true })).toBeVisible();
   const resubmitResponse = waitForApi(page, "POST", "/resubmit");
-  await supplementDialog.getByRole("button", { name: "Nộp hồ sơ bổ sung" }).click();
+  await supplementDialog.getByRole("button", { name: "Nộp bổ sung" }).click();
   expect((await resubmitResponse).status()).toBe(200);
-  await expect(page.locator(".active-application .status-pill")).toHaveText("UIT đang kiểm duyệt");
+  await expect(page.locator(".application-detail .application-status")).toHaveText("UIT đang kiểm tra");
 });
 
 test("@full UIT từ chối hồ sơ không đủ điều kiện", async ({ page }) => {
@@ -80,7 +80,7 @@ test("@full UIT từ chối hồ sơ không đủ điều kiện", async ({ page
   await login(page, accounts.student);
   await page.getByRole("button", { name: "Đơn ứng tuyển", exact: true }).first().click();
   await selectApplication(page, frontendJob);
-  await expect(page.locator(".active-application .status-pill")).toHaveText("UIT từ chối");
+  await expect(page.locator(".application-detail .application-status")).toHaveText("UIT không duyệt");
 });
 
 test("@full Company chọn ứng viên không phù hợp", async ({ page }) => {
@@ -106,11 +106,11 @@ test("@full Student rút đơn khi Company đang xem", async ({ page }) => {
   await selectApplication(page, dataJob);
   await page.getByRole("button", { name: "Rút đơn", exact: true }).click();
   const dialog = getDialog(page, "Rút đơn ứng tuyển?");
-  await dialog.getByLabel("Lý do chi tiết *").fill("Tôi thay đổi kế hoạch học tập trong học kỳ này.");
+  await dialog.getByLabel("Nói rõ hơn").fill("Tôi thay đổi kế hoạch học tập trong học kỳ này.");
   const withdrawResponse = waitForApi(page, "POST", "/withdraw");
-  await dialog.getByRole("button", { name: "Xác nhận rút đơn" }).click();
+  await dialog.getByRole("button", { name: "Rút đơn", exact: true }).click();
   expect((await withdrawResponse).status()).toBe(200);
-  await expect(page.locator(".active-application .status-pill")).toHaveText("Đã rút đơn");
+  await expect(page.locator(".application-detail .application-status")).toHaveText("Đã rút đơn");
 });
 
 test("@full Student hủy tham gia phỏng vấn", async ({ page, request }) => {
@@ -136,13 +136,13 @@ test("@full Student hủy tham gia phỏng vấn", async ({ page, request }) => 
   await login(page, accounts.studentAuxiliary);
   await page.getByRole("button", { name: "Đơn ứng tuyển", exact: true }).first().click();
   await selectApplication(page, dataJob);
-  await page.getByRole("button", { name: "Hủy tham gia PV", exact: true }).click();
+  await page.getByRole("button", { name: "Hủy tham gia", exact: true }).click();
   const dialog = getDialog(page, "Hủy tham gia phỏng vấn?");
-  await dialog.getByLabel("Lý do chi tiết *").fill("Lịch phỏng vấn trùng với lịch thi bắt buộc của trường.");
+  await dialog.getByLabel("Nói rõ hơn").fill("Lịch phỏng vấn trùng với lịch thi bắt buộc của trường.");
   const cancelResponse = waitForApi(page, "POST", "/cancel-interview");
-  await dialog.getByRole("button", { name: "Xác nhận hủy tham gia" }).click();
+  await dialog.getByRole("button", { name: "Hủy tham gia", exact: true }).click();
   expect((await cancelResponse).status()).toBe(200);
-  await expect(page.locator(".active-application .status-pill")).toHaveText("Đã rút đơn");
+  await expect(page.locator(".application-detail .application-status")).toHaveText("Đã rút đơn");
 });
 
 test("@full Student từ chối offer", async ({ page }) => {
@@ -150,10 +150,10 @@ test("@full Student từ chối offer", async ({ page }) => {
   await page.getByRole("button", { name: "Đơn ứng tuyển", exact: true }).first().click();
   await selectApplication(page, backendJob);
   await page.getByRole("button", { name: "Từ chối", exact: true }).click();
-  const dialog = getDialog(page, "Từ chối offer");
-  await dialog.getByLabel("Lý do *").fill("Tôi đã chọn một cơ hội khác phù hợp hơn với định hướng cá nhân.");
+  const dialog = getDialog(page, "Từ chối lời mời?");
+  await dialog.getByLabel("Lý do").fill("Tôi đã chọn một cơ hội khác phù hợp hơn với định hướng cá nhân.");
   const declineResponse = waitForApi(page, "POST", "/offer/decline");
-  await dialog.getByRole("button", { name: "Xác nhận từ chối" }).click();
+  await dialog.getByRole("button", { name: "Từ chối lời mời" }).click();
   expect((await declineResponse).status()).toBe(200);
-  await expect(page.locator(".active-application .status-pill")).toHaveText("Đã từ chối offer");
+  await expect(page.locator(".application-detail .application-status")).toHaveText("Đã từ chối lời mời");
 });
