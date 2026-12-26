@@ -65,7 +65,7 @@ test("@full kế hoạch thực tập qua đủ ba vai trò và hai vòng chỉn
     response = waitForApi(page, "POST", "/plan/confirm");
     await dialog.getByRole("button", { name: "Xác nhận kế hoạch" }).click();
     expect((await response).status()).toBe(200);
-    await expect(page.locator(".internship-plan")).toContainText("Chờ UIT duyệt");
+    await expect(page.locator(".internship-detail-panel")).toContainText("Chờ UIT duyệt");
   });
 
   await test.step("UIT yêu cầu sửa, sinh viên nộp thẳng lại UIT", async () => {
