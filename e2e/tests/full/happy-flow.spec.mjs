@@ -57,8 +57,8 @@ test("@full happy flow ba vai trò đến placement", async ({ page }) => {
     await page.getByRole("button", { name: "Ứng tuyển", exact: true }).click();
 
     await expect(page.getByRole("heading", { name: `Ứng tuyển ${jobTitle}` })).toBeVisible();
-    await page.locator("label.consent input[type=checkbox]").check();
     await page.getByRole("button", { name: "Tiếp tục" }).click();
+    await page.locator("label.consent input[type=checkbox]").check();
     const applyResponse = waitForApi(page, "POST", "/applications");
     await page.getByRole("button", { name: "Gửi đơn ứng tuyển" }).click();
     expect((await applyResponse).status()).toBe(201);
