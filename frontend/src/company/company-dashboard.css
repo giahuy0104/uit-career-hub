@@ -1,0 +1,54 @@
+/* Company "Tổng quan". Header, panels and metrics come from dashboard/student-dashboard.css. */
+.company-overview .student-metrics dd + dd { margin-top: 4px; color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.45; }
+.company-overview .empty-hint > svg { display: none; }
+.company-overview .portal-panel > .empty-hint { border-top: 1px solid var(--line); }
+
+.company-revision { padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; border: 1px solid #f0d9b0; border-radius: 12px; background: #fff3de; }
+.company-revision > div { flex: 1 1 240px; }
+.company-revision strong, .company-revision span { display: block; }
+.company-revision strong { color: #8a4b00; font-size: 15px; line-height: 1.5; }
+.company-revision span { color: #3c4b61; font-size: 14px; line-height: 1.55; }
+
+.company-waiting { margin: 0; padding: 0; list-style: none; }
+.company-waiting li { border-top: 1px solid var(--line); }
+.company-waiting button { width: 100%; padding: 14px 24px; display: flex; align-items: center; gap: 16px; border: 0; background: transparent; color: #14233b; text-align: left; }
+.company-waiting button:hover { background: #f8fafc; }
+.company-waiting button:focus-visible { outline-offset: -3px; }
+.company-waiting button > svg { flex: none; color: var(--muted); }
+.company-waiting__mark { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--blue-50); color: var(--navy); font-size: 14px; font-weight: 600; }
+.company-waiting__name { flex: 1; min-width: 0; }
+.company-waiting__name > * { display: block; overflow-wrap: anywhere; }
+.company-waiting__name strong { font-size: 15px; line-height: 1.45; }
+.company-waiting__name small { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.company-waiting__time { flex: 0 0 120px; color: #3c4b61; font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.company-waiting__time.late { color: #8a4b00; font-weight: 600; }
+.company-waiting__status { flex: 0 0 150px; }
+.company-waiting__status b { padding: 4px 10px; display: inline-block; border-radius: 6px; background: #edf1f5; color: #4a596e; font-size: 13px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.company-waiting__status b.new { background: var(--blue-50); color: var(--navy); }
+.company-waiting__status b.success { background: #e6f4ec; color: #14663f; }
+
+.company-performance { width: 100%; border-collapse: collapse; }
+.company-performance :is(th, td) { padding: 14px 24px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.5; text-align: right; }
+.company-performance td { font-variant-numeric: tabular-nums; }
+.company-performance :is(th:first-child) { font-weight: 600; text-align: left; overflow-wrap: anywhere; }
+.company-performance thead th { padding-block: 10px; background: var(--canvas); color: #3c4b61; font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+@media (max-width: 620px) {
+  .company-overview .student-metrics { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+  .company-overview .student-metrics > div { display: block; margin: -1px 0 0 -1px; padding: 14px 16px; border: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); text-align: left; }
+  .company-overview .student-metrics dd { margin: 2px 0 0; }
+  .company-overview .student-metrics dd + dd { display: none; }
+  .company-revision { padding-inline: 16px; }
+  .company-waiting button { padding-inline: 16px; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; }
+  .company-waiting__name { flex-basis: calc(100% - 56px); }
+  .company-waiting__status { order: 1; flex: none; margin-left: 56px; }
+  .company-waiting__time { order: 2; flex: none; padding: 2px 0; }
+  .company-waiting button > svg { display: none; }
+  .company-performance, .company-performance tbody { display: block; }
+  .company-performance thead { display: none; }
+  .company-performance tr { padding: 14px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; border-top: 1px solid var(--line); }
+  .company-performance tbody :is(th, td) { padding: 0; border: 0; }
+  .company-performance tbody th { grid-column: 1 / -1; margin-bottom: 4px; }
+  .company-performance td { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; line-height: 1.6; }
+  .company-performance td::before { content: attr(data-label); color: #3c4b61; font-weight: 400; }
+}

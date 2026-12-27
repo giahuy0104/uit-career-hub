@@ -13,7 +13,7 @@ const jobTitle = "E2E Thực tập sinh Fullstack";
 test("@full happy flow ba vai trò đến placement", async ({ page }) => {
   await test.step("Company tạo và gửi tin", async () => {
     await login(page, accounts.company);
-    await expect(page.getByRole("heading", { name: "Tổng quan tuyển dụng", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^(Tổng quan tuyển dụng|Bạn có \d+ hồ sơ)/, level: 1 })).toBeVisible();
     await openPortalSection(page, "Tin tuyển dụng", "Tin tuyển dụng");
     await page.getByRole("button", { name: "Tạo tin tuyển dụng", exact: true }).click();
 

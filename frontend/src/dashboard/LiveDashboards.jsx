@@ -7,12 +7,10 @@ import {
   CheckCircle,
   CircleNotch,
   Clock,
-  ClockCountdown,
   FileText,
   TrendUp,
   UploadSimple,
   UserCheck,
-  Users,
   Warning,
   X,
 } from "@phosphor-icons/react";
@@ -55,7 +53,7 @@ function MetricCard({ label, value, helper, Icon, tone = "blue" }) {
   return <article className={`metric-card ${tone}`}><span className="metric-icon"><Icon size={22} weight="duotone" /></span><div><small>{label}</small><strong>{value}</strong><p>{helper}</p></div></article>;
 }
 
-function Panel({ title, action, children }) {
+export function Panel({ title, action, children }) {
   return <section className="portal-panel"><header><h2>{title}</h2>{action}</header>{children}</section>;
 }
 
@@ -63,11 +61,11 @@ function Status({ tone = "neutral", children }) {
   return <span className={`portal-status ${tone}`}>{children}</span>;
 }
 
-function Empty({ title, text }) {
+export function Empty({ title, text }) {
   return <div className="empty-hint"><CheckCircle size={30} /><strong>{title}</strong><p>{text}</p></div>;
 }
 
-function useLiveDashboard(path) {
+export function useLiveDashboard(path) {
   const { authorizedRequest } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -90,7 +88,7 @@ function useLiveDashboard(path) {
   return { data, loading, error, reload: load };
 }
 
-function DashboardState({ loading, error, reload }) {
+export function DashboardState({ loading, error, reload }) {
   if (loading) return <Panel title="Đang tổng hợp dữ liệu"><div className="portal-loading" role="status"><CircleNotch className="spin" />Đang tải số liệu mới nhất...</div></Panel>;
   if (error) return <Panel title="Chưa tải được dashboard"><div className="portal-error" role="alert"><Warning />{error}<button className="secondary-button small" onClick={reload}>Thử lại</button></div></Panel>;
   return null;
@@ -222,33 +220,5 @@ export function LiveAdminDashboard({ navigate }) {
       <Panel title="Ứng tuyển theo trạng thái"><div className="funnel-bars">{funnel.map((item) => <div key={item.status}><span>{item.label}</span><div><i style={{ width: `${item.width}%` }} /></div><strong>{item.count}</strong></div>)}</div></Panel>
       <Panel title="Doanh nghiệp hoạt động"><div className="rank-list">{data.topCompanies.length ? data.topCompanies.map((company, index) => <div key={company.companyId}><span>{index + 1}</span><div><strong>{company.companyName}</strong><small>{company.recruitingJobs} vị trí đang tuyển</small></div><b>{company.applications} hồ sơ</b></div>) : <Empty title="Chưa có dữ liệu" text="Số liệu sẽ xuất hiện khi có tin và đơn ứng tuyển." />}</div></Panel>
     </div>
-  </>;
-}
-
-export function LiveCompanyDashboard({ navigate }) {
-  const state = useLiveDashboard("/companies/me/dashboard");
-  const data = state.data;
-  if (!data) return <DashboardState {...state} />;
-
-  return <>
-    <div className="metric-grid four">
-      <MetricCard label="Tin đang tuyển" value={data.metrics.recruitingJobs} helper={`${data.metrics.pendingJobReviews} tin chờ UIT duyệt`} Icon={Briefcase} />
-      <MetricCard label="Hồ sơ mới từ UIT" value={data.metrics.newCandidates} helper="Chưa bắt đầu sàng lọc" Icon={Users} tone="amber" />
-      <MetricCard label="Phỏng vấn tuần này" value={data.metrics.interviewsThisWeek} helper="Theo lịch hiện tại" Icon={CalendarCheck} tone="purple" />
-      <MetricCard label="Ứng viên đã nhận" value={data.metrics.hiresThisMonth} helper="Đã xác nhận trong tháng" Icon={UserCheck} tone="green" />
-    </div>
-    <div className="portal-two-column wide-left">
-      <Panel title="Ứng viên cần xử lý" action={<button className="link-button" onClick={() => navigate("company-candidates")}>Xem tất cả <ArrowRight /></button>}>
-        {data.recentCandidates.length ? <div className="candidate-quick-list">{data.recentCandidates.map((candidate) => <button key={candidate.applicationId} onClick={() => navigate("company-candidates")}><span className="candidate-initials">{candidate.studentName.split(" ").slice(-2).map((part) => part[0]).join("")}</span><div><strong>{candidate.studentName}</strong><small>{candidate.jobTitle} · GPA {candidate.gpa ?? "—"}</small></div><Status tone={candidate.status === "FORWARDED_TO_COMPANY" ? "info" : "warning"}>{applicationStatusCopy[candidate.status] || candidate.status}</Status><ArrowRight /></button>)}</div> : <Empty title="Không có ứng viên chờ xử lý" text="Hồ sơ mới do UIT chuyển sẽ xuất hiện tại đây." />}
-      </Panel>
-      <Panel title="Hạn xử lý">
-        <div className={`sla-card ${data.actionQueue.overdueCandidates ? "urgent" : "success"}`}><ClockCountdown /><div><strong>{data.actionQueue.overdueCandidates} hồ sơ quá 48 giờ</strong><p>{data.actionQueue.overdueCandidates ? "Cần ưu tiên xử lý để không ảnh hưởng ứng viên." : "Các hồ sơ đang nằm trong thời hạn xử lý."}</p></div></div>
-        <div className={`sla-card ${data.actionQueue.revisionRequiredJobs ? "warning" : "success"}`}><Warning /><div><strong>{data.actionQueue.revisionRequiredJobs} tin cần chỉnh sửa</strong><p>{data.actionQueue.revisionRequiredJobs ? "UIT đã gửi yêu cầu cập nhật nội dung." : "Không có yêu cầu chỉnh sửa đang chờ."}</p></div></div>
-        <button className="secondary-button full" onClick={() => navigate("company-notifications")}>Xem tất cả việc cần làm</button>
-      </Panel>
-    </div>
-    <Panel title="Hiệu quả tin đang tuyển">
-      {data.jobPerformance.length ? <div className="simple-table company-job-summary"><div className="table-head"><span>Vị trí</span><span>Ứng tuyển</span><span>UIT chuyển đến</span><span>Phỏng vấn</span><span>Nhận việc</span><span /></div>{data.jobPerformance.map((job) => <button key={job.jobId} onClick={() => navigate("company-jobs")}><strong>{job.title}</strong><span>{job.applications}</span><span>{job.forwarded}</span><span>{job.interviews}</span><span>{job.hires}</span><ArrowRight /></button>)}</div> : <Empty title="Chưa có tin đang tuyển" text="Tin được UIT duyệt sẽ có số liệu tại đây." />}
-    </Panel>
   </>;
 }
