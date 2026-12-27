@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check } from "@phosphor-icons/react";
+import { Check, MagnifyingGlass } from "@phosphor-icons/react";
 
 import "./tag-picker.css";
 
@@ -15,7 +15,7 @@ export function TagPicker({ label, hint, options, value, onChange, max, disabled
   return <fieldset className="tag-picker" disabled={disabled}>
     <legend>{label}</legend>
     {hint && <p>{hint}</p>}
-    {options.length > 12 && <input type="search" aria-label={`Tìm ${label.toLocaleLowerCase("vi")}`} placeholder="Tìm nhanh..." value={query} onChange={(event) => setQuery(event.target.value)} />}
+    {options.length > 12 && <label className="tag-picker-search"><MagnifyingGlass size={20} /><input type="search" aria-label={`Tìm ${label.toLocaleLowerCase("vi")}`} placeholder={`Tìm ${label.toLocaleLowerCase("vi")}`} value={query} onChange={(event) => setQuery(event.target.value)} /></label>}
     <div className="tag-picker-options">
       {visible.map((option) => {
         const active = selected.has(option.id);

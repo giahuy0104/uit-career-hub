@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
-  Briefcase,
   Buildings,
   CalendarBlank,
   CalendarCheck,
@@ -9,7 +8,6 @@ import {
   CheckCircle,
   ClipboardText,
   CircleNotch,
-  DotsThree,
   DownloadSimple,
   FileText,
   GraduationCap,
@@ -18,7 +16,6 @@ import {
   MagnifyingGlass,
   PaperPlaneTilt,
   PencilSimple,
-  Plus,
   SealCheck,
   ShieldCheck,
   UserCheck,
@@ -45,13 +42,12 @@ import { CandidatesScreen } from "./company/CandidatesScreen.jsx";
 import { JobReviewAssist } from "./uit/JobReviewAssist.jsx";
 import { ProfileReviewAssist } from "./uit/ProfileReviewAssist.jsx";
 import { DocumentCheckAssist } from "./uit/DocumentCheckAssist.jsx";
-import { JobDraftReview } from "./company/JobDraftReview.jsx";
+import { JobPostEditor } from "./company/JobPostEditor.jsx";
+import { JobPostsScreen } from "./company/JobPostsScreen.jsx";
 import { AdminPlacementLifecycle } from "./placements/AdminPlacementLifecycle.jsx";
-import { InternshipEvaluationPanel } from "./placements/InternshipEvaluationPanel.jsx";
 import { AdminTaxonomyManagement } from "./taxonomy/TaxonomyManagement.jsx";
 import { ProfileScreen } from "./student/ProfileScreen.jsx";
-import { TagPicker } from "./shared/TagPicker.jsx";
-import { TagSuggestions } from "./shared/TagSuggestions.jsx";
+import { Dialog, DialogActions } from "./student/Dialog.jsx";
 import { LiveAdminDashboard, LiveStudentDashboard } from "./dashboard/LiveDashboards.jsx";
 import { CompanyDashboard } from "./company/CompanyDashboard.jsx";
 import {
@@ -62,17 +58,6 @@ import {
   userInitials,
   WorkspaceShell,
 } from "./shared/WorkspaceShell.jsx";
-
-const jobStatusCopy = {
-  DRAFT: ["Bản nháp", "neutral"],
-  PENDING_UIT_REVIEW: ["Chờ UIT duyệt", "warning"],
-  REVISION_REQUIRED: ["Cần chỉnh sửa", "urgent"],
-  RECRUITING: ["Đang tuyển", "success"],
-  PAUSED: ["Tạm dừng", "neutral"],
-  EXPIRED: ["Hết hạn", "neutral"],
-  REJECTED: ["Đã từ chối", "urgent"],
-  CLOSED: ["Đã đóng", "neutral"],
-};
 
 const opportunityCopy = {
   INTERNSHIP: "Thực tập",
@@ -824,12 +809,22 @@ function AdminPlacements({ targetApplicationId = null }) {
 }
 
 export function CompanyPortal({ route, navigate, navigationPayload, user, onLogout }) {
-  const [modal,setModal] = useState(null);
-  const [jobsVersion, setJobsVersion] = useState(0);
+  const [editor, setEditor] = useState(null); // { job } while a post is being written
+  const [savedPost, setSavedPost] = useState(null); // { id, message } right after a save
+  const [leaving, setLeaving] = useState(null); // the navigation waiting for "discard the text?"
+  const dirtyRef = useRef(false);
+  // Every way out of the form goes through here, so unsaved text is never dropped silently.
+  const go = (destination, payload) => {
+    if (editor && dirtyRef.current) { setLeaving({ destination, payload }); return; }
+    setEditor(null);
+    setSavedPost(null);
+    navigate(destination, payload);
+  };
+  const openEditor = (job = null) => { navigate("company-jobs"); setEditor({ job }); };
   const titles = {
     "company-dashboard": ["Tổng quan tuyển dụng", "Theo dõi tin tuyển dụng, ứng viên UIT chuyển đến và việc cần xử lý."],
     "company-profile": ["Hồ sơ doanh nghiệp", "Quản lý thông tin hiển thị với sinh viên và tài khoản tuyển dụng."],
-    "company-jobs": ["Tin tuyển dụng", "Soạn, gửi UIT phê duyệt và theo dõi hiệu quả từng tin."],
+    "company-jobs": ["Tin tuyển dụng", "Soạn tin, gửi UIT duyệt và theo dõi kết quả."],
     "company-candidates": ["Ứng viên", "Hồ sơ UIT đã kiểm tra và chuyển đến bạn."],
     "company-interviews": ["Lịch phỏng vấn", "Tạo lịch, gửi lời mời và cập nhật kết quả phỏng vấn."],
     "company-internships": ["Sinh viên thực tập", "Xác nhận kế hoạch và nhật ký hằng tuần hoặc gửi góp ý để sinh viên điều chỉnh."],
@@ -840,135 +835,17 @@ export function CompanyPortal({ route, navigate, navigationPayload, user, onLogo
   const pageAction = activeRoute === 'company-interviews'
     ? <button className="primary-button" onClick={() => navigate('company-candidates')}><Users />Mở danh sách ứng viên</button>
     : undefined;
-  const action = activeRoute === 'company-jobs' ? <button className="primary-button" onClick={() => setModal('job')}><Plus />Tạo tin tuyển dụng</button> : null;
-  return <WorkspaceShell role="company" route={activeRoute} navigate={navigate} title={title} description={description} actions={pageAction || action} user={user} onLogout={onLogout}>
-    {activeRoute==='company-dashboard'&&<CompanyDashboard navigate={navigate} onCreateJob={() => setModal('job')} />} {activeRoute==='company-profile'&&<CompanyProfileManagement/>} {activeRoute==='company-jobs'&&<LiveCompanyJobs refreshKey={jobsVersion} onCreate={()=>setModal({ type: 'job', job: null })} onEdit={job=>setModal({ type: 'job', job })}/>} {activeRoute==='company-candidates'&&<CandidatesScreen navigate={navigate} targetApplicationId={navigationPayload?.notification?.resourceId}/>} {activeRoute==='company-interviews'&&<LiveCompanyInterviews navigate={navigate}/>} {activeRoute==='company-internships'&&<InternshipPlanWorkspace role="company" targetPlacementId={navigationPayload?.notification?.payload?.placementId}/>} {activeRoute==='company-notifications'&&<CompanyNotifications navigate={navigate}/>}
-    {modal?.type === 'job' && <JobPostModal job={modal.job} close={() => setModal(null)} onComplete={() => { setJobsVersion(value => value + 1); setModal(null); }} />}
-    {modal === 'job' && <JobPostModal close={() => setModal(null)} onComplete={() => { setJobsVersion(value => value + 1); setModal(null); if (activeRoute !== 'company-jobs') navigate('company-jobs'); }} />}
+  if (activeRoute === "company-jobs" && editor) return <WorkspaceShell role="company" route={activeRoute} navigate={go} title={editor.job ? "Sửa tin tuyển dụng" : "Tạo tin tuyển dụng"} back={{ label: "Tin tuyển dụng", onClick: () => go("company-jobs") }} user={user} onLogout={onLogout}>
+    <JobPostEditor job={editor.job} dirtyRef={dirtyRef} onDone={(id, message) => { setSavedPost({ id, message }); setEditor(null); window.scrollTo({ top: 0 }); }} />
+    {leaving && <Dialog title="Bỏ nội dung chưa lưu?" onClose={() => setLeaving(null)}>
+      <p>Những gì bạn vừa nhập sẽ mất nếu rời trang này.</p>
+      <DialogActions cancel="Ở lại" confirm="Bỏ nội dung" danger onCancel={() => setLeaving(null)} onConfirm={() => { setLeaving(null); setEditor(null); navigate(leaving.destination, leaving.payload); }} />
+    </Dialog>}
   </WorkspaceShell>;
-}
-
-function LiveCompanyJobs({ onCreate, onEdit, refreshKey }) {
-  const { authorizedRequest } = useAuth();
-  const [filter, setFilter] = useState("ALL");
-  const [jobs, setJobs] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const loadJobs = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const response = await authorizedRequest("/companies/me/jobs?page=1&pageSize=100");
-      setJobs(response.data);
-    } catch (requestError) {
-      setError(getApiError(requestError));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => { void loadJobs(); }, [authorizedRequest, refreshKey]);
-  const filters = [
-    ["ALL", "Tất cả"],
-    ["DRAFT", "Bản nháp"],
-    ["PENDING_UIT_REVIEW", "Chờ UIT duyệt"],
-    ["REVISION_REQUIRED", "Cần chỉnh sửa"],
-    ["RECRUITING", "Đang tuyển"],
-    ["REJECTED", "Đã từ chối"],
-  ];
-  const rows = filter === "ALL" ? jobs : jobs.filter(job => job.status === filter);
-
-  return <Panel title="Danh sách tin" action={<div className="segmented-filter job-filters">{filters.map(([value, label]) => <button key={value} className={filter === value ? "active" : ""} onClick={() => setFilter(value)}>{label}</button>)}</div>}>{loading ? <div className="portal-loading" role="status"><CircleNotch className="spin" />Đang tải danh sách tin...</div> : error ? <div className="portal-error" role="alert"><Warning />{error}<button className="secondary-button small" onClick={loadJobs}>Thử lại</button></div> : <><div className="simple-table company-jobs-table live-job-table"><div className="table-head"><span>Vị trí</span><span>Loại hình</span><span>Hạn nộp</span><span>Số lượng</span><span>Hình thức</span><span>Trạng thái</span><span /></div>{rows.map(job => { const [label, tone] = jobStatusCopy[job.status] || [job.status, "neutral"]; const editable = ["DRAFT", "REVISION_REQUIRED"].includes(job.status); return <button key={job.id} onClick={() => editable && onEdit(job)} className={editable ? "editable-row" : ""}><strong>{job.title}{job.latestReview?.note && job.status === "REVISION_REQUIRED" ? <small className="revision-note">UIT: {job.latestReview.note}</small> : null}</strong><span>{opportunityCopy[job.opportunityType]}</span><span>{formatDate(job.deadline)}</span><span>{job.positions}</span><span>{workModeCopy[job.workMode]}</span><span><Status tone={tone}>{label}</Status></span>{editable ? <PencilSimple /> : <DotsThree />}</button>; })}</div>{!rows.length && <EmptyHint title="Chưa có tin phù hợp" text={jobs.length ? "Hãy chọn trạng thái khác." : "Tạo tin đầu tiên để bắt đầu quy trình kiểm duyệt với UIT."} />}{!jobs.length && <div className="empty-action"><button className="primary-button" onClick={onCreate}><Plus />Tạo tin tuyển dụng</button></div>}</>}</Panel>;
-}
-
-function defaultDeadline() {
-  const value = new Date();
-  value.setDate(value.getDate() + 30);
-  return value.toISOString().slice(0, 10);
-}
-
-function JobPostModal({ job = null, close, onComplete }) {
-  const { authorizedRequest } = useAuth();
-  const [form, setForm] = useState(() => ({
-    title: job?.title || "",
-    opportunityType: job?.opportunityType || "INTERNSHIP",
-    workMode: job?.workMode || "HYBRID",
-    location: job?.location || "",
-    positions: job?.positions || 1,
-    deadline: job?.deadline || defaultDeadline(),
-    description: job?.description || "",
-    requirements: job?.requirements || "",
-    benefits: job?.benefits || "",
-    categoryIds: job?.categories?.map(item => item.id) || [],
-    skillIds: job?.skills?.map(item => item.id) || [],
-  }));
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  const [options, setOptions] = useState({ skills: [], categories: [] });
-  const [optionsError, setOptionsError] = useState("");
-  const [tagResult, setTagResult] = useState(null);
-  const [tagBusy, setTagBusy] = useState(false);
-  const [tagError, setTagError] = useState("");
-  const suggestTags = async () => {
-    setTagBusy(true);
-    setTagError("");
-    try {
-      const response = await authorizedRequest("/companies/me/jobs/tag-suggestions", { method: "POST",
-        body: JSON.stringify({ title: form.title.trim() || "Tin tuyển dụng", description: form.description, requirements: form.requirements }) });
-      setTagResult(response.data);
-    } catch (requestError) {
-      setTagError(getApiError(requestError));
-    } finally {
-      setTagBusy(false);
-    }
-  };
-  const addUnique = (key, id) => setForm(current => current[key].includes(id) ? current : ({ ...current, [key]: [...current[key], id] }));
-
-  useEffect(() => {
-    let ignore = false;
-    authorizedRequest("/taxonomy/options")
-      .then(response => { if (!ignore) setOptions(response.data); })
-      .catch(requestError => { if (!ignore) setOptionsError(getApiError(requestError)); });
-    return () => { ignore = true; };
-  }, [authorizedRequest]);
-
-  const update = (key, value) => setForm(current => ({ ...current, [key]: value }));
-  const save = async (shouldSubmit) => {
-    if (busy) return;
-    setBusy(true);
-    setError("");
-    try {
-      const payload = {
-        ...form,
-        positions: Number(form.positions),
-        benefits: form.benefits.trim() || null,
-        ...(job ? { expectedVersion: job.version } : {}),
-      };
-      const response = await authorizedRequest(job ? `/companies/me/jobs/${job.id}` : "/companies/me/jobs", {
-        method: job ? "PATCH" : "POST",
-        body: JSON.stringify(payload),
-      });
-      if (shouldSubmit) {
-        await authorizedRequest(`/companies/me/jobs/${response.data.id}/submit`, {
-          method: "POST",
-          headers: { "Idempotency-Key": crypto.randomUUID() },
-        });
-      }
-      onComplete();
-    } catch (requestError) {
-      setError(getApiError(requestError));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const valid = form.title.trim().length >= 5 && form.location.trim().length >= 2 && form.description.trim().length >= 20 && form.requirements.trim().length >= 10 && Number(form.positions) > 0 && form.deadline;
-  const isRevision = job?.status === "REVISION_REQUIRED";
-  return <div className="modal-backdrop" onMouseDown={() => !busy && close()}><div className="modal portal-modal job-modal" role="dialog" aria-modal="true" onMouseDown={event => event.stopPropagation()}><button className="modal-close" aria-label="Đóng" disabled={busy} onClick={close}><X /></button><span className="modal-icon"><Briefcase /></span><h2>{job ? "Chỉnh sửa tin tuyển dụng" : "Tạo tin tuyển dụng"}</h2><p>{isRevision ? "Cập nhật nội dung theo phản hồi của UIT rồi gửi lại để kiểm duyệt." : "Lưu bản nháp để hoàn thiện sau hoặc gửi ngay đến UIT khi nội dung đã đầy đủ."}</p>{isRevision && job.latestReview?.note && <p className="revision-callout"><Warning /><span><strong>Phản hồi từ UIT</strong>{job.latestReview.note}</span></p>}<div className="modal-form two-cols job-form"><label className="full"><span>Tên vị trí *</span><input value={form.title} onChange={event => update("title", event.target.value)} placeholder="Ví dụ: Thực tập sinh Backend" maxLength={180} /></label><label><span>Loại cơ hội *</span><select value={form.opportunityType} onChange={event => update("opportunityType", event.target.value)}><option value="INTERNSHIP">Thực tập</option><option value="FRESHER">Fresher</option><option value="FULL_TIME">Toàn thời gian</option><option value="PART_TIME">Bán thời gian</option></select></label><label><span>Hình thức làm việc *</span><select value={form.workMode} onChange={event => update("workMode", event.target.value)}><option value="ONSITE">Tại văn phòng</option><option value="HYBRID">Kết hợp</option><option value="REMOTE">Từ xa</option></select></label><label className="full"><span>Địa điểm *</span><input value={form.location} onChange={event => update("location", event.target.value)} placeholder="Quận/Thành phố hoặc địa chỉ làm việc" maxLength={255} /></label><label><span>Số lượng tuyển *</span><input type="number" min="1" max="1000" value={form.positions} onChange={event => update("positions", event.target.value)} /></label><label><span>Hạn ứng tuyển *</span><input type="date" value={form.deadline} onChange={event => update("deadline", event.target.value)} /></label><label className="full"><span>Mô tả công việc *</span><textarea value={form.description} onChange={event => update("description", event.target.value)} placeholder="Nhiệm vụ, phạm vi công việc và cách phối hợp..." maxLength={20000} /></label><label className="full"><span>Yêu cầu ứng viên *</span><textarea value={form.requirements} onChange={event => update("requirements", event.target.value)} placeholder="Kiến thức, kỹ năng, thời gian có thể làm việc..." maxLength={20000} /></label><label className="full"><span>Quyền lợi</span><textarea value={form.benefits} onChange={event => update("benefits", event.target.value)} placeholder="Trợ cấp, mentor, môi trường và cơ hội phát triển..." maxLength={10000} /></label><div className="full"><JobDraftReview form={form} jobId={job?.id} onApply={(field, text) => update(field, text)} /></div>{optionsError ? <p className="form-error full" role="alert"><Warning />Chưa tải được danh mục kỹ năng: {optionsError}</p> : <><div className="full"><TagSuggestions result={tagResult} busy={tagBusy} error={tagError} canRun={(form.description + form.requirements).trim().length >= 30}
-                onRun={() => void suggestTags()} skillIds={form.skillIds} categoryIds={form.categoryIds}
-                onAddSkill={id => addUnique("skillIds", id)} onAddCategory={id => addUnique("categoryIds", id)} /></div><div className="full"><TagPicker label="Kỹ năng yêu cầu" hint="Dùng để gợi ý tin cho sinh viên phù hợp." options={options.skills} value={form.skillIds} max={20} disabled={busy} onChange={value => update("skillIds", value)} /></div><div className="full"><TagPicker label="Nhóm ngành" options={options.categories} value={form.categoryIds} max={5} disabled={busy} onChange={value => update("categoryIds", value)} /></div></>}</div>{error && <p className="form-error" role="alert"><Warning />{error}</p>}<div className="modal-actions split-actions"><button className="secondary-button" disabled={busy} onClick={close}>Hủy</button><span /><button className="secondary-button" disabled={busy || !valid} onClick={() => void save(false)}>{busy ? <CircleNotch className="spin" /> : <FileText />}Lưu bản nháp</button><button className="primary-button" disabled={busy || !valid} onClick={() => void save(true)}>{busy ? <CircleNotch className="spin" /> : <PaperPlaneTilt />}Lưu & gửi UIT duyệt</button></div></div></div>;
+  const action = activeRoute === "company-jobs" ? <button type="button" className="primary-button" onClick={() => openEditor()}>Tạo tin tuyển dụng</button> : null;
+  return <WorkspaceShell role="company" route={activeRoute} navigate={go} title={title} description={description} actions={pageAction || action} user={user} onLogout={onLogout}>
+    {activeRoute==='company-dashboard'&&<CompanyDashboard navigate={navigate} onCreateJob={() => openEditor()} />} {activeRoute==='company-profile'&&<CompanyProfileManagement/>} {activeRoute==='company-jobs'&&<JobPostsScreen navigate={go} onEdit={openEditor} targetJobId={savedPost?.id || navigationPayload?.notification?.resourceId} notice={savedPost?.message}/>} {activeRoute==='company-candidates'&&<CandidatesScreen navigate={navigate} targetApplicationId={navigationPayload?.notification?.resourceId} initialJobId={navigationPayload?.jobId}/>} {activeRoute==='company-interviews'&&<LiveCompanyInterviews navigate={navigate}/>} {activeRoute==='company-internships'&&<InternshipPlanWorkspace role="company" targetPlacementId={navigationPayload?.notification?.payload?.placementId}/>} {activeRoute==='company-notifications'&&<CompanyNotifications navigate={navigate}/>}
+  </WorkspaceShell>;
 }
 
 function LiveCompanyInterviews({ navigate }) {

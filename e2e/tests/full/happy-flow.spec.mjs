@@ -17,19 +17,19 @@ test("@full happy flow ba vai trò đến placement", async ({ page }) => {
     await openPortalSection(page, "Tin tuyển dụng", "Tin tuyển dụng");
     await page.getByRole("button", { name: "Tạo tin tuyển dụng", exact: true }).click();
 
-    const dialog = getDialog(page, "Tạo tin tuyển dụng");
-    await dialog.getByLabel("Tên vị trí *").fill(jobTitle);
-    await dialog.getByLabel("Địa điểm *").fill("TP. Hồ Chí Minh");
-    await dialog.getByLabel("Mô tả công việc *").fill("Phát triển và kiểm thử tính năng web trong nhóm sản phẩm UIT Career Hub.");
-    await dialog.getByLabel("Yêu cầu ứng viên *").fill("Nắm vững JavaScript, React và nền tảng API REST.");
-    await dialog.getByLabel("Quyền lợi").fill("Được mentor kỹ thuật và tham gia quy trình phát triển sản phẩm thực tế.");
+    await expect(page.getByRole("heading", { name: "Tạo tin tuyển dụng", level: 1 })).toBeVisible();
+    await page.getByLabel("Tên vị trí").fill(jobTitle);
+    await page.getByLabel("Địa điểm").fill("TP. Hồ Chí Minh");
+    await page.getByLabel("Mô tả công việc").fill("Phát triển và kiểm thử tính năng web trong nhóm sản phẩm UIT Career Hub.");
+    await page.getByLabel("Yêu cầu ứng viên").fill("Nắm vững JavaScript, React và nền tảng API REST.");
+    await page.getByLabel("Quyền lợi").fill("Được mentor kỹ thuật và tham gia quy trình phát triển sản phẩm thực tế.");
 
     const submitResponse = waitForApi(page, "POST", "/companies/me/jobs/");
-    await dialog.getByRole("button", { name: "Lưu & gửi UIT duyệt" }).click();
+    await page.getByRole("button", { name: "Gửi UIT duyệt" }).click();
     const response = await submitResponse;
     expect(response.url()).toMatch(/\/submit$/);
     expect(response.status()).toBe(200);
-    await expect(page.locator(".live-job-table").getByText(jobTitle, { exact: true })).toBeVisible();
+    await expect(page.getByRole("complementary", { name: "Chi tiết tin" }).getByRole("heading", { name: jobTitle })).toBeVisible();
   });
 
   await test.step("UIT duyệt tin", async () => {

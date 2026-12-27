@@ -31,11 +31,13 @@ test("@full UIT yêu cầu sửa tin và Company nhận phản hồi", async ({ 
   await logout(page);
   await login(page, accounts.companyFpt);
   await openPortalSection(page, "Tin tuyển dụng", "Tin tuyển dụng");
-  await page.getByRole("button", { name: "Cần chỉnh sửa", exact: true }).click();
-  const row = page.locator(".live-job-table").getByRole("button").filter({ hasText: pendingJob });
-  await expect(row).toContainText(note);
-  await row.click();
-  await expect(getDialog(page, "Chỉnh sửa tin tuyển dụng")).toContainText(note);
+  await page.locator(".application-row").filter({ hasText: pendingJob }).click();
+  const detail = page.getByRole("complementary", { name: "Chi tiết tin" });
+  await expect(detail).toContainText(note);
+  await detail.getByRole("button", { name: "Sửa tin" }).click();
+  await expect(page.getByRole("heading", { name: "Sửa tin tuyển dụng", level: 1 })).toBeVisible();
+  await expect(page.locator(".post-revision")).toContainText(note);
+  await expect(page.getByLabel("Tên vị trí")).toHaveValue(pendingJob);
 });
 
 test("@full Student nộp hồ sơ bổ sung theo yêu cầu UIT", async ({ page }) => {

@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { ArrowsClockwise, CheckCircle, CircleNotch, Lightning, ListChecks, Warning } from "@phosphor-icons/react";
+import { CheckCircle, CircleNotch, Lightning, Warning } from "@phosphor-icons/react";
 
 import { useAuth } from "../auth/AuthContext.jsx";
 import { AiResultFrame } from "../internships/AiAssistant.jsx";
-import "../uit/job-review-assist.css";
 
 const severityCopy = { HIGH: ["Nghiêm trọng", "high"], MEDIUM: ["Nên sửa", "medium"], LOW: ["Lưu ý", "low"] };
 const fieldCopy = { title: "Tiêu đề", description: "Mô tả", requirements: "Yêu cầu", benefits: "Quyền lợi", general: "Chung" };
@@ -12,7 +11,7 @@ const fieldCopy = { title: "Tiêu đề", description: "Mô tả", requirements:
  * Company: before sending a post to UIT, run the same rule checks UIT uses and, if wanted, let Gemini suggest fixes and a
  * clearer rewrite. Nothing is saved; "Dùng bản gợi ý" only fills the form, and the company still edits and sends it.
  */
-export function JobDraftReview({ form, jobId, onApply }) {
+export function JobDraftReview({ form, jobId, hasText, onApply }) {
   const { authorizedRequest } = useAuth();
   const key = JSON.stringify(form);
   const [state, setState] = useState({ key: "", checks: null, ai: null, error: "", busy: "" });
@@ -33,38 +32,31 @@ export function JobDraftReview({ form, jobId, onApply }) {
 
   const stale = state.checks && state.key !== key;
   const result = state.ai?.result;
-  const hasText = (form.description + form.requirements).trim().length >= 30;
-  return <section className="job-review-assist" aria-label="Kiểm tra tin trước khi gửi">
-    <header>
-      <h3><ListChecks /> Kiểm tra trước khi gửi UIT</h3>
-      <span className="job-review-buttons">
-        <button type="button" className="secondary-button small" disabled={Boolean(state.busy)} onClick={() => void run(false)}>
-          {state.busy === "rules" ? <><CircleNotch className="spin" />Đang kiểm tra...</> : <>{stale ? <ArrowsClockwise /> : <ListChecks />}Kiểm tra nhanh</>}
-        </button>
-        <button type="button" className="secondary-button small ai-trigger" disabled={Boolean(state.busy) || !hasText}
-          title={hasText ? undefined : "Viết mô tả và yêu cầu trước"} onClick={() => void run(true)}>
-          {state.busy === "ai" ? <><CircleNotch className="spin" />AI đang đọc...</> : <><Lightning />AI góp ý & viết lại</>}
-        </button>
-      </span>
-    </header>
-    {state.error && <p className="job-review-note" role="alert"><Warning />{state.error}</p>}
-    {stale && <p className="job-review-note" role="status"><Warning />Tin đã sửa sau lần kiểm tra này. Bấm kiểm tra lại để cập nhật.</p>}
+  return <section className="post-card post-check" aria-label="Kiểm tra trước khi gửi">
+    <div><h2>Kiểm tra trước khi gửi</h2><p>Dùng cùng quy tắc UIT dùng khi duyệt.</p></div>
+    <div className="post-check__buttons">
+      <button type="button" className="secondary-button" disabled={Boolean(state.busy)} onClick={() => void run(false)}>{state.busy === "rules" && <CircleNotch className="spin" size={18} />}Kiểm tra nhanh</button>
+      <button type="button" className="secondary-button" disabled={Boolean(state.busy) || !hasText} onClick={() => void run(true)}>{state.busy === "ai" ? <CircleNotch className="spin" size={18} /> : <Lightning size={18} />}{state.busy === "ai" ? "AI đang đọc..." : "AI góp ý và viết lại"}</button>
+    </div>
+    {!hasText && <p>Viết mô tả và yêu cầu trước để AI góp ý được.</p>}
+    {state.error && <p className="student-alert" role="alert"><Warning size={20} /><span>{state.error}</span></p>}
+    {stale && <p role="status">Tin đã sửa sau lần kiểm tra này. Bấm kiểm tra lại để cập nhật.</p>}
     {state.checks && (state.checks.length === 0
-      ? <p className="job-review-ok" role="status"><CheckCircle weight="fill" />Không thấy vấn đề theo các quy tắc UIT dùng khi duyệt.</p>
-      : <ul className="job-review-checks">{state.checks.map((check) => {
-        const [label, tone] = severityCopy[check.severity] || [check.severity, "low"];
-        return <li key={check.code} className={tone}><span>{label}</span>{check.message}</li>;
+      ? <p className="post-check__ok" role="status"><CheckCircle size={20} weight="fill" />Không thấy vấn đề nào theo quy tắc của UIT.</p>
+      : <ul className="post-check__list">{state.checks.map((check) => {
+        const [label, tone] = severityCopy[check.severity] || severityCopy.LOW;
+        return <li key={check.code} className={tone}><strong>{label}</strong>{check.message}</li>;
       })}</ul>)}
     <AiResultFrame suggestion={state.ai} error="" stale={false} onDismiss={() => setState((current) => ({ ...current, ai: null }))}>
       {result && <>
         <p className="ai-overview">{result.overall}</p>
-        {result.issues.length > 0 && <ul className="job-review-issues">{result.issues.map((issue, index) => <li key={index}>
+        {result.issues.length > 0 && <ul className="post-check__issues">{result.issues.map((issue, index) => <li key={index}>
           <strong>{fieldCopy[issue.field] || issue.field}:</strong> {issue.comment}{issue.suggestion && <q>{issue.suggestion}</q>}
         </li>)}</ul>}
-        {["description", "requirements"].filter((field) => result[field]).map((field) => <div className="ai-block job-draft-rewrite" key={field}>
-          <h4>{field === "description" ? "Mô tả công việc gợi ý" : "Yêu cầu ứng viên gợi ý"}</h4>
-          <pre>{result[field]}</pre>
-          <button type="button" className="secondary-button small" onClick={() => onApply(field, result[field])}>Dùng bản gợi ý</button>
+        {["description", "requirements"].filter((field) => result[field]).map((field) => <div className="ai-block" key={field}>
+          <h4>{field === "description" ? "Mô tả gợi ý" : "Yêu cầu gợi ý"}</h4>
+          <p className="post-check__rewrite">{result[field]}</p>
+          <button type="button" className="secondary-button" onClick={() => onApply(field, result[field])}>Dùng bản gợi ý</button>
         </div>)}
       </>}
     </AiResultFrame>

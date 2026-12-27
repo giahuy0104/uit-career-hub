@@ -1,21 +1,24 @@
+/* Skill and category chips of the company job form. */
 .tag-picker { min-width: 0; margin: 0; padding: 0; border: 0; }
-.tag-picker legend { padding: 0; color: #344256; font-size: 13px; font-weight: 700; }
-.tag-picker > p, .tag-picker small { margin: 4px 0 0; color: #566579; font-size: 12.5px; line-height: 1.5; }
-.tag-picker > input { width: 100%; max-width: 320px; min-height: 38px; margin-top: 8px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; }
-.tag-picker-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.tag-picker-options button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 13px; border: 1px solid var(--line-strong); border-radius: 999px; background: #fff; color: #344256; font-size: 13px; font-weight: 600; cursor: pointer; }
-.tag-picker-options button:hover:not(:disabled) { border-color: var(--blue); }
-.tag-picker-options button:focus-visible { outline: 3px solid rgba(9, 104, 232, .35); outline-offset: 2px; }
-.tag-picker-options button.selected { border-color: var(--blue); background: var(--blue-50); color: #075cd0; }
-.tag-picker-options button:disabled { opacity: .5; cursor: not-allowed; }
+.tag-picker legend { padding: 0; font-size: 14px; font-weight: 600; line-height: 1.5; }
+.tag-picker > p, .tag-picker small { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.tag-picker > small { display: block; margin-top: 8px; }
+.tag-picker-search { height: 48px; margin-top: 8px; padding: 0 14px; display: flex; align-items: center; gap: 10px; border: 1px solid #b9c5d4; border-radius: 10px; color: var(--muted); }
+.tag-picker-search:focus-within { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(18, 62, 124, .16); }
+.tag-picker-search svg { flex: none; }
+.tag-picker-search input { flex: 1; min-width: 0; border: 0; outline: 0 !important; background: transparent; color: #14233b; font-size: 16px; }
+.tag-picker-options, .tag-suggestions-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag-picker-options { margin-top: 10px; }
+:is(.tag-picker-options, .tag-suggestions-list) button { max-width: 100%; min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #b9c5d4; border-radius: 8px; background: #fff; color: #14233b; font-size: 14px; font-weight: 500; text-align: left; }
+:is(.tag-picker-options, .tag-suggestions-list) button:hover:not(:disabled) { border-color: var(--navy); }
+:is(.tag-picker-options, .tag-suggestions-list) svg { flex: none; }
+.tag-picker-options button.selected { border-color: var(--navy); background: var(--blue-50); color: var(--navy); font-weight: 600; }
+.tag-picker-options button:disabled { opacity: .55; cursor: not-allowed; }
 
-.tag-suggestions { display: grid; gap: 10px; padding: 12px; border: 1px dashed #c9bdf0; border-radius: 10px; background: #f8f6ff; }
-.tag-suggestions-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-.tag-suggestions-bar > span { display: flex; align-items: center; gap: 8px; flex: 1 1 260px; color: #4b4569; font-size: 13px; line-height: 1.5; }
-.tag-suggestions-bar > span svg { flex: none; color: #6d4fd3; font-size: 18px; }
-.tag-suggestions-note { margin: 0; color: #566579; font-size: 13px; }
-.tag-suggestions-list { display: flex; flex-wrap: wrap; gap: 8px; }
-.tag-suggestions-list button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 1px solid #c9bdf0; border-radius: 999px; background: #fff; color: #3f3a62; font-size: 13px; font-weight: 600; cursor: pointer; }
-.tag-suggestions-list button:hover { border-color: #6d4fd3; }
-.tag-suggestions-list small { color: #6b6488; font-size: 11.5px; font-weight: 500; }
-.tag-suggestions-list .add-all { border-style: dashed; color: #5a3fc0; }
+.tag-suggestions { padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; border-radius: 10px; background: var(--canvas); }
+.tag-suggestions-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.tag-suggestions-bar > span { flex: 1 1 220px; }
+.tag-suggestions-bar > span, .tag-suggestions-note { margin: 0; color: #3c4b61; font-size: 14px; line-height: 1.55; }
+.tag-suggestions-list button { padding-block: 6px; }
+.tag-suggestions-list small { color: var(--muted); font-size: 13px; font-weight: 400; }
+.tag-suggestions-list .add-all { border-color: transparent; background: transparent; color: var(--navy); font-weight: 600; }
