@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { accounts, apiLogin, login, logout } from "../../support/auth.mjs";
 import { expect, test } from "../../support/test.mjs";
-import { getDialog, openPortalSection, selectApplication, waitForApi } from "../../support/ui.mjs";
+import { getDialog, openPortalSection, selectApplication, selectCompanyCandidate, waitForApi } from "../../support/ui.mjs";
 
 const frontendJob = "Thực tập sinh Frontend";
 const backendJob = "Thực tập sinh Backend";
@@ -86,16 +86,12 @@ test("@full UIT từ chối hồ sơ không đủ điều kiện", async ({ page
 test("@full Company chọn ứng viên không phù hợp", async ({ page }) => {
   await login(page, accounts.companyFpt);
   await openPortalSection(page, "Ứng viên", "Ứng viên");
-  await page.getByPlaceholder("Tìm ứng viên, MSSV, vị trí...").fill(dataJob);
-  const card = page.locator(".candidate-board article")
-    .filter({ hasText: dataJob })
-    .filter({ hasText: "20521067" });
-  await expect(card).toHaveCount(1);
-  await card.getByRole("button", { name: "Không phù hợp" }).click();
-  const dialog = getDialog(page, "Chọn Không phù hợp");
-  await dialog.getByLabel("Lý do chi tiết *").fill("Kinh nghiệm hiện tại chưa phù hợp yêu cầu của vị trí.");
+  const candidate = await selectCompanyCandidate(page, dataJob, "20521067");
+  await candidate.getByRole("button", { name: "Không phù hợp" }).click();
+  const dialog = getDialog(page, "Không phù hợp?");
+  await dialog.getByLabel("Lý do").fill("Kinh nghiệm hiện tại chưa phù hợp yêu cầu của vị trí.");
   const rejectResponse = waitForApi(page, "POST", "/reject");
-  await dialog.getByRole("button", { name: "Xác nhận không phù hợp" }).click();
+  await dialog.getByRole("button", { name: "Gửi kết quả" }).click();
   expect((await rejectResponse).status()).toBe(200);
   await expect(page.getByText("Đã ghi nhận ứng viên không phù hợp.")).toBeVisible();
 });

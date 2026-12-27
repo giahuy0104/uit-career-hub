@@ -1,0 +1,70 @@
+/* Company "Ứng viên". Layout, rows and detail panel come from the student jobs.css and applications.css. */
+.candidates, .candidates .ai-assist { grid-template-columns: minmax(0, 1fr); }
+.candidate-mark { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: #dce7f6; color: var(--navy); font-size: 14px; font-weight: 600; }
+.application-head .candidate-mark { width: 52px; height: 52px; font-size: 16px; }
+.candidates .nowrap { white-space: nowrap; }
+.candidates .jobs-search select { flex-basis: 260px; min-width: 0; }
+.candidates .jobs-search .candidate-sort { flex: none; padding: 0; gap: 10px; border: 0; background: transparent; box-shadow: none; color: #14233b; font-size: 15px; font-weight: 500; cursor: pointer; }
+.candidate-sort input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--navy); }
+.candidate-sort input:focus-visible { outline: 3px solid rgba(18, 62, 124, .4) !important; outline-offset: 2px; }
+.candidate-score { display: block; margin-top: 4px; color: var(--navy); font-size: 14px; font-weight: 600; line-height: 1.5; }
+.candidates .application-row__meta { font-size: 14px; }
+.candidate-late { color: #8a4b00; font-weight: 600; }
+.candidates .application-row.selected .application-tag { background: #fff; }
+
+.candidate-next { padding: 16px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--canvas); }
+.candidate-next > div { flex: 1 1 220px; }
+.application-detail .candidate-next h3 { margin: 0; }
+.job-detail .candidate-next p { margin: 2px 0 0; color: #3c4b61; font-size: 14px; line-height: 1.55; }
+.candidate-next footer { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.candidate-facts { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
+.candidate-files li { padding-block: 8px; padding-right: 8px; }
+.candidate-files li > div { flex: 1; }
+.candidate-files .link-button { flex: none; min-width: 52px; min-height: 44px; justify-content: center; }
+.candidate-files .candidate-file-error { color: #b42318; }
+.job-detail section > p + .candidate-files { margin-top: 10px; }
+
+.candidate-skills { margin-top: 8px; display: flex; gap: 8px; font-size: 14px; }
+.candidate-skills > span { flex: 0 0 76px; color: var(--muted); line-height: 1.75; }
+.candidate-fit > ul { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 4px; color: #3c4b61; font-size: 14px; line-height: 1.55; }
+.candidate-fit .ai-feedback { margin-top: 12px; }
+
+/* Interview questions and rejection note drafted by AI. */
+.candidates .ai-assist-bar { align-items: center; }
+.candidates .interview-question-list { margin: 0; padding-left: 20px; display: grid; gap: 14px; }
+.candidates .interview-question-list > li > * { display: block; line-height: 1.55; }
+.candidates .interview-question-list small { color: var(--muted); }
+.candidates .interview-question-list span { margin-top: 2px; color: #3c4b61; font-size: 14px; }
+.candidates .ai-block ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; line-height: 1.55; }
+.candidates .rejection-note .ai-card .secondary-button { justify-self: start; }
+
+.candidate-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.candidates .student-dialog input:is([type="date"], [type="time"], [type="url"], [type="text"]) { width: 100%; height: 48px; padding: 0 12px; border: 1px solid #b9c5d4; border-radius: 10px; background: #fff; color: #14233b; font: inherit; font-size: 15px; }
+.candidate-slots > strong, .candidate-file > strong { display: block; margin-bottom: 8px; font-size: 14px; line-height: 1.5; }
+.candidate-slots > div, .candidate-file > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.candidate-slots > div { gap: 8px; }
+.candidate-slots button { min-height: 44px; padding: 0 14px; border: 1px solid #b9c5d4; border-radius: 8px; background: #fff; color: #14233b; font-size: 14px; font-weight: 500; }
+.candidate-slots button:hover { background: #f8fafc; }
+.candidate-slots button[aria-pressed="true"] { border-color: var(--navy); background: var(--blue-50); color: var(--navy); font-weight: 600; }
+.candidate-file label { position: relative; cursor: pointer; }
+.candidate-file label:focus-within { outline: 3px solid rgba(18, 62, 124, .4); outline-offset: 2px; }
+.candidate-file .link-button { min-height: 44px; }
+.candidate-file small { min-width: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 1160px) {
+  .candidates .application-row.selected .application-tag.active { background: var(--blue-50); }
+  .candidates .application-row.selected .application-tag.good { background: #e6f4ec; }
+  .candidates .application-row.selected .application-tag.ended { background: #edf1f5; }
+}
+
+@media (max-width: 620px) {
+  .candidate-slots > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .candidate-slots button { padding: 0 6px; }
+  .candidates .student-dialog input:is([type="date"], [type="time"], [type="url"], [type="text"]) { font-size: 16px; }
+}
+
+@media (max-width: 360px) {
+  .candidate-slots > div { grid-template-columns: minmax(0, 1fr); }
+  .candidate-fields { grid-template-columns: minmax(0, 1fr); }
+}

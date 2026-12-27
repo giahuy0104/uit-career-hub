@@ -33,9 +33,12 @@ export async function selectApplication(page, jobTitle) {
   await expect(page.locator(".application-detail").getByRole("heading", { name: jobTitle })).toBeVisible();
 }
 
-export async function selectCompanyCandidate(page, jobTitle) {
-  await page.getByPlaceholder("Tìm ứng viên, MSSV, vị trí...").fill(jobTitle);
-  const card = page.locator(".candidate-board article").filter({ hasText: jobTitle });
-  await expect(card).toHaveCount(1);
-  return card;
+export async function selectCompanyCandidate(page, jobTitle, search = jobTitle) {
+  await page.getByLabel("Tìm ứng viên").fill(search);
+  const row = page.locator(".application-row").filter({ hasText: jobTitle });
+  await expect(row).toHaveCount(1);
+  await row.click();
+  const detail = page.getByRole("complementary", { name: "Chi tiết ứng viên" });
+  await expect(detail).toContainText(search);
+  return detail;
 }

@@ -11,7 +11,7 @@ export function RejectionNote({ applicationId, stage, hint, onUse }) {
   const result = suggestion?.result;
   return <div className="ai-assist rejection-note">
     <div className="ai-assist-bar">
-      <span><PencilLine weight="duotone" />AI soạn lời nhắn lịch sự kèm góp ý cụ thể cho sinh viên{hint.trim() ? ", dựa trên lý do bạn đã ghi" : ""}.</span>
+      <span><PencilLine weight="duotone" />{hint.trim() ? "AI viết lại lý do cho lịch sự, kèm góp ý cho sinh viên." : "AI soạn lời nhắn lịch sự, kèm góp ý cho sinh viên."}</span>
       <button type="button" className="secondary-button small ai-trigger" disabled={busy}
         onClick={() => void run(`/companies/me/applications/${applicationId}/rejection-note`, { stage, hint: hint.trim().slice(0, 300) || null })}>
         {busy ? <><CircleNotch className="spin" />AI đang soạn...</> : <><Lightning />Soạn lời nhắn</>}
