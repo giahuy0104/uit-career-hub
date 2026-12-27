@@ -96,14 +96,14 @@ function CandidateDetail({ application, interview, fit, modelVersion, busy, onSt
   </>;
 }
 
-export function CandidatesScreen({ navigate, targetApplicationId = null }) {
+export function CandidatesScreen({ navigate, targetApplicationId = null, initialJobId = "" }) {
   const { authorizedRequest, user } = useAuth();
   const [items, setItems] = useState([]);
   const [interviews, setInterviews] = useState(new Map());
   const [selectedId, setSelectedId] = useState(null);
   const [detailOpen, setDetailOpen] = useState(false); // only matters on narrow screens
   const [query, setQuery] = useState("");
-  const [jobId, setJobId] = useState("");
+  const [jobId, setJobId] = useState(initialJobId);
   const [fitOn, setFitOn] = useState(true);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
