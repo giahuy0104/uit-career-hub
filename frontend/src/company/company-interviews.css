@@ -1,0 +1,31 @@
+/* Company "Lịch phỏng vấn". Rows come from the student interviews.css, dialogs from candidates.css. */
+.company-interviews .interview .secondary-button { padding: 0 16px; }
+.interview-result { padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 16px; }
+.interview-result > div { flex: 1 1 200px; min-width: 0; }
+.interview-result :is(strong, small, b), .interviews-invite li :is(strong, small) { display: block; line-height: 1.5; overflow-wrap: anywhere; }
+.interview-result strong, .interviews-invite li strong { font-size: 15px; }
+.interview-result small, .interviews-invite li small { color: var(--muted); font-size: 14px; }
+.interview-result b { color: #8a4b00; font-size: 14px; font-weight: 600; }
+.interview-result footer { display: flex; flex-wrap: wrap; gap: 10px; }
+.interviews-invite, .interviews-history { min-width: 0; }
+.interviews-invite header { padding-inline: 20px; }
+.interviews-invite li { padding: 14px 20px; display: flex; align-items: center; gap: 12px; }
+.interviews-invite li > div { flex: 1; min-width: 0; }
+.interviews-invite li .candidate-late { color: #8a4b00; }
+.interviews-invite .link-button { width: 100%; min-height: 48px; justify-content: center; border-top: 1px solid var(--line); }
+
+@media (min-width: 1161px) {
+  /* The history follows the schedule on the left; the invitation list keeps the right column. */
+  .company-interviews .jobs-columns { grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: auto 1fr; }
+  .company-interviews .jobs-columns.single { grid-template-columns: minmax(0, 1fr); }
+  .interviews-invite { grid-column: 2; grid-row: 1 / span 2; }
+  .interviews-history { grid-column: 1; }
+}
+
+@media (max-width: 620px) {
+  .company-interviews .jobs-columns { gap: 16px; }
+  .interview-result { padding: 16px; }
+  .interview-result footer { width: 100%; }
+  .company-interviews :is(.interview-result, .interview) footer > * { flex: 1 1 auto; }
+  .interviews-invite :is(header, li) { padding-inline: 16px; }
+}
