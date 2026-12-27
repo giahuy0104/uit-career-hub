@@ -91,16 +91,16 @@ test("@full happy flow ba vai trò đến placement", async ({ page }) => {
     expect((await startReviewResponse).status()).toBe(200);
 
     candidate = await selectCompanyCandidate(page, jobTitle);
-    await candidate.getByRole("button", { name: "Mời PV" }).click();
-    const interviewDialog = getDialog(page, "Mời ứng viên phỏng vấn");
-    await interviewDialog.getByLabel("Đường dẫn tham gia *").fill("https://meet.google.com/e2e-uit-career-hub");
+    await candidate.getByRole("button", { name: "Mời phỏng vấn" }).click();
+    const interviewDialog = getDialog(page, "Mời phỏng vấn");
+    await interviewDialog.getByLabel("Đường dẫn tham gia").fill("https://meet.google.com/e2e-uit-career-hub");
     const interviewResponse = waitForApi(page, "POST", "/interviews");
     await interviewDialog.getByRole("button", { name: "Gửi lời mời" }).click();
     expect((await interviewResponse).status()).toBe(201);
 
     candidate = await selectCompanyCandidate(page, jobTitle);
-    await candidate.getByRole("button", { name: "Đạt & offer" }).click();
-    const offerDialog = getDialog(page, "Gửi offer cho ứng viên");
+    await candidate.getByRole("button", { name: "Đạt, gửi offer" }).click();
+    const offerDialog = getDialog(page, "Gửi offer");
     const offerResponse = waitForApi(page, "POST", "/results");
     await offerDialog.getByRole("button", { name: "Gửi offer", exact: true }).click();
     expect((await offerResponse).status()).toBe(200);
@@ -160,8 +160,7 @@ test("@full happy flow ba vai trò đến placement", async ({ page }) => {
     await logout(page);
     await login(page, accounts.company);
     await openPortalSection(page, "Ứng viên", "Ứng viên");
-    const candidate = await selectCompanyCandidate(page, jobTitle);
-    await candidate.getByRole("button", { name: "Xem", exact: true }).click();
+    await selectCompanyCandidate(page, jobTitle);
     const panel = page.getByTestId("company-internship-evaluation");
     await expect(panel).toContainText("Đã hoàn thành thực tập");
     await panel.getByTestId("rating-workQualityRating").selectOption("5");
@@ -174,7 +173,6 @@ test("@full happy flow ba vai trò đến placement", async ({ page }) => {
     await panel.getByTestId("submit-internship-evaluation").click();
     expect((await evaluationResponse).status()).toBe(201);
     await expect(panel.getByTestId("evaluation-company-result")).toContainText("5/5");
-    await page.locator(".candidate-detail-modal .modal-close").click();
   });
 
   await test.step("Student xem đánh giá và gửi phản hồi riêng", async () => {

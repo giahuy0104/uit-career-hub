@@ -13,7 +13,7 @@ export function InterviewQuestions({ applicationId }) {
   const result = suggestion?.result;
   return <div className="ai-assist interview-questions">
     <div className="ai-assist-bar">
-      <span><ChatCircleText weight="duotone" />Gợi ý câu hỏi phỏng vấn theo tin tuyển dụng và kỹ năng ứng viên đã khai báo. Bạn tự chọn câu hỏi phù hợp.</span>
+      <span><ChatCircleText weight="duotone" />AI soạn câu hỏi phỏng vấn theo tin tuyển dụng và kỹ năng sinh viên đã khai. Bạn chọn câu phù hợp.</span>
       <button type="button" className="secondary-button small ai-trigger" disabled={busy}
         onClick={() => void run(`/companies/me/applications/${applicationId}/interview-questions`)}>
         {busy ? <><CircleNotch className="spin" />AI đang soạn...</> : <><Lightning />Gợi ý câu hỏi</>}
@@ -24,7 +24,7 @@ export function InterviewQuestions({ applicationId }) {
         {result.focusAreas.length > 0 && <div className="ai-block"><h4>Nên tập trung</h4><ul>{result.focusAreas.map((item, index) => <li key={index}>{item}</li>)}</ul></div>}
         <ol className="interview-question-list">{result.questions.map((item, index) => <li key={index}>
           <strong>{item.question}</strong>
-          <small>{kindCopy[item.kind] || item.kind}{item.skill ? ` · ${item.skill}` : ""}</small>
+          <small>{kindCopy[item.kind] || item.kind}{item.skill ? `, ${item.skill}` : ""}</small>
           {item.listenFor && <span>Câu trả lời tốt: {item.listenFor}</span>}
         </li>)}</ol>
       </>}
