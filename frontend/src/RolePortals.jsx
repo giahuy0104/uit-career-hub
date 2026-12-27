@@ -57,11 +57,8 @@ import { AdminTaxonomyManagement } from "./taxonomy/TaxonomyManagement.jsx";
 import { ProfileScreen } from "./student/ProfileScreen.jsx";
 import { TagPicker } from "./shared/TagPicker.jsx";
 import { TagSuggestions } from "./shared/TagSuggestions.jsx";
-import {
-  LiveAdminDashboard,
-  LiveCompanyDashboard,
-  LiveStudentDashboard,
-} from "./dashboard/LiveDashboards.jsx";
+import { LiveAdminDashboard, LiveStudentDashboard } from "./dashboard/LiveDashboards.jsx";
+import { CompanyDashboard } from "./company/CompanyDashboard.jsx";
 import {
   EmptyHint,
   MetricCard,
@@ -876,9 +873,9 @@ export function CompanyPortal({ route, navigate, navigationPayload, user, onLogo
     : undefined;
   const action = activeRoute === 'company-jobs' ? <button className="primary-button" onClick={() => setModal('job')}><Plus />Tạo tin tuyển dụng</button> : null;
   return <WorkspaceShell role="company" route={activeRoute} navigate={navigate} title={title} description={description} actions={pageAction || action} user={user} onLogout={onLogout}>
-    {activeRoute==='company-dashboard'&&<LiveCompanyDashboard navigate={navigate}/>} {activeRoute==='company-profile'&&<CompanyProfileManagement/>} {activeRoute==='company-jobs'&&<LiveCompanyJobs refreshKey={jobsVersion} onCreate={()=>setModal({ type: 'job', job: null })} onEdit={job=>setModal({ type: 'job', job })}/>} {activeRoute==='company-candidates'&&<CompanyCandidates targetApplicationId={navigationPayload?.notification?.resourceId}/>} {activeRoute==='company-interviews'&&<LiveCompanyInterviews navigate={navigate}/>} {activeRoute==='company-internships'&&<InternshipPlanWorkspace role="company" targetPlacementId={navigationPayload?.notification?.payload?.placementId}/>} {activeRoute==='company-notifications'&&<CompanyNotifications navigate={navigate}/>}
+    {activeRoute==='company-dashboard'&&<CompanyDashboard navigate={navigate} onCreateJob={() => setModal('job')} />} {activeRoute==='company-profile'&&<CompanyProfileManagement/>} {activeRoute==='company-jobs'&&<LiveCompanyJobs refreshKey={jobsVersion} onCreate={()=>setModal({ type: 'job', job: null })} onEdit={job=>setModal({ type: 'job', job })}/>} {activeRoute==='company-candidates'&&<CompanyCandidates targetApplicationId={navigationPayload?.notification?.resourceId}/>} {activeRoute==='company-interviews'&&<LiveCompanyInterviews navigate={navigate}/>} {activeRoute==='company-internships'&&<InternshipPlanWorkspace role="company" targetPlacementId={navigationPayload?.notification?.payload?.placementId}/>} {activeRoute==='company-notifications'&&<CompanyNotifications navigate={navigate}/>}
     {modal?.type === 'job' && <JobPostModal job={modal.job} close={() => setModal(null)} onComplete={() => { setJobsVersion(value => value + 1); setModal(null); }} />}
-    {modal === 'job' && <JobPostModal close={() => setModal(null)} onComplete={() => { setJobsVersion(value => value + 1); setModal(null); }} />}
+    {modal === 'job' && <JobPostModal close={() => setModal(null)} onComplete={() => { setJobsVersion(value => value + 1); setModal(null); if (activeRoute !== 'company-jobs') navigate('company-jobs'); }} />}
   </WorkspaceShell>;
 }
 

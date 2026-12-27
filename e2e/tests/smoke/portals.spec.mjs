@@ -18,7 +18,7 @@ const portals = [
     name: "Company",
     account: accounts.company,
     dashboardPath: "/companies/me/dashboard",
-    heading: "Tổng quan tuyển dụng",
+    heading: /^(Tổng quan tuyển dụng|Bạn có \d+ hồ sơ)/,
   },
 ];
 
