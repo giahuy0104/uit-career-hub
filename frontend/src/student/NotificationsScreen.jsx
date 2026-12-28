@@ -1,6 +1,6 @@
 import { ArrowRight, Briefcase, CalendarBlank, Check, CircleNotch, ClipboardText, FileText, ShieldCheck, Warning } from "@phosphor-icons/react";
 
-import { groupByDay, studentIcon } from "../notifications/notification-view.js";
+import { groupByDay, noticeIcon } from "../notifications/notification-view.js";
 import { useNotificationInbox } from "../notifications/use-notification-inbox.js";
 import { formatDate } from "./labels.js";
 import "./jobs.css";
@@ -10,7 +10,7 @@ const icons = { attention: Warning, interview: CalendarBlank, job: Briefcase, do
 const timeFormatter = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
 function NotificationRow({ notification, withDate, onOpen }) {
-  const icon = studentIcon(notification);
+  const icon = noticeIcon(notification);
   const Icon = icons[icon];
   const time = timeFormatter.format(new Date(notification.createdAt));
   return <li><button type="button" className={`notice ${notification.readAt ? "" : "unread"}`} onClick={onOpen}>
@@ -21,7 +21,9 @@ function NotificationRow({ notification, withDate, onOpen }) {
   </button></li>;
 }
 
-/** The inbox of students and companies; `role` decides where a notification leads. */
+const senders = { student: "UIT hoặc doanh nghiệp", company: "UIT hoặc sinh viên", admin: "sinh viên hoặc doanh nghiệp" };
+
+/** The inbox of all three roles; `role` decides where a notification leads. */
 export function NotificationsScreen({ role, navigate }) {
   const { items, meta, page, setPage, unreadOnly, showUnreadOnly, unreadCount, loading, busy, error, load, openNotification, markAllRead } =
     useNotificationInbox(role, (notification, destination) => navigate(destination, { notification }));
@@ -42,7 +44,7 @@ export function NotificationsScreen({ role, navigate }) {
       </section>)
       : loading
         ? <div className="portal-loading" role="status"><CircleNotch className="spin" size={22} />Đang tải thông báo...</div>
-        : !error && <div className="jobs-card empty-state"><strong>{unreadOnly ? "Bạn đã đọc hết thông báo" : "Bạn chưa có thông báo"}</strong><span>Có cập nhật mới từ UIT hoặc {role === "company" ? "sinh viên" : "doanh nghiệp"} thì sẽ hiện ở đây.</span>{unreadOnly && <button type="button" className="secondary-button" onClick={() => showUnreadOnly(false)}>Xem tất cả</button>}</div>}
+        : !error && <div className="jobs-card empty-state"><strong>{unreadOnly ? "Bạn đã đọc hết thông báo" : "Bạn chưa có thông báo"}</strong><span>Có cập nhật mới từ {senders[role]} thì sẽ hiện ở đây.</span>{unreadOnly && <button type="button" className="secondary-button" onClick={() => showUnreadOnly(false)}>Xem tất cả</button>}</div>}
     {meta.totalPages > 1 && <nav className="notices__pages" aria-label="Trang thông báo">
       <button type="button" className="secondary-button" disabled={page <= 1 || loading} onClick={() => setPage(page - 1)}>Mới hơn</button>
       <span>Trang {page}/{meta.totalPages}</span>

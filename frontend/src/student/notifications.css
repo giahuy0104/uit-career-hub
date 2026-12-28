@@ -1,4 +1,4 @@
-/* "Thông báo" of students and companies. Cards come from jobs.css. */
+/* "Thông báo" of all three roles. Cards come from jobs.css. */
 .notices { gap: 16px; }
 .notices__bar { margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; }
 .notices__bar > div { display: flex; gap: 8px; }
