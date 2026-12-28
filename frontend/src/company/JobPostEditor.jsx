@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CircleNotch } from "@phosphor-icons/react";
 
 import { useAuth } from "../auth/AuthContext.jsx";
@@ -6,20 +6,11 @@ import { TagPicker } from "../shared/TagPicker.jsx";
 import { TagSuggestions } from "../shared/TagSuggestions.jsx";
 import { DialogError } from "../student/Dialog.jsx";
 import { opportunityLabels, workModeLabels } from "../student/labels.js";
+import { FormField } from "./FormField.jsx";
 import { JobDraftReview } from "./JobDraftReview.jsx";
 import { emptyJobForm, jobFormErrors } from "./job-post-view.js";
 import "../student/internship.css";
 import "./job-posts.css";
-
-/** A labelled control; `children` receives the props that tie the label and the error to it. */
-function Field({ label, error, children }) {
-  const id = useId();
-  return <div className="post-field">
-    <label htmlFor={id}>{label}</label>
-    {children({ id, "aria-invalid": Boolean(error), "aria-describedby": error ? `${id}-error` : undefined })}
-    {error && <small id={`${id}-error`}>{error}</small>}
-  </div>;
-}
 
 /**
  * Create or edit a post. `dirtyRef` tells the portal whether leaving would lose text.
@@ -103,21 +94,21 @@ export function JobPostEditor({ job = null, dirtyRef, onDone }) {
     <div className="job-editor__columns">
       <div className="job-editor__main">
         <section className="post-card"><h2>Thông tin cơ bản</h2>
-          <Field label="Tên vị trí" error={errors.title}>{(props) => <input {...props} {...input("title")} maxLength={180} placeholder="Ví dụ: Thực tập sinh Backend" />}</Field>
+          <FormField label="Tên vị trí" error={errors.title}>{(props) => <input {...props} {...input("title")} maxLength={180} placeholder="Ví dụ: Thực tập sinh Backend" />}</FormField>
           <div className="post-pair">
-            <Field label="Loại cơ hội">{(props) => <select {...props} {...input("opportunityType")}>{["INTERNSHIP", "FRESHER", "FULL_TIME", "PART_TIME"].map((key) => <option key={key} value={key}>{opportunityLabels[key]}</option>)}</select>}</Field>
-            <Field label="Hình thức làm việc">{(props) => <select {...props} {...input("workMode")}>{["ONSITE", "HYBRID", "REMOTE"].map((key) => <option key={key} value={key}>{workModeLabels[key]}</option>)}</select>}</Field>
+            <FormField label="Loại cơ hội">{(props) => <select {...props} {...input("opportunityType")}>{["INTERNSHIP", "FRESHER", "FULL_TIME", "PART_TIME"].map((key) => <option key={key} value={key}>{opportunityLabels[key]}</option>)}</select>}</FormField>
+            <FormField label="Hình thức làm việc">{(props) => <select {...props} {...input("workMode")}>{["ONSITE", "HYBRID", "REMOTE"].map((key) => <option key={key} value={key}>{workModeLabels[key]}</option>)}</select>}</FormField>
           </div>
-          <Field label="Địa điểm" error={errors.location}>{(props) => <input {...props} {...input("location")} maxLength={255} placeholder="Quận, thành phố hoặc địa chỉ làm việc" />}</Field>
+          <FormField label="Địa điểm" error={errors.location}>{(props) => <input {...props} {...input("location")} maxLength={255} placeholder="Quận, thành phố hoặc địa chỉ làm việc" />}</FormField>
           <div className="post-pair">
-            <Field label="Số lượng tuyển" error={errors.positions}>{(props) => <input {...props} {...input("positions")} type="number" min="1" max="1000" />}</Field>
-            <Field label="Hạn ứng tuyển" error={errors.deadline}>{(props) => <input {...props} {...input("deadline")} type="date" />}</Field>
+            <FormField label="Số lượng tuyển" error={errors.positions}>{(props) => <input {...props} {...input("positions")} type="number" min="1" max="1000" />}</FormField>
+            <FormField label="Hạn ứng tuyển" error={errors.deadline}>{(props) => <input {...props} {...input("deadline")} type="date" />}</FormField>
           </div>
         </section>
         <section className="post-card"><h2>Nội dung tin</h2>
-          <Field label="Mô tả công việc" error={errors.description}>{(props) => <textarea {...props} {...input("description")} rows={6} maxLength={20000} placeholder="Nhiệm vụ, phạm vi công việc và cách phối hợp" />}</Field>
-          <Field label="Yêu cầu ứng viên" error={errors.requirements}>{(props) => <textarea {...props} {...input("requirements")} rows={5} maxLength={20000} placeholder="Kiến thức, kỹ năng, thời gian có thể làm việc" />}</Field>
-          <Field label="Quyền lợi (không bắt buộc)">{(props) => <textarea {...props} {...input("benefits")} rows={3} maxLength={10000} placeholder="Phụ cấp, người hướng dẫn, cơ hội phát triển" />}</Field>
+          <FormField label="Mô tả công việc" error={errors.description}>{(props) => <textarea {...props} {...input("description")} rows={6} maxLength={20000} placeholder="Nhiệm vụ, phạm vi công việc và cách phối hợp" />}</FormField>
+          <FormField label="Yêu cầu ứng viên" error={errors.requirements}>{(props) => <textarea {...props} {...input("requirements")} rows={5} maxLength={20000} placeholder="Kiến thức, kỹ năng, thời gian có thể làm việc" />}</FormField>
+          <FormField label="Quyền lợi (không bắt buộc)">{(props) => <textarea {...props} {...input("benefits")} rows={3} maxLength={10000} placeholder="Phụ cấp, người hướng dẫn, cơ hội phát triển" />}</FormField>
         </section>
         <section className="post-card"><h2>Kỹ năng và nhóm ngành</h2>
           {optionsError ? <DialogError>Chưa tải được danh mục kỹ năng: {optionsError}</DialogError> : <>

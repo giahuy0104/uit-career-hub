@@ -26,7 +26,6 @@ import { useAuth } from "./auth/AuthContext.jsx";
 import {
   AdminCompanyManagement,
   CompanyCreatePartnerModal,
-  CompanyProfileManagement,
 } from "./companies/CompanyManagement.jsx";
 import { NotificationInbox } from "./notifications/NotificationInbox.jsx";
 import { InternshipPlanWorkspace } from "./internships/InternshipPlanWorkspace.jsx";
@@ -41,6 +40,7 @@ import { JobReviewAssist } from "./uit/JobReviewAssist.jsx";
 import { ProfileReviewAssist } from "./uit/ProfileReviewAssist.jsx";
 import { DocumentCheckAssist } from "./uit/DocumentCheckAssist.jsx";
 import { CompanyInterviewsScreen } from "./company/CompanyInterviewsScreen.jsx";
+import { CompanyProfileScreen } from "./company/CompanyProfileScreen.jsx";
 import { JobPostEditor } from "./company/JobPostEditor.jsx";
 import { JobPostsScreen } from "./company/JobPostsScreen.jsx";
 import { AdminPlacementLifecycle } from "./placements/AdminPlacementLifecycle.jsx";
@@ -784,7 +784,7 @@ export function CompanyPortal({ route, navigate, navigationPayload, user, onLogo
   const dirtyRef = useRef(false);
   // Every way out of the form goes through here, so unsaved text is never dropped silently.
   const go = (destination, payload) => {
-    if (editor && dirtyRef.current) { setLeaving({ destination, payload }); return; }
+    if (dirtyRef.current && (editor || destination !== route)) { setLeaving({ destination, payload }); return; }
     setEditor(null);
     setSavedPost(null);
     navigate(destination, payload);
@@ -792,7 +792,7 @@ export function CompanyPortal({ route, navigate, navigationPayload, user, onLogo
   const openEditor = (job = null) => { navigate("company-jobs"); setEditor({ job }); };
   const titles = {
     "company-dashboard": ["Tổng quan tuyển dụng", "Theo dõi tin tuyển dụng, ứng viên UIT chuyển đến và việc cần xử lý."],
-    "company-profile": ["Hồ sơ doanh nghiệp", "Quản lý thông tin hiển thị với sinh viên và tài khoản tuyển dụng."],
+    "company-profile": ["Hồ sơ doanh nghiệp", "Thông tin sinh viên xem trước khi ứng tuyển."],
     "company-jobs": ["Tin tuyển dụng", "Soạn tin, gửi UIT duyệt và theo dõi kết quả."],
     "company-candidates": ["Ứng viên", "Hồ sơ UIT đã kiểm tra và chuyển đến bạn."],
     "company-interviews": ["Lịch phỏng vấn", "Xem lịch hẹn, ghi kết quả và mời ứng viên tiếp theo."],
@@ -801,16 +801,18 @@ export function CompanyPortal({ route, navigate, navigationPayload, user, onLogo
   };
   const activeRoute = titles[route] ? route : 'company-dashboard';
   const [title,description]=titles[activeRoute];
+  const leaveDialog = leaving && <Dialog title="Bỏ nội dung chưa lưu?" onClose={() => setLeaving(null)}>
+    <p>Những gì bạn vừa nhập sẽ mất nếu rời trang này.</p>
+    <DialogActions cancel="Ở lại" confirm="Bỏ nội dung" danger onCancel={() => setLeaving(null)} onConfirm={() => { setLeaving(null); setEditor(null); navigate(leaving.destination, leaving.payload); }} />
+  </Dialog>;
   if (activeRoute === "company-jobs" && editor) return <WorkspaceShell role="company" route={activeRoute} navigate={go} title={editor.job ? "Sửa tin tuyển dụng" : "Tạo tin tuyển dụng"} back={{ label: "Tin tuyển dụng", onClick: () => go("company-jobs") }} user={user} onLogout={onLogout}>
     <JobPostEditor job={editor.job} dirtyRef={dirtyRef} onDone={(id, message) => { setSavedPost({ id, message }); setEditor(null); window.scrollTo({ top: 0 }); }} />
-    {leaving && <Dialog title="Bỏ nội dung chưa lưu?" onClose={() => setLeaving(null)}>
-      <p>Những gì bạn vừa nhập sẽ mất nếu rời trang này.</p>
-      <DialogActions cancel="Ở lại" confirm="Bỏ nội dung" danger onCancel={() => setLeaving(null)} onConfirm={() => { setLeaving(null); setEditor(null); navigate(leaving.destination, leaving.payload); }} />
-    </Dialog>}
+    {leaveDialog}
   </WorkspaceShell>;
   const action = activeRoute === "company-jobs" ? <button type="button" className="primary-button" onClick={() => openEditor()}>Tạo tin tuyển dụng</button> : null;
   return <WorkspaceShell role="company" route={activeRoute} navigate={go} title={title} description={description} actions={action} user={user} onLogout={onLogout}>
-    {activeRoute==='company-dashboard'&&<CompanyDashboard navigate={navigate} onCreateJob={() => openEditor()} />} {activeRoute==='company-profile'&&<CompanyProfileManagement/>} {activeRoute==='company-jobs'&&<JobPostsScreen navigate={go} onEdit={openEditor} targetJobId={savedPost?.id || navigationPayload?.notification?.resourceId} notice={savedPost?.message}/>} {activeRoute==='company-candidates'&&<CandidatesScreen navigate={navigate} targetApplicationId={navigationPayload?.notification?.resourceId} initialJobId={navigationPayload?.jobId}/>} {activeRoute==='company-interviews'&&<CompanyInterviewsScreen navigate={navigate}/>} {activeRoute==='company-internships'&&<InternshipPlanWorkspace role="company" targetPlacementId={navigationPayload?.notification?.payload?.placementId}/>} {activeRoute==='company-notifications'&&<CompanyNotifications navigate={navigate}/>}
+    {activeRoute==='company-dashboard'&&<CompanyDashboard navigate={navigate} onCreateJob={() => openEditor()} />} {activeRoute==='company-profile'&&<CompanyProfileScreen dirtyRef={dirtyRef} />} {activeRoute==='company-jobs'&&<JobPostsScreen navigate={go} onEdit={openEditor} targetJobId={savedPost?.id || navigationPayload?.notification?.resourceId} notice={savedPost?.message}/>} {activeRoute==='company-candidates'&&<CandidatesScreen navigate={navigate} targetApplicationId={navigationPayload?.notification?.resourceId} initialJobId={navigationPayload?.jobId}/>} {activeRoute==='company-interviews'&&<CompanyInterviewsScreen navigate={navigate}/>} {activeRoute==='company-internships'&&<InternshipPlanWorkspace role="company" targetPlacementId={navigationPayload?.notification?.payload?.placementId}/>} {activeRoute==='company-notifications'&&<CompanyNotifications navigate={navigate}/>}
+    {leaveDialog}
   </WorkspaceShell>;
 }
 
