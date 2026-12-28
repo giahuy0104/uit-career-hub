@@ -3,7 +3,6 @@ import {
   ArrowRight,
   Buildings,
   CalendarCheck,
-  Check,
   CheckCircle,
   ClipboardText,
   CircleNotch,
@@ -13,8 +12,6 @@ import {
   Info,
   ListBullets,
   MagnifyingGlass,
-  PaperPlaneTilt,
-  PencilSimple,
   SealCheck,
   ShieldCheck,
   UserCheck,
@@ -36,7 +33,7 @@ import { NotificationsScreen } from "./student/NotificationsScreen.jsx";
 import { AdminReports } from "./reports/AdminReports.jsx";
 import { AiSettingsPanel } from "./internships/AiAssistant.jsx";
 import { CandidatesScreen } from "./company/CandidatesScreen.jsx";
-import { JobReviewAssist } from "./uit/JobReviewAssist.jsx";
+import { JobReviewScreen } from "./uit/JobReviewScreen.jsx";
 import { ApplicationReviewScreen } from "./uit/ApplicationReviewScreen.jsx";
 import { DocumentCheckAssist } from "./uit/DocumentCheckAssist.jsx";
 import { CompanyInternshipsScreen } from "./company/CompanyInternshipsScreen.jsx";
@@ -60,14 +57,6 @@ import {
   WorkspaceShell,
 } from "./shared/WorkspaceShell.jsx";
 
-const opportunityCopy = {
-  INTERNSHIP: "Thực tập",
-  PART_TIME: "Bán thời gian",
-  FULL_TIME: "Toàn thời gian",
-  FRESHER: "Fresher",
-};
-
-const workModeCopy = { ONSITE: "Tại văn phòng", REMOTE: "Từ xa", HYBRID: "Kết hợp" };
 const dateFormatter = new Intl.DateTimeFormat("vi-VN");
 
 function formatDate(value) {
@@ -135,7 +124,7 @@ export function AdminPortal({ route, navigate, navigationPayload, user, onLogout
     "admin-companies": ["Doanh nghiệp đối tác", "Tạo hồ sơ, cấp tài khoản và quản lý trạng thái hợp tác với UIT."],
     "admin-taxonomy": ["Danh mục ngành nghề & kỹ năng", "Chuẩn hóa dữ liệu dùng cho tin tuyển dụng và giữ nguyên liên kết với dữ liệu lịch sử."],
     "admin-reports": ["Báo cáo tuyển dụng", "Lọc, đối chiếu và xuất dữ liệu hồ sơ theo khoa, ngành, doanh nghiệp và kỳ tuyển dụng."],
-    "admin-jobs": ["Duyệt tin tuyển dụng", "Kiểm tra nội dung, nhóm ngành, yêu cầu và thời hạn trước khi công khai."],
+    "admin-jobs": ["Duyệt tin tuyển dụng", "Kiểm tra nội dung trước khi sinh viên nhìn thấy tin."],
     "admin-documents": ["Xác minh tài liệu sinh viên", "Kiểm tra tài liệu PDF mới tải lên trước khi sinh viên dùng trong hồ sơ ứng tuyển."],
     "admin-applications": ["Duyệt hồ sơ sinh viên", "Kiểm tra hồ sơ trước khi chuyển đến doanh nghiệp."],
     "admin-placements": ["Kết quả tuyển dụng", "Theo dõi từ phỏng vấn đến nhận việc, thực tập và hoàn thành."],
@@ -151,7 +140,7 @@ export function AdminPortal({ route, navigate, navigationPayload, user, onLogout
     {activeRoute === "admin-companies" && <AdminCompanyManagement refreshKey={companiesVersion} onCreate={() => setModal("company")} />}
     {activeRoute === "admin-taxonomy" && <AdminTaxonomyManagement />}
     {activeRoute === "admin-reports" && <AdminReports />}
-    {activeRoute === "admin-jobs" && <LiveAdminJobReview targetJobId={navigationPayload?.notification?.resourceId} />}
+    {activeRoute === "admin-jobs" && <JobReviewScreen navigate={navigate} targetJobId={navigationPayload?.notification?.resourceId} />}
     {activeRoute === "admin-documents" && <AdminStudentDocumentReview targetDocumentId={navigationPayload?.notification?.resourceId} />}
     {activeRoute === "admin-applications" && <ApplicationReviewScreen navigate={navigate} targetApplicationId={navigationPayload?.notification?.resourceId} />}
     {activeRoute === "admin-placements" && <><AdminPlacements targetApplicationId={navigationPayload?.notification?.resourceId} /><AdminPlacementLifecycle /></>}
@@ -160,72 +149,6 @@ export function AdminPortal({ route, navigate, navigationPayload, user, onLogout
     {activeRoute === "admin-notifications" && <NotificationInbox role="admin" onOpen={(notification, destination) => navigate(destination, { notification })} />}
     {modal === "company" && <CompanyCreatePartnerModal close={() => setModal(null)} onComplete={() => setCompaniesVersion(value => value + 1)} />}
   </WorkspaceShell>;
-}
-
-function ReviewReasonModal({ mode, busy, error, onClose, onSubmit }) {
-  const [note, setNote] = useState("");
-  const isRevision = mode === "request-revision";
-  return <div className="modal-backdrop" onMouseDown={onClose}><div className="modal portal-modal" role="dialog" aria-modal="true" onMouseDown={event => event.stopPropagation()}><button className="modal-close" aria-label="Đóng" onClick={onClose}><X /></button><span className={`modal-icon ${isRevision ? "" : "danger"}`}>{isRevision ? <PencilSimple /> : <Warning />}</span><h2>{isRevision ? "Yêu cầu doanh nghiệp chỉnh sửa" : "Từ chối tin tuyển dụng"}</h2><p>Lý do sẽ được gửi đến doanh nghiệp, lưu trong lịch sử và không thể chỉnh sửa sau khi xác nhận.</p><div className="modal-form"><label><span>Lý do chi tiết *</span><textarea autoFocus value={note} onChange={event => setNote(event.target.value)} placeholder={isRevision ? "Ví dụ: Vui lòng bổ sung thời gian làm việc và quyền lợi..." : "Ví dụ: Nội dung không phù hợp quy định của nhà trường..."} maxLength={2000} /></label></div>{error && <p className="form-error" role="alert"><Warning />{error}</p>}<div className="modal-actions"><button className="secondary-button" onClick={onClose} disabled={busy}>Hủy</button><button className={`primary-button ${isRevision ? "" : "danger-fill"}`} disabled={busy || note.trim().length < 5} onClick={() => onSubmit(note.trim())}>{busy ? <><CircleNotch className="spin" />Đang xử lý</> : isRevision ? <><PaperPlaneTilt />Gửi yêu cầu</> : "Xác nhận từ chối"}</button></div></div></div>;
-}
-
-function LiveAdminJobReview({ targetJobId = null }) {
-  const { authorizedRequest } = useAuth();
-  const [jobs, setJobs] = useState([]);
-  const [selectedId, setSelectedId] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
-  const [reasonMode, setReasonMode] = useState(null);
-  const selected = jobs.find(job => job.id === selectedId) || jobs[0] || null;
-
-  const loadQueue = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const response = await authorizedRequest("/uit/jobs/review-queue?page=1&pageSize=100");
-      setJobs(response.data);
-      setSelectedId(current => response.data.some(job => job.id === targetJobId)
-        ? targetJobId
-        : response.data.some(job => job.id === current) ? current : response.data[0]?.id ?? null);
-    } catch (requestError) {
-      setError(getApiError(requestError));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => { void loadQueue(); }, [authorizedRequest, targetJobId]);
-
-  const decide = async (mode, note = "") => {
-    if (!selected || busy) return;
-    setBusy(true);
-    setError("");
-    try {
-      const options = {
-        method: "POST",
-        headers: { "Idempotency-Key": crypto.randomUUID() },
-        ...(mode === "approve" ? {} : { body: JSON.stringify({ reasonCode: mode === "reject" ? "UIT_REJECTED" : "UIT_REVISION_REQUIRED", note }) }),
-      };
-      await authorizedRequest(`/uit/jobs/${selected.id}/${mode}`, options);
-      setJobs(current => current.filter(job => job.id !== selected.id));
-      setReasonMode(null);
-      setMessage(mode === "approve" ? "Tin đã được phê duyệt và công khai." : mode === "reject" ? "Tin đã được từ chối và doanh nghiệp đã nhận thông báo." : "Yêu cầu chỉnh sửa đã được gửi đến doanh nghiệp.");
-      window.setTimeout(() => setMessage(""), 3500);
-    } catch (requestError) {
-      setError(getApiError(requestError));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  if (loading) return <Panel title="Hàng đợi duyệt tin"><div className="portal-loading" role="status"><CircleNotch className="spin" />Đang tải tin chờ duyệt...</div></Panel>;
-  if (error && !selected) return <Panel title="Hàng đợi duyệt tin"><div className="portal-error" role="alert"><Warning />{error}<button className="secondary-button small" onClick={loadQueue}>Thử lại</button></div></Panel>;
-  if (!selected) return <Panel title="Hàng đợi duyệt tin" action={<Status tone="success">0 cần xử lý</Status>}><EmptyHint title="Đã xử lý hết hàng đợi" text="Hiện không có tin tuyển dụng nào đang chờ UIT phê duyệt." />{message && <div className="inline-success"><CheckCircle />{message}</div>}</Panel>;
-
-  const categories = selected.categories.length ? selected.categories.map(item => item.name) : ["Doanh nghiệp chưa chọn nhóm ngành"];
-  const skills = selected.skills.length ? selected.skills.map(item => item.name) : [];
-  return <><div className="review-workspace"><Panel title="Hàng đợi" action={<Status tone="warning">{jobs.length} cần xử lý</Status>} className="review-list-panel"><div className="review-filter"><button className="active">Cũ nhất trước</button><button onClick={loadQueue}>Làm mới</button></div><div className="review-list">{jobs.map(job => <button key={job.id} className={selected.id === job.id ? "selected" : ""} onClick={() => { setSelectedId(job.id); setError(""); }}><div><strong>{job.title}</strong><small>{job.company.name}</small></div><Status tone="warning">Chờ duyệt</Status><p><span>{job.categories[0]?.name || opportunityCopy[job.opportunityType]}</span><span>Hạn {formatDate(job.deadline)}</span></p><small>Gửi {formatSubmitted(job.submittedAt)}</small></button>)}</div></Panel><Panel title="Nội dung tin tuyển dụng" action={<span className="version-label">Phiên bản {selected.version}</span>} className="review-detail-panel"><div className="review-detail-heading"><div className="company-logo vng">{selected.company.code.slice(0, 3)}</div><div><h2>{selected.title}</h2><p>{selected.company.name} · Đối tác UIT đã xác thực</p></div><Status tone="warning">Chờ UIT duyệt</Status></div><JobReviewAssist key={selected.id} jobId={selected.id} version={selected.version} /><div className="review-content-grid"><section><h3>Thông tin chung</h3><dl><div><dt>Loại hình</dt><dd>{opportunityCopy[selected.opportunityType]} · {workModeCopy[selected.workMode]}</dd></div><div><dt>Địa điểm</dt><dd>{selected.location}</dd></div><div><dt>Số lượng</dt><dd>{selected.positions} vị trí</dd></div><div><dt>Hạn ứng tuyển</dt><dd>{formatDate(selected.deadline)}</dd></div></dl></section><section><h3>Nhóm ngành & kỹ năng</h3><div className="tag-list">{[...categories, ...skills].map(item => <span key={item}>{item}</span>)}</div></section><section className="full"><h3>Mô tả công việc</h3><p className="preserve-lines">{selected.description}</p></section><section className="full"><h3>Yêu cầu ứng viên</h3><p className="preserve-lines">{selected.requirements}</p></section>{selected.benefits && <section className="full"><h3>Quyền lợi</h3><p className="preserve-lines">{selected.benefits}</p></section>}</div>{error && <p className="review-error" role="alert"><Warning />{error}</p>}<div className="review-actions"><button className="secondary-button danger" disabled={busy} onClick={() => setReasonMode("reject")}>Từ chối</button><button className="secondary-button" disabled={busy} onClick={() => setReasonMode("request-revision")}><PencilSimple />Yêu cầu chỉnh sửa</button><button className="primary-button" disabled={busy} onClick={() => { if (window.confirm(`Phê duyệt và công khai tin “${selected.title}”?`)) void decide("approve"); }}>{busy ? <CircleNotch className="spin" /> : <Check />}Phê duyệt & công khai</button></div></Panel></div>{message && <div className="toast" role="status"><CheckCircle weight="fill" />{message}</div>}{reasonMode && <ReviewReasonModal mode={reasonMode} busy={busy} error={error} onClose={() => { if (!busy) { setReasonMode(null); setError(""); } }} onSubmit={note => void decide(reasonMode, note)} />}</>;
 }
 
 function StudentDocumentReviewModal({ document, decision, busy, error, onClose, onSubmit }) {

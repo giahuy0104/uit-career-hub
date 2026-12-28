@@ -9,27 +9,28 @@ import { dueAtOf, noteError, supplementErrors } from "./application-review-view.
 
 const command = (body) => ({ method: "POST", headers: { "Idempotency-Key": crypto.randomUUID() }, ...(body ? { body: JSON.stringify(body) } : {}) });
 
-function useDecision(application, onDone) {
+/** Sends one decision on `path` and keeps the dialog open when it fails. */
+export function useDecision(path, id, onDone) {
   const { authorizedRequest } = useAuth();
   const { busy, error, run } = useCommand();
   const send = (decision, body, text) => run(async () => {
-    await authorizedRequest(`/uit/applications/${application.id}/${decision}`, command(body));
-    onDone(application.id, text);
+    await authorizedRequest(`${path}/${id}/${decision}`, command(body));
+    onDone(id, text);
   });
   return { busy, error, send };
 }
 
 const FieldNote = ({ id, children }) => children ? <em className="review-field-error" id={id} role="alert">{children}</em> : null;
 
-function NoteField({ label, value, error, onChange, placeholder }) {
+export function NoteField({ label, value, error, onChange, placeholder }) {
   return <label><span>{label}</span>
     <textarea rows={4} value={value} maxLength={2000} placeholder={placeholder} aria-invalid={Boolean(error)} aria-describedby={error ? "review-note-error" : undefined} onChange={(event) => onChange(event.target.value)} />
     <FieldNote id="review-note-error">{error}</FieldNote>
   </label>;
 }
 
-export function ForwardDialog({ application, onClose, onDone }) {
-  const { busy, error, send } = useDecision(application, onDone);
+export function ForwardDialog({ item: application, onClose, onDone }) {
+  const { busy, error, send } = useDecision("/uit/applications", application.id, onDone);
   return <Dialog title="Chuyển đến doanh nghiệp?" busy={busy} onClose={() => onClose(Boolean(error))}>
     <p><strong>{application.job.company.name}</strong> sẽ xem được hồ sơ và tài liệu của <strong>{application.student.fullName}</strong> cho vị trí {application.job.title}.</p>
     <p>Sinh viên cũng nhận được thông báo.</p>
@@ -38,8 +39,8 @@ export function ForwardDialog({ application, onClose, onDone }) {
   </Dialog>;
 }
 
-export function SupplementDialog({ application, onClose, onDone }) {
-  const { busy, error, send } = useDecision(application, onDone);
+export function SupplementDialog({ item: application, onClose, onDone }) {
+  const { busy, error, send } = useDecision("/uit/applications", application.id, onDone);
   const [types, setTypes] = useState(["TRANSCRIPT"]);
   const [date, setDate] = useState(localDay(3));
   const [note, setNote] = useState("");
@@ -65,8 +66,8 @@ export function SupplementDialog({ application, onClose, onDone }) {
   </Dialog>;
 }
 
-export function RejectApplicationDialog({ application, onClose, onDone }) {
-  const { busy, error, send } = useDecision(application, onDone);
+export function RejectApplicationDialog({ item: application, onClose, onDone }) {
+  const { busy, error, send } = useDecision("/uit/applications", application.id, onDone);
   const [note, setNote] = useState("");
   const [tried, setTried] = useState(false);
   const submit = () => {

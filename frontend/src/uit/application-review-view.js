@@ -4,16 +4,16 @@ import { documentTypeLabels } from "../student/labels.js";
 const DAY = 24 * 3600 * 1000;
 const time = (value) => new Date(value).getTime();
 
-/** How long the application has waited for UIT. Late after 24 hours, the same rule as the overview counts. */
-export function reviewTiming({ lastTransitionAt }, now = Date.now()) {
-  const waited = now - time(lastTransitionAt);
-  return { label: waited < DAY / 24 ? "Vừa gửi đến" : waitingTime(lastTransitionAt, now).label, late: waited > DAY };
+/** How long something has waited for UIT. Late after 24 hours, the same rule as the overview counts. */
+export function reviewTiming(since, now = Date.now()) {
+  const waited = now - time(since);
+  return { label: waited < DAY / 24 ? "Vừa gửi đến" : waitingTime(since, now).label, late: waited > DAY };
 }
 
-export function groupReviews(items, now = Date.now()) {
-  const oldestFirst = items.slice().sort((left, right) => time(left.lastTransitionAt) - time(right.lastTransitionAt));
+export function groupReviews(items, sinceOf, now = Date.now()) {
+  const oldestFirst = items.slice().sort((left, right) => time(sinceOf(left)) - time(sinceOf(right)));
   return [["late", "Chờ quá 24 giờ", true], ["new", "Mới gửi đến", false]]
-    .map(([key, label, late]) => ({ key, label, items: oldestFirst.filter((item) => reviewTiming(item, now).late === late) }))
+    .map(([key, label, late]) => ({ key, label, items: oldestFirst.filter((item) => reviewTiming(sinceOf(item), now).late === late) }))
     .filter((group) => group.items.length);
 }
 

@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { CheckCircle, CircleNotch, Copy, Lightning, Sparkle, Warning } from "@phosphor-icons/react";
+import { CircleNotch, Warning } from "@phosphor-icons/react";
 
 import { useAuth } from "../auth/AuthContext.jsx";
 import { AiResultFrame } from "../internships/AiAssistant.jsx";
-import "./job-review-assist.css";
+import { describeSimilar } from "./job-review-view.js";
+import { ReviewChecks } from "./ProfileReviewAssist.jsx";
 
-const severityCopy = { HIGH: ["Nghiêm trọng", "high"], MEDIUM: ["Nên xem", "medium"], LOW: ["Lưu ý", "low"] };
 const issueCopy = {
   VAGUE: "Mô tả chung chung",
   SCAM_SIGNAL: "Dấu hiệu lừa đảo",
@@ -14,96 +14,83 @@ const issueCopy = {
   INCONSISTENT: "Mâu thuẫn",
   MISSING_INFO: "Thiếu thông tin",
 };
-const jobStatusCopy = { PENDING_UIT_REVIEW: "chờ UIT duyệt", RECRUITING: "đang tuyển", REVISION_REQUIRED: "cần chỉnh sửa", REJECTED: "đã từ chối", CLOSED: "đã đóng", EXPIRED: "hết hạn", PAUSED: "tạm dừng" };
-const riskCopy = { LOW: "Rủi ro thấp", MEDIUM: "Cần hỏi lại doanh nghiệp", HIGH: "Rủi ro cao" };
+const riskCopy = { LOW: ["Rủi ro thấp", "good"], MEDIUM: ["Cần hỏi lại doanh nghiệp", "action"], HIGH: ["Rủi ro cao", "bad"] };
 
-/**
- * UIT job review: rule checks load with the post (no AI), and the reviewer may ask Gemini to read it.
- * Both only advise; the approve / revise / reject buttons stay the reviewer's decision.
- */
-export function JobReviewAssist({ jobId, version }) {
+/** Rule checks of the post (no AI). `setItems` takes the fresher list that comes with an AI answer. */
+export function useJobChecks(jobId) {
   const { authorizedRequest } = useAuth();
-  const key = `${jobId}:${version}`;
-  const [checks, setChecks] = useState({ key: "", items: null, error: "" });
-  const [ai, setAi] = useState({ key: "", suggestion: null, error: "", busy: false });
-  const [similar, setSimilar] = useState({ key: "", data: null, busy: false });
-
+  const [items, setItems] = useState(null);
+  const [error, setError] = useState("");
   useEffect(() => {
     let ignore = false;
     authorizedRequest(`/uit/jobs/${jobId}/checks`)
-      .then((response) => { if (!ignore) setChecks({ key, items: response.data.checks, error: "" }); })
-      .catch(() => { if (!ignore) setChecks({ key, items: null, error: "Chưa kiểm tra tự động được tin này." }); });
+      .then((response) => { if (!ignore) setItems(response.data.checks); })
+      .catch(() => { if (!ignore) setError("Chưa kiểm tra tự động được tin này."); });
     return () => { ignore = true; };
-  }, [authorizedRequest, jobId, key]);
+  }, [authorizedRequest, jobId]);
+  return { items, error, setItems };
+}
+
+function SimilarJobs({ data }) {
+  if (!data) return null;
+  if (!data.available) return <p className="review-assist__note" role="status"><Warning size={20} />{data.message}</p>;
+  return <div className="review-similar" role="status">
+    <h4>{data.items.length ? `${data.items.length} tin gần như trùng` : "Không có tin nào gần như trùng"}</h4>
+    {data.items.length > 0 && <ul>{data.items.map((item) => <li key={item.jobId}><strong>{item.title}</strong><small>{describeSimilar(item)}</small></li>)}</ul>}
+    <p>{data.compared < data.candidates ? `Mới so được ${data.compared}/${data.candidates} tin. Bấm Tìm tin tương tự lần nữa để so tiếp.` : `Đã so với ${data.compared} tin trong 12 tháng qua.`}</p>
+  </div>;
+}
+
+/** Everything here only advises; the reviewer decides. Mount it with a key per post so answers never mix. */
+export function JobReviewAssist({ jobId, items, error, setItems }) {
+  const { authorizedRequest } = useAuth();
+  const [ai, setAi] = useState({ suggestion: null, error: "" });
+  const [similar, setSimilar] = useState(null);
+  const [busy, setBusy] = useState("");
+  const result = ai.suggestion?.result;
 
   const askAi = async () => {
-    setAi({ key, suggestion: null, error: "", busy: true });
+    setBusy("ai");
+    setAi({ suggestion: null, error: "" });
     try {
       const response = await authorizedRequest(`/uit/jobs/${jobId}/ai-review`, { method: "POST" });
-      setChecks({ key, items: response.data.checks, error: "" });
-      setAi({ key, suggestion: response.data.ai, error: "", busy: false });
+      setItems(response.data.checks);
+      setAi({ suggestion: response.data.ai, error: "" });
     } catch (requestError) {
-      setAi({ key, suggestion: null, error: requestError?.message || "Không thể kết nối đến hệ thống.", busy: false });
+      setAi({ suggestion: null, error: requestError.message });
+    } finally {
+      setBusy("");
     }
   };
-
   const findSimilar = async () => {
-    setSimilar({ key, data: null, busy: true });
+    setBusy("similar");
     try {
       const response = await authorizedRequest(`/uit/jobs/${jobId}/similar`, { method: "POST" });
-      setSimilar({ key, data: response.data, busy: false });
+      setSimilar(response.data);
     } catch (requestError) {
-      setSimilar({ key, data: { available: false, message: requestError?.message || "Không thể kết nối đến hệ thống." }, busy: false });
+      setSimilar({ available: false, message: requestError.message });
+    } finally {
+      setBusy("");
     }
   };
 
-  const items = checks.key === key ? checks.items : null;
-  const current = ai.key === key ? ai : { suggestion: null, error: "", busy: false };
-  const twins = similar.key === key ? similar : { data: null, busy: false };
-  const result = current.suggestion?.result;
-  return <section className="job-review-assist" aria-label="Kiểm tra hỗ trợ duyệt tin">
-    <header>
-      <h3>Kiểm tra tự động</h3>
-      <span className="job-review-buttons">
-        <button type="button" className="secondary-button small" disabled={twins.busy} onClick={() => void findSimilar()}>
-          {twins.busy ? <><CircleNotch className="spin" />Đang so...</> : <><Copy />Tìm tin tương tự</>}
-        </button>
-        <button type="button" className="secondary-button small ai-trigger" disabled={current.busy} onClick={() => void askAi()}>
-          {current.busy ? <><CircleNotch className="spin" />AI đang đọc...</> : <><Lightning />Nhờ AI đọc tin</>}
-        </button>
-      </span>
-    </header>
-    {twins.data && (!twins.data.available
-      ? <p className="job-review-note" role="status"><Warning />{twins.data.message}</p>
-      : <div className="job-review-similar" role="status">
-        {twins.data.items.length === 0
-          ? <p className="job-review-ok"><CheckCircle weight="fill" />Không có tin nào gần như trùng trong {twins.data.compared} tin đã đăng 12 tháng qua.</p>
-          : <>
-            <p><strong>Có {twins.data.items.length} tin gần như trùng</strong> (so nghĩa bằng embedding trên {twins.data.compared} tin):</p>
-            <ul>{twins.data.items.map((item) => <li key={item.jobId}>
-              <strong>{item.title}</strong> · {item.company}{item.sameCompany ? " (cùng doanh nghiệp)" : " (doanh nghiệp khác)"}
-              <small>Giống {Math.round(item.similarity * 100)}% · {jobStatusCopy[item.status] || item.status}</small>
-            </li>)}</ul>
-          </>}
-        {twins.data.compared < twins.data.candidates && <small>Mới so được {twins.data.compared}/{twins.data.candidates} tin; bấm lại để so tiếp.</small>}
-      </div>)}
-    {checks.key === key && checks.error && <p className="job-review-note" role="status"><Warning />{checks.error}</p>}
-    {!items && !checks.error && <p className="job-review-note" role="status"><CircleNotch className="spin" />Đang kiểm tra...</p>}
-    {items && (items.length === 0
-      ? <p className="job-review-ok" role="status"><CheckCircle weight="fill" />Không thấy vấn đề theo các quy tắc kiểm tra. UIT vẫn cần đọc nội dung.</p>
-      : <ul className="job-review-checks">{items.map((check) => {
-        const [label, tone] = severityCopy[check.severity] || [check.severity, "low"];
-        return <li key={check.code} className={tone}><span>{label}</span>{check.message}</li>;
-      })}</ul>)}
-    <AiResultFrame suggestion={current.suggestion} error={current.error} stale={false}
-      onDismiss={() => setAi({ key: "", suggestion: null, error: "", busy: false })}>
+  return <section className="review-assist" aria-label="Kiểm tra tự động">
+    <h3>Kiểm tra tự động</h3>
+    {items ? <ReviewChecks checks={items} okText="Không thấy vấn đề theo quy tắc kiểm tra." />
+      : <p className="review-assist__note" role="status">{error ? <><Warning size={20} />{error}</> : <><CircleNotch className="spin" size={20} />Đang kiểm tra...</>}</p>}
+    <p>Kết quả chỉ để tham khảo, UIT vẫn cần đọc nội dung tin.</p>
+    <div className="review-assist__buttons">
+      <button type="button" className="secondary-button" disabled={Boolean(busy)} onClick={() => void askAi()}>{busy === "ai" ? <><CircleNotch className="spin" size={18} />AI đang đọc...</> : "Nhờ AI đọc tin"}</button>
+      <button type="button" className="secondary-button" disabled={Boolean(busy)} onClick={() => void findSimilar()}>{busy === "similar" ? <><CircleNotch className="spin" size={18} />Đang so...</> : "Tìm tin tương tự"}</button>
+    </div>
+    <AiResultFrame suggestion={ai.suggestion} error={ai.error} stale={false} onDismiss={() => setAi({ suggestion: null, error: "" })}>
       {result && <>
-        <p className={`job-review-risk ${result.riskLevel.toLowerCase()}`}><Sparkle weight="fill" />{riskCopy[result.riskLevel]}: {result.summary}</p>
-        {result.issues.length > 0 && <ul className="job-review-issues">{result.issues.map((issue, index) => <li key={index}>
-          <strong>{issueCopy[issue.type] || issue.type}</strong> {issue.detail}{issue.quote && <q>{issue.quote}</q>}
-        </li>)}</ul>}
+        <span className={`application-tag review-risk ${(riskCopy[result.riskLevel] || riskCopy.MEDIUM)[1]}`}>{(riskCopy[result.riskLevel] || riskCopy.MEDIUM)[0]}</span>
+        <p>{result.summary}</p>
+        {result.issues.length > 0 && <div className="ai-block"><h4>Điểm cần xem</h4><ul>{result.issues.map((issue, index) => <li key={index}><strong>{issueCopy[issue.type] || issue.type}:</strong> {issue.detail}{issue.quote && <> <q>{issue.quote}</q></>}</li>)}</ul></div>}
         {result.questions.length > 0 && <div className="ai-block"><h4>Câu hỏi có thể gửi doanh nghiệp</h4><ul>{result.questions.map((question, index) => <li key={index}>{question}</li>)}</ul></div>}
       </>}
     </AiResultFrame>
+    <SimilarJobs data={similar} />
   </section>;
 }

@@ -20,10 +20,10 @@ test("@full UIT yêu cầu sửa tin và Company nhận phản hồi", async ({ 
 
   await login(page, accounts.admin);
   await openPortalSection(page, "Duyệt tin tuyển dụng", "Duyệt tin tuyển dụng");
-  await page.locator(".review-list").getByRole("button").filter({ hasText: pendingJob }).click();
+  await page.locator(".application-row").filter({ hasText: pendingJob }).click();
   await page.getByRole("button", { name: "Yêu cầu chỉnh sửa" }).click();
-  const dialog = getDialog(page, "Yêu cầu doanh nghiệp chỉnh sửa");
-  await dialog.getByLabel("Lý do chi tiết *").fill(note);
+  const dialog = getDialog(page, "Yêu cầu chỉnh sửa");
+  await dialog.getByLabel("Nội dung cần sửa").fill(note);
   const responsePromise = waitForApi(page, "POST", "/request-revision");
   await dialog.getByRole("button", { name: "Gửi yêu cầu" }).click();
   expect((await responsePromise).status()).toBe(200);
