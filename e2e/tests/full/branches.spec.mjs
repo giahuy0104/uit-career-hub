@@ -109,6 +109,18 @@ test("@full Student rút đơn khi Company đang xem", async ({ page }) => {
   await dialog.getByRole("button", { name: "Rút đơn", exact: true }).click();
   expect((await withdrawResponse).status()).toBe(200);
   await expect(page.locator(".application-detail .application-status")).toHaveText("Đã rút đơn");
+
+  // UIT is told about it, and the notification leads to the application.
+  await logout(page);
+  await login(page, accounts.admin);
+  await page.getByRole("navigation").getByRole("button", { name: /^Thông báo/ }).click();
+  await expect(page.getByRole("heading", { name: "Thông báo", level: 1 })).toBeVisible();
+  const notice = page.locator(".notice.unread").filter({ hasText: "Sinh viên đã rút đơn" }).filter({ hasText: dataJob });
+  await expect(notice).toHaveCount(1);
+  const readResponse = waitForApi(page, "POST", "/read");
+  await notice.click();
+  expect((await readResponse).ok()).toBe(true);
+  await expect(page.getByRole("heading", { name: "Duyệt hồ sơ sinh viên", level: 1 })).toBeVisible();
 });
 
 test("@full Student hủy tham gia phỏng vấn", async ({ page, request }) => {

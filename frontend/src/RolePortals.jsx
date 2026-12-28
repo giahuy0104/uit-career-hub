@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
 import { Plus } from "@phosphor-icons/react";
-import { NotificationInbox } from "./notifications/NotificationInbox.jsx";
 import { CompaniesScreen } from "./student/CompaniesScreen.jsx";
 import { InternshipScreen } from "./student/InternshipScreen.jsx";
 import { InterviewsScreen } from "./student/InterviewsScreen.jsx";
@@ -65,7 +64,7 @@ export function AdminPortal({ route, navigate, navigationPayload, user, onLogout
     "admin-placements": ["Kết quả tuyển dụng", "Xác nhận nơi thực tập và theo dõi đến khi hoàn thành."],
     "admin-internships": ["Quản lý thực tập", "Duyệt kế hoạch và theo dõi nhật ký hằng tuần của sinh viên."],
     "admin-ai": ["Trợ lý AI", "Bật tắt từng chức năng AI và xem mọi người đang dùng ra sao."],
-    "admin-notifications": ["Thông báo", "Các yêu cầu mới và thay đổi trạng thái cần bộ phận UIT theo dõi."],
+    "admin-notifications": ["Thông báo", "Cập nhật từ sinh viên và doanh nghiệp về hồ sơ, tin tuyển dụng, tài liệu và thực tập."],
   };
   const activeRoute = titles[route] ? route : "admin-dashboard";
   const [title, description] = titles[activeRoute];
@@ -83,7 +82,7 @@ export function AdminPortal({ route, navigate, navigationPayload, user, onLogout
     {activeRoute === "admin-placements" && <PlacementScreen navigate={navigate} targetApplicationId={navigationPayload?.notification?.resourceId} />}
     {activeRoute === "admin-internships" && <UitInternshipsScreen navigate={navigate} notification={navigationPayload?.notification} />}
     {activeRoute === "admin-ai" && <AiSettingsScreen />}
-    {activeRoute === "admin-notifications" && <NotificationInbox role="admin" onOpen={(notification, destination) => navigate(destination, { notification })} />}
+    {activeRoute === "admin-notifications" && <NotificationsScreen role="admin" navigate={navigate} />}
   </WorkspaceShell>;
 }
 

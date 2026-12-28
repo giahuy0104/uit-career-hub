@@ -30,11 +30,11 @@ export function needsAttention(type = "") {
   return /REJECT|FAILED|DECLINED|REVISION|SUPPLEMENT|REMINDER/.test(type);
 }
 
-/** Icon key for the student and company list. */
-export function studentIcon({ type = "", resourceType }) {
+/** Icon key for the list. */
+export function noticeIcon({ type = "", resourceType }) {
   if (needsAttention(type)) return "attention";
   if (/INTERVIEW/.test(type)) return "interview";
-  if (/^OFFER|PLACEMENT_CONFIRMED|JOB/.test(type)) return "job";
+  if (/^OFFER|PLACEMENT|JOB/.test(type)) return "job";
   if (resourceType === "STUDENT_DOCUMENT") return "document";
   return ["INTERNSHIP_PLAN", "INTERNSHIP_WEEKLY_LOG"].includes(resourceType) ? "internship" : "application";
 }
