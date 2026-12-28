@@ -1,9 +1,5 @@
 import { useRef, useState } from "react";
-import { UserPlus } from "@phosphor-icons/react";
-import {
-  AdminCompanyManagement,
-  CompanyCreatePartnerModal,
-} from "./companies/CompanyManagement.jsx";
+import { Plus } from "@phosphor-icons/react";
 import { NotificationInbox } from "./notifications/NotificationInbox.jsx";
 import { CompaniesScreen } from "./student/CompaniesScreen.jsx";
 import { InternshipScreen } from "./student/InternshipScreen.jsx";
@@ -20,6 +16,7 @@ import { CompanyInterviewsScreen } from "./company/CompanyInterviewsScreen.jsx";
 import { CompanyProfileScreen } from "./company/CompanyProfileScreen.jsx";
 import { JobPostEditor } from "./company/JobPostEditor.jsx";
 import { JobPostsScreen } from "./company/JobPostsScreen.jsx";
+import { PartnerCompaniesScreen } from "./uit/PartnerCompaniesScreen.jsx";
 import { PlacementScreen } from "./uit/PlacementScreen.jsx";
 import { UitInternshipsScreen } from "./uit/UitInternshipsScreen.jsx";
 import { UitDashboard } from "./uit/UitDashboard.jsx";
@@ -53,11 +50,10 @@ export function StudentExtraScreen({ route, navigate, navigationPayload, user, o
 }
 
 export function AdminPortal({ route, navigate, navigationPayload, user, onLogout }) {
-  const [modal, setModal] = useState(null);
-  const [companiesVersion, setCompaniesVersion] = useState(0);
+  const [creatingCompany, setCreatingCompany] = useState(false);
   const titles = {
     "admin-dashboard": ["Tổng quan vận hành", ""],
-    "admin-companies": ["Doanh nghiệp đối tác", "Tạo hồ sơ, cấp tài khoản và quản lý trạng thái hợp tác với UIT."],
+    "admin-companies": ["Doanh nghiệp đối tác", "Quản lý hồ sơ đối tác và tài khoản tuyển dụng."],
     "admin-taxonomy": ["Danh mục ngành nghề & kỹ năng", "Chuẩn hóa dữ liệu dùng cho tin tuyển dụng và giữ nguyên liên kết với dữ liệu lịch sử."],
     "admin-reports": ["Báo cáo tuyển dụng", "Lọc, đối chiếu và xuất dữ liệu hồ sơ theo khoa, ngành, doanh nghiệp và kỳ tuyển dụng."],
     "admin-jobs": ["Duyệt tin tuyển dụng", "Kiểm tra nội dung trước khi sinh viên nhìn thấy tin."],
@@ -70,10 +66,10 @@ export function AdminPortal({ route, navigate, navigationPayload, user, onLogout
   };
   const activeRoute = titles[route] ? route : "admin-dashboard";
   const [title, description] = titles[activeRoute];
-  const action = activeRoute === "admin-companies" ? <button className="primary-button" onClick={() => setModal("company")}><UserPlus size={18} />Thêm doanh nghiệp</button> : null;
+  const action = activeRoute === "admin-companies" ? <button type="button" className="primary-button" onClick={() => setCreatingCompany(true)}><Plus size={18} />Thêm doanh nghiệp</button> : null;
   return <WorkspaceShell role="admin" route={activeRoute} navigate={navigate} title={title} description={description} actions={action} user={user} onLogout={onLogout}>
     {activeRoute === "admin-dashboard" && <UitDashboard navigate={navigate} />}
-    {activeRoute === "admin-companies" && <AdminCompanyManagement refreshKey={companiesVersion} onCreate={() => setModal("company")} />}
+    {activeRoute === "admin-companies" && <PartnerCompaniesScreen creating={creatingCompany} onCreate={() => setCreatingCompany(true)} onCreateClosed={() => setCreatingCompany(false)} />}
     {activeRoute === "admin-taxonomy" && <AdminTaxonomyManagement />}
     {activeRoute === "admin-reports" && <AdminReports />}
     {activeRoute === "admin-jobs" && <JobReviewScreen navigate={navigate} targetJobId={navigationPayload?.notification?.resourceId} />}
@@ -83,7 +79,6 @@ export function AdminPortal({ route, navigate, navigationPayload, user, onLogout
     {activeRoute === "admin-internships" && <UitInternshipsScreen navigate={navigate} notification={navigationPayload?.notification} />}
     {activeRoute === "admin-ai" && <AiSettingsPanel />}
     {activeRoute === "admin-notifications" && <NotificationInbox role="admin" onOpen={(notification, destination) => navigate(destination, { notification })} />}
-    {modal === "company" && <CompanyCreatePartnerModal close={() => setModal(null)} onComplete={() => setCompaniesVersion(value => value + 1)} />}
   </WorkspaceShell>;
 }
 
