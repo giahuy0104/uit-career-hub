@@ -1,14 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ArrowRight,
-  Briefcase,
   CalendarCheck,
   Check,
   CheckCircle,
   CircleNotch,
-  Clock,
   FileText,
-  TrendUp,
   UploadSimple,
   UserCheck,
   Warning,
@@ -47,10 +44,6 @@ function formatDate(value, withTime = false) {
     year: "numeric",
     ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
   }).format(new Date(value));
-}
-
-function MetricCard({ label, value, helper, Icon, tone = "blue" }) {
-  return <article className={`metric-card ${tone}`}><span className="metric-icon"><Icon size={22} weight="duotone" /></span><div><small>{label}</small><strong>{value}</strong><p>{helper}</p></div></article>;
 }
 
 export function Panel({ title, action, children }) {
@@ -176,49 +169,4 @@ export function LiveStudentDashboard({ navigate, user }) {
       </div>
     </div>
   </div>;
-}
-
-export function LiveAdminDashboard({ navigate }) {
-  const state = useLiveDashboard("/uit/dashboard");
-  const data = state.data;
-  const funnel = useMemo(() => {
-    if (!data) return [];
-    const labels = {
-      UIT_REVIEW: "UIT kiểm duyệt",
-      COMPANY_REVIEW: "Doanh nghiệp xử lý",
-      INTERVIEW: "Mời phỏng vấn",
-      OFFER_OR_HIRED: "Offer / nhận việc",
-      CLOSED: "Đã kết thúc",
-    };
-    const maximum = Math.max(1, ...data.applicationFunnel.map((item) => item.count));
-    return data.applicationFunnel.map((item) => ({ ...item, label: labels[item.status] || item.status, width: Math.max(4, Math.round((item.count / maximum) * 100)) }));
-  }, [data]);
-  if (!data) return <DashboardState {...state} />;
-
-  const queue = data.queues;
-  return <>
-    <div className="metric-grid four">
-      <MetricCard label="Tin chờ duyệt" value={data.metrics.pendingJobReviews} helper={`${queue.jobReviews.overdue} tin quá 24 giờ`} Icon={Briefcase} tone="amber" />
-      <MetricCard label="Hồ sơ chờ UIT" value={data.metrics.pendingUitApplications} helper={`${queue.uitApplications.overdue} hồ sơ quá 24 giờ`} Icon={UserCheck} tone="red" />
-      <MetricCard label="Chờ doanh nghiệp" value={data.metrics.awaitingCompany} helper="Đang sàng lọc hoặc phỏng vấn" Icon={Clock} tone="purple" />
-      <MetricCard label="Đã nhận việc tháng này" value={data.metrics.hiresThisMonth} helper="Đã được UIT xác nhận" Icon={TrendUp} tone="green" />
-    </div>
-    <div className="portal-two-column wide-left">
-      <Panel title="Hàng đợi cần xử lý" action={<button className="link-button" onClick={() => navigate("admin-applications")}>Mở hàng đợi <ArrowRight size={14} /></button>}>
-        <div className="admin-queue">
-          <button onClick={() => navigate("admin-applications")}><span className="queue-number urgent">{queue.uitApplications.total}</span><div><strong>Hồ sơ sinh viên chờ kiểm duyệt</strong><small>{queue.uitApplications.oldestWaitingHours === null ? "Chưa có hồ sơ chờ" : `Hồ sơ cũ nhất đã chờ ${queue.uitApplications.oldestWaitingHours} giờ`}</small></div><Status tone={queue.uitApplications.overdue ? "urgent" : "success"}>{queue.uitApplications.overdue ? `${queue.uitApplications.overdue} quá hạn` : "Đúng hạn"}</Status><ArrowRight /></button>
-          <button onClick={() => navigate("admin-jobs")}><span className="queue-number amber">{queue.jobReviews.total}</span><div><strong>Tin tuyển dụng chờ phê duyệt</strong><small>{queue.jobReviews.companyCount} doanh nghiệp đang chờ phản hồi</small></div><Status tone={queue.jobReviews.overdue ? "warning" : "success"}>{queue.jobReviews.overdue ? `${queue.jobReviews.overdue} quá hạn` : "Đúng hạn"}</Status><ArrowRight /></button>
-          <button onClick={() => navigate("admin-placements")}><span className="queue-number blue">{queue.placementConfirmations.total}</span><div><strong>Hồ sơ chờ xác nhận nơi làm việc</strong><small>{queue.placementConfirmations.oldestWaitingHours === null ? "Chưa có hồ sơ chờ" : `Hồ sơ cũ nhất đã chờ ${queue.placementConfirmations.oldestWaitingHours} giờ`}</small></div><Status tone="info">Xác nhận</Status><ArrowRight /></button>
-        </div>
-      </Panel>
-      <Panel title="Mức xử lý hiện tại">
-        <div className="donut-summary"><div className="donut" style={{ background: `conic-gradient(var(--blue) 0 ${data.handledToday.completionRate}%, #e5eaf0 ${data.handledToday.completionRate}% 100%)` }}><span>{data.handledToday.completionRate}%</span></div><strong>{data.handledToday.completed} thao tác đã xử lý hôm nay</strong><p>{data.handledToday.incoming} yêu cầu mới phát sinh hôm nay</p></div>
-        <div className="mini-bars"><span><i style={{ width: `${Math.min(100, data.handledToday.completionRate)}%` }} />Tiến độ xử lý <b>{data.handledToday.completionRate}%</b></span></div>
-      </Panel>
-    </div>
-    <div className="portal-two-column">
-      <Panel title="Ứng tuyển theo trạng thái"><div className="funnel-bars">{funnel.map((item) => <div key={item.status}><span>{item.label}</span><div><i style={{ width: `${item.width}%` }} /></div><strong>{item.count}</strong></div>)}</div></Panel>
-      <Panel title="Doanh nghiệp hoạt động"><div className="rank-list">{data.topCompanies.length ? data.topCompanies.map((company, index) => <div key={company.companyId}><span>{index + 1}</span><div><strong>{company.companyName}</strong><small>{company.recruitingJobs} vị trí đang tuyển</small></div><b>{company.applications} hồ sơ</b></div>) : <Empty title="Chưa có dữ liệu" text="Số liệu sẽ xuất hiện khi có tin và đơn ứng tuyển." />}</div></Panel>
-    </div>
-  </>;
 }

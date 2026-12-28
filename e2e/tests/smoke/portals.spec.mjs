@@ -12,7 +12,7 @@ const portals = [
     name: "UIT",
     account: accounts.admin,
     dashboardPath: "/uit/dashboard",
-    heading: "Tổng quan vận hành",
+    heading: /^(\d+ việc |UIT đã xử lý hết việc)/,
   },
   {
     name: "Company",

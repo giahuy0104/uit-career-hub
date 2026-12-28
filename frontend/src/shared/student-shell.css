@@ -1,4 +1,4 @@
-/* Redesigned workspace frame for student and company (sidebar, top bar, page header, phone tab bar). Loaded after styles.css. */
+/* Redesigned workspace frame for the three portals (sidebar, top bar, page header, phone tab bar). Loaded after styles.css. */
 .workspace-shell.new-shell {
   --font-ui: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
   --navy: #123e7c;
@@ -31,6 +31,7 @@
 .new-shell .workspace-sidebar nav button.active { background: var(--blue-50); color: var(--navy); font-weight: 600; }
 .new-shell .workspace-sidebar nav button i,
 .new-shell .workspace-more i { min-width: 22px; height: 22px; margin-left: auto; padding: 0 6px; display: grid; place-items: center; border-radius: 11px; background: #b42318; color: #fff; font-size: 12px; font-style: normal; font-weight: 600; }
+.new-shell .workspace-sidebar nav .nav-group { padding: 14px 12px 4px; color: var(--muted); font-size: 13px; font-weight: 600; line-height: 1.5; }
 .new-shell .workspace-sidebar nav :is(.nav-short, .nav-more), .new-shell .workspace-more { display: none; }
 .new-shell .workspace-identity { min-height: 0; padding: 16px 8px 0; gap: 12px; border-top: 1px solid var(--line); }
 .new-shell .workspace-identity > span { width: 40px; height: 40px; background: var(--blue-50); color: var(--navy); font-size: 14px; font-weight: 600; }
@@ -78,10 +79,10 @@
   .new-shell .workspace-sidebar nav button.active { background: transparent; }
   .new-shell .workspace-sidebar nav button svg { width: 22px; height: 22px; }
   .new-shell .workspace-sidebar nav button span { max-width: 100%; line-height: 1.5; }
-  .new-shell .workspace-sidebar nav :is(.nav-secondary, .nav-full) { display: none; }
+  .new-shell .workspace-sidebar nav :is(.nav-secondary, .nav-full, .nav-group) { display: none; }
   .new-shell .workspace-sidebar nav .nav-short { display: block; }
   .new-shell .workspace-sidebar nav .nav-more { display: grid; }
-  .new-shell .workspace-more { position: fixed; z-index: 60; right: 8px; bottom: calc(68px + env(safe-area-inset-bottom)); width: min(280px, calc(100vw - 16px)); padding: 8px; display: grid; gap: 2px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 12px 32px rgba(18, 35, 58, .16); }
+  .new-shell .workspace-more { position: fixed; z-index: 60; right: 8px; bottom: calc(68px + env(safe-area-inset-bottom)); width: min(280px, calc(100vw - 16px)); max-height: calc(100dvh - 152px - env(safe-area-inset-bottom)); overflow-y: auto; padding: 8px; display: grid; gap: 2px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 12px 32px rgba(18, 35, 58, .16); }
   .new-shell .workspace-more button { min-height: 48px; padding: 0 12px; display: flex; align-items: center; gap: 12px; border: 0; border-radius: 8px; background: transparent; color: #14233b; font-size: 15px; text-align: left; }
   .new-shell .workspace-more button:is(:hover, [aria-current]) { background: var(--blue-50); color: var(--navy); }
 

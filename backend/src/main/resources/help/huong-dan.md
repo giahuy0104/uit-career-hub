@@ -31,7 +31,7 @@ Khi UIT yêu cầu bổ sung, thông báo ghi rõ loại tài liệu cần thêm
 Doanh nghiệp tạo lịch phỏng vấn với ngày giờ, hình thức (trực tuyến có đường dẫn, tại văn phòng có địa điểm, hoặc qua điện thoại) và người phỏng vấn; hệ thống gợi ý các giờ trống không trùng lịch đã có. Sinh viên xem ở "Lịch phỏng vấn" và bấm xác nhận tham gia. Nếu không thể tham gia, sinh viên hủy lịch trong hồ sơ ứng tuyển và liên hệ doanh nghiệp. Sau buổi phỏng vấn doanh nghiệp ghi kết quả đạt (gửi offer) hoặc chưa đạt.
 
 ## Offer và xác nhận nơi thực tập
-Khi đạt, doanh nghiệp gửi offer kèm ngày bắt đầu dự kiến và có thể đính kèm thư offer PDF. Sinh viên nhận hoặc từ chối offer trong hồ sơ ứng tuyển. Nhận offer thì UIT xác nhận nơi thực tập ở hàng đợi "Theo dõi kết quả" với ngày bắt đầu; nhận một offer thì các lịch phỏng vấn khác của sinh viên được hủy. Sau khi UIT xác nhận, kỳ thực tập xuất hiện ở "Quá trình thực tập".
+Khi đạt, doanh nghiệp gửi offer kèm ngày bắt đầu dự kiến và có thể đính kèm thư offer PDF. Sinh viên nhận hoặc từ chối offer trong hồ sơ ứng tuyển. Nhận offer thì UIT xác nhận nơi thực tập ở hàng đợi "Kết quả tuyển dụng" với ngày bắt đầu; nhận một offer thì các lịch phỏng vấn khác của sinh viên được hủy. Sau khi UIT xác nhận, kỳ thực tập xuất hiện ở "Quá trình thực tập".
 
 ## Bắt đầu và kết thúc kỳ thực tập
 Kỳ thực tập có các trạng thái: đã nhận, đang diễn ra, đã hoàn thành. UIT bấm bắt đầu khi sinh viên đi làm và bấm hoàn thành khi kết thúc ở màn hình "Quản lý thực tập". Kế hoạch, nhật ký tuần và phiếu đánh giá gắn với kỳ thực tập.
@@ -58,7 +58,7 @@ Màn hình "Ứng viên" chỉ hiện hồ sơ đã được UIT chuyển. Doanh
 Ở "Sinh viên thực tập", doanh nghiệp xác nhận kế hoạch, xác nhận hoặc yêu cầu sửa nhật ký tuần, có thể nhờ AI tóm tắt nhật ký và đánh dấu tuần cần xem kỹ, và gửi phiếu đánh giá khi kỳ thực tập hoàn thành.
 
 ## UIT duyệt tin, hồ sơ và tài liệu
-UIT duyệt tin ở "Duyệt tin tuyển dụng" (có kiểm tra tự động, tìm tin trùng lặp và AI đọc tin), duyệt hồ sơ ở "Duyệt hồ sơ sinh viên" (yêu cầu bổ sung, từ chối hoặc chuyển doanh nghiệp, kèm kiểm tra hồ sơ và CV tự động), xác minh tài liệu ở "Xác minh tài liệu", và xác nhận nơi thực tập ở "Theo dõi kết quả". Mọi gợi ý tự động chỉ để tham khảo; quyết định là của cán bộ UIT.
+UIT duyệt tin ở "Duyệt tin tuyển dụng" (có kiểm tra tự động, tìm tin trùng lặp và AI đọc tin), duyệt hồ sơ ở "Duyệt hồ sơ sinh viên" (yêu cầu bổ sung, từ chối hoặc chuyển doanh nghiệp, kèm kiểm tra hồ sơ và CV tự động), xác minh tài liệu ở "Xác minh tài liệu", và xác nhận nơi thực tập ở "Kết quả tuyển dụng". Mọi gợi ý tự động chỉ để tham khảo; quyết định là của cán bộ UIT.
 
 ## Báo cáo của UIT
 "Báo cáo tuyển dụng" cho lọc hồ sơ theo khoa, ngành, doanh nghiệp, trạng thái và thời gian, xem số liệu tổng hợp và xuất CSV hoặc Excel. Đầu trang có dự báo số sinh viên có chỗ thực tập đến ngày UIT chọn và danh sách sinh viên nên hỗ trợ trước. Mỗi lần xuất được ghi nhật ký.
