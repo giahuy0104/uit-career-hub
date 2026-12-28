@@ -1,10 +1,9 @@
-import { useEffect, useState } from "react";
-import { Check, CheckCircle, CircleNotch, Info, Lightning, Sparkle, Warning, X } from "@phosphor-icons/react";
+import { useState } from "react";
+import { CheckCircle, CircleNotch, Info, Lightning, Sparkle, Warning, X } from "@phosphor-icons/react";
 
 import { useAuth } from "../auth/AuthContext.jsx";
-import { Panel, Status } from "../shared/WorkspaceShell.jsx";
+import { Status } from "../shared/WorkspaceShell.jsx";
 import { AiFeedback } from "../shared/AiFeedback.jsx";
-import { AiFeatureTable } from "./AiFeatureTable.jsx";
 import "./ai-assistant.css";
 
 const planFieldLabel = {
@@ -24,35 +23,6 @@ const flagCopy = {
   TOO_SHORT: ["Nội dung quá ngắn", "warning"],
   REPEATED: ["Lặp lại tuần trước", "warning"],
   NEEDS_SUPPORT: ["Cần hỗ trợ", "urgent"],
-};
-
-const featureLabel = {
-  PLAN_REVIEW: "Góp ý kế hoạch (AI1)",
-  WEEKLY_LOG_SUMMARY: "Tóm tắt nhật ký (AI2)",
-  JOB_MATCH: "Giải thích việc phù hợp (AI3)",
-  JOB_RANKER: "Xếp hạng việc làm (học máy)",
-  INTERNSHIP_RISK: "Cảnh báo sớm thực tập (học máy)",
-  SKILL_SUGGEST: "Gợi ý kỹ năng khi viết tin",
-  SEMANTIC_SEARCH: "Tìm việc theo nghĩa",
-  APPLICANT_RANKER: "Xếp hạng ứng viên (học máy)",
-  JOB_MODERATION: "Hỗ trợ duyệt tin tuyển dụng",
-  PROFILE_REVIEW: "Hỗ trợ duyệt hồ sơ",
-  PROFILE_TIPS: "Gợi ý hoàn thiện hồ sơ (học máy)",
-  EVALUATION_SUMMARY: "Tóm tắt đánh giá cuối kỳ",
-  DUPLICATE_JOBS: "Phát hiện tin trùng lặp",
-  LOG_FEEDBACK: "Góp ý nhật ký tuần",
-  DOCUMENT_CHECK: "Kiểm tra loại tài liệu (học máy)",
-  INTERVIEW_SLOTS: "Gợi ý giờ phỏng vấn",
-  PLACEMENT_FORECAST: "Dự báo có chỗ thực tập (học máy)",
-  HELP_ASSISTANT: "Trợ lý hỏi đáp",
-  REPORT_NARRATIVE: "Nhận xét báo cáo học kỳ",
-  SKILL_GAP: "Khoảng trống kỹ năng",
-  JOB_DRAFT_REVIEW: "Trợ lý viết tin cho doanh nghiệp",
-  INTERVIEW_QUESTIONS: "Gợi ý câu hỏi phỏng vấn",
-  LOG_SIMILARITY: "Nhật ký giống nhau",
-  SKILL_DUPLICATES: "Kỹ năng trùng trong danh mục",
-  REJECTION_NOTE: "Soạn lời nhắn từ chối",
-  STALLED_APPLICATIONS: "Hồ sơ dễ bị bỏ quên",
 };
 
 const roleBase = {
@@ -191,122 +161,5 @@ export function AiWeeklyLogSummary({ role, placementId, logsKey, onSelectWeek })
         </div>
       </>}
     </AiResultFrame>
-  </div>;
-}
-
-/** UIT: turn AI on/off for the whole system and see usage over the last 30 days. */
-export function AiSettingsPanel() {
-  const { authorizedRequest } = useAuth();
-  const [data, setData] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  const load = async () => {
-    setError("");
-    try {
-      const response = await authorizedRequest("/uit/ai/settings");
-      setData(response.data);
-    } catch (requestError) {
-      setError(requestError?.message || "Không thể tải cấu hình AI.");
-    }
-  };
-
-  useEffect(() => { void load(); }, []);
-
-  const toggle = async () => {
-    if (!data || busy) return;
-    setBusy(true);
-    setError("");
-    try {
-      const response = await authorizedRequest("/uit/ai/settings", { method: "PUT", body: JSON.stringify({ enabled: !data.enabled }) });
-      setData(response.data);
-    } catch (requestError) {
-      setError(requestError?.message || "Không thể cập nhật cấu hình AI.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  if (!data) return <Panel title="Trợ lý AI">{error
-    ? <div className="portal-error" role="alert"><Warning />{error}<button type="button" className="secondary-button small" onClick={() => void load()}>Thử lại</button></div>
-    : <div className="portal-loading" role="status"><CircleNotch className="spin" />Đang tải cấu hình AI...</div>}</Panel>;
-
-  const active = data.enabled && data.configured;
-  const total = data.usage.reduce((sum, row) => sum + row.total, 0);
-  const skipped = data.usage.reduce((sum, row) => sum + row.skipped, 0);
-  const hero = !data.enabled
-    ? ["Trợ lý AI đang tắt", "Bật công tắc để sinh viên và người duyệt dùng được gợi ý AI."]
-    : data.configured
-      ? ["Trợ lý AI đang bật", "Sinh viên, doanh nghiệp và UIT có thể dùng gợi ý AI."]
-      : ["Còn một bước để AI chạy", "Thêm khóa Gemini trên máy chủ rồi khởi động lại backend."];
-  const steps = [
-    { label: "Khóa API", done: data.configured, text: data.configured ? "Đã cấu hình trên máy chủ" : "Thiếu GEMINI_API_KEY trên máy chủ" },
-    { label: "Công tắc nhà trường", done: data.enabled, text: data.enabled ? "Đang bật" : "Đang tắt" },
-    { label: "Người dùng", done: active, text: active ? "Có thể nhận gợi ý AI" : "Thấy “chưa có gợi ý”" },
-  ];
-
-  return <div className="ai-settings">
-    <div className="ai-settings-main">
-      <section className="ai-ready" aria-label="Mức sẵn sàng của trợ lý AI">
-        <div className="ai-ready-top">
-          <div><h2>{hero[0]}</h2><p>{hero[1]}</p></div>
-          <button type="button" role="switch" aria-checked={data.enabled} aria-label="Bật hoặc tắt trợ lý AI"
-            className={`ai-switch ${data.enabled ? "on" : ""}`} disabled={busy} onClick={() => void toggle()}>
-            <i aria-hidden="true"><span /></i>{busy ? "Đang lưu..." : data.enabled ? "Đang bật" : "Đang tắt"}
-          </button>
-        </div>
-        {error && <p className="form-error" role="alert"><Warning />{error}</p>}
-        <ol className="ai-steps">{steps.map((step) => <li key={step.label} className={step.done ? "done" : ""}>
-          <i aria-hidden="true">{step.done ? <Check weight="bold" /> : <Warning weight="bold" />}</i>
-          <div><strong>{step.label}</strong><span>{step.text}</span></div>
-        </li>)}</ol>
-      </section>
-
-      <section className="ai-settings-card" aria-label="Thống kê sử dụng">
-        <header><h2>Sử dụng trong {data.usageWindowDays} ngày</h2><span>{total} lượt</span></header>
-        {total === skipped
-          ? <div className="ai-usage-empty"><Sparkle weight="duotone" /><strong>Chưa có lượt gọi AI nào được xử lý</strong>
-            <p>{skipped > 0
-              ? `Đã có ${skipped} lượt bấm nhưng bị bỏ qua vì AI đang tắt, thiếu khóa hoặc hết lượt trong ngày.`
-              : "Thống kê sẽ hiện ở đây sau lượt dùng đầu tiên."}</p></div>
-          : data.usage.map((row) => <AiUsageRow key={row.feature} row={row} />)}
-      </section>
-
-      {data.features?.length > 0 && <section className="ai-settings-card" aria-label="Từng chức năng AI">
-        <header><h2>Từng chức năng</h2><span>Bật/tắt, hạn mức, chất lượng</span></header>
-        <AiFeatureTable features={data.features} masterOn={data.enabled} onChange={setData} />
-      </section>}
-    </div>
-
-    <aside className="ai-settings-side" aria-label="Cấu hình và quyền riêng tư">
-      <section className="ai-settings-card">
-        <header><h2>Cấu hình</h2></header>
-        <dl className="ai-settings-facts">
-          <div><dt>Mô hình</dt><dd>{data.model}</dd></div>
-          <div><dt>Mỗi người</dt><dd>{data.dailyLimitPerUser > 0 ? `${data.dailyLimitPerUser} lượt/ngày` : "Không giới hạn"}</dd></div>
-          <div><dt>Chi phí</dt><dd>0 đ (gói miễn phí)</dd></div>
-          {data.updatedBy && <div><dt>Cập nhật</dt><dd>{data.updatedBy}<br />{formatTime(data.updatedAt)}</dd></div>}
-        </dl>
-      </section>
-      <section className="ai-settings-card">
-        <header><h2>Quyền riêng tư</h2></header>
-        <p>Hệ thống chỉ ghi thời gian, người dùng, chức năng, độ trễ và số token cho mỗi lượt gọi; không lưu nội dung gửi cho AI.</p>
-        <p>Khi AI tắt, quy trình thực tập vẫn chạy bình thường.</p>
-      </section>
-    </aside>
-  </div>;
-}
-
-const usageParts = [["success", "Thành công"], ["cached", "Dùng kết quả đã lưu"], ["failed", "Lỗi"], ["skipped", "Bỏ qua"]];
-
-function AiUsageRow({ row }) {
-  return <div className="ai-usage-row">
-    <div className="ai-usage-head"><strong>{featureLabel[row.feature] || row.feature}</strong>
-      <span>{row.total} lượt{row.avgLatencyMs != null && `, trung bình ${(row.avgLatencyMs / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} giây`}</span></div>
-    <div className="ai-usage-bar" role="img" aria-label={usageParts.map(([key, label]) => `${label}: ${row[key]}`).join(", ")}>
-      {usageParts.filter(([key]) => row[key] > 0).map(([key]) => <i key={key} className={key} style={{ flexGrow: row[key] }} />)}
-    </div>
-    <ul className="ai-usage-legend">{usageParts.map(([key, label]) => <li key={key}><i aria-hidden="true" className={key} />{label}<strong>{row[key]}</strong></li>)}</ul>
-    <small>Token vào / ra: {row.promptTokens.toLocaleString("vi-VN")} / {row.outputTokens.toLocaleString("vi-VN")}</small>
   </div>;
 }
