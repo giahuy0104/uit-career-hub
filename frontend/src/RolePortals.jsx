@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Buildings,
-  CalendarBlank,
   CalendarCheck,
   Check,
   CheckCircle,
@@ -20,7 +19,6 @@ import {
   ShieldCheck,
   UserCheck,
   UserPlus,
-  Users,
   Warning,
   X,
 } from "@phosphor-icons/react";
@@ -42,6 +40,7 @@ import { CandidatesScreen } from "./company/CandidatesScreen.jsx";
 import { JobReviewAssist } from "./uit/JobReviewAssist.jsx";
 import { ProfileReviewAssist } from "./uit/ProfileReviewAssist.jsx";
 import { DocumentCheckAssist } from "./uit/DocumentCheckAssist.jsx";
+import { CompanyInterviewsScreen } from "./company/CompanyInterviewsScreen.jsx";
 import { JobPostEditor } from "./company/JobPostEditor.jsx";
 import { JobPostsScreen } from "./company/JobPostsScreen.jsx";
 import { AdminPlacementLifecycle } from "./placements/AdminPlacementLifecycle.jsx";
@@ -125,36 +124,6 @@ const documentVerificationCopy = {
   PENDING: ["Chờ xác minh", "warning"],
   REJECTED: ["Bị từ chối", "urgent"],
 };
-
-const activeInterviewStatuses = new Set(["PENDING_STUDENT_CONFIRMATION", "CONFIRMED", "RESCHEDULE_REQUESTED"]);
-const interviewStatusCopy = {
-  PENDING_STUDENT_CONFIRMATION: ["Cần xác nhận", "urgent"],
-  CONFIRMED: ["Đã xác nhận", "success"],
-  RESCHEDULE_REQUESTED: ["Đang đổi lịch", "warning"],
-  CANCELLED: ["Đã hủy", "urgent"],
-  COMPLETED: ["Đã hoàn tất", "neutral"],
-  NO_SHOW: ["Vắng mặt", "urgent"],
-};
-
-function interviewTiming(value) {
-  const date = new Date(value);
-  return {
-    day: new Intl.DateTimeFormat("vi-VN", { day: "2-digit" }).format(date),
-    month: `THÁNG ${new Intl.DateTimeFormat("vi-VN", { month: "2-digit" }).format(date)}`,
-    time: new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit" }).format(date),
-    date: new Intl.DateTimeFormat("vi-VN", { dateStyle: "short" }).format(date),
-  };
-}
-
-function isUpcomingInterview(interview) {
-  return activeInterviewStatuses.has(interview.status) && new Date(interview.scheduledAt).getTime() >= Date.now();
-}
-
-function interviewPlace(interview) {
-  if (interview.mode === "ONLINE") return interview.meetingUrl ? "Liên kết họp trực tuyến" : "Trực tuyến";
-  if (interview.mode === "PHONE") return "Phỏng vấn qua điện thoại";
-  return interview.location || "Doanh nghiệp sẽ cập nhật địa điểm";
-}
 
 export function AdminPortal({ route, navigate, navigationPayload, user, onLogout }) {
   const [modal, setModal] = useState(null);
@@ -826,15 +795,12 @@ export function CompanyPortal({ route, navigate, navigationPayload, user, onLogo
     "company-profile": ["Hồ sơ doanh nghiệp", "Quản lý thông tin hiển thị với sinh viên và tài khoản tuyển dụng."],
     "company-jobs": ["Tin tuyển dụng", "Soạn tin, gửi UIT duyệt và theo dõi kết quả."],
     "company-candidates": ["Ứng viên", "Hồ sơ UIT đã kiểm tra và chuyển đến bạn."],
-    "company-interviews": ["Lịch phỏng vấn", "Tạo lịch, gửi lời mời và cập nhật kết quả phỏng vấn."],
+    "company-interviews": ["Lịch phỏng vấn", "Xem lịch hẹn, ghi kết quả và mời ứng viên tiếp theo."],
     "company-internships": ["Sinh viên thực tập", "Xác nhận kế hoạch và nhật ký hằng tuần hoặc gửi góp ý để sinh viên điều chỉnh."],
     "company-notifications": ["Thông báo", "Các cập nhật từ UIT, ứng viên và hệ thống."],
   };
   const activeRoute = titles[route] ? route : 'company-dashboard';
   const [title,description]=titles[activeRoute];
-  const pageAction = activeRoute === 'company-interviews'
-    ? <button className="primary-button" onClick={() => navigate('company-candidates')}><Users />Mở danh sách ứng viên</button>
-    : undefined;
   if (activeRoute === "company-jobs" && editor) return <WorkspaceShell role="company" route={activeRoute} navigate={go} title={editor.job ? "Sửa tin tuyển dụng" : "Tạo tin tuyển dụng"} back={{ label: "Tin tuyển dụng", onClick: () => go("company-jobs") }} user={user} onLogout={onLogout}>
     <JobPostEditor job={editor.job} dirtyRef={dirtyRef} onDone={(id, message) => { setSavedPost({ id, message }); setEditor(null); window.scrollTo({ top: 0 }); }} />
     {leaving && <Dialog title="Bỏ nội dung chưa lưu?" onClose={() => setLeaving(null)}>
@@ -843,39 +809,9 @@ export function CompanyPortal({ route, navigate, navigationPayload, user, onLogo
     </Dialog>}
   </WorkspaceShell>;
   const action = activeRoute === "company-jobs" ? <button type="button" className="primary-button" onClick={() => openEditor()}>Tạo tin tuyển dụng</button> : null;
-  return <WorkspaceShell role="company" route={activeRoute} navigate={go} title={title} description={description} actions={pageAction || action} user={user} onLogout={onLogout}>
-    {activeRoute==='company-dashboard'&&<CompanyDashboard navigate={navigate} onCreateJob={() => openEditor()} />} {activeRoute==='company-profile'&&<CompanyProfileManagement/>} {activeRoute==='company-jobs'&&<JobPostsScreen navigate={go} onEdit={openEditor} targetJobId={savedPost?.id || navigationPayload?.notification?.resourceId} notice={savedPost?.message}/>} {activeRoute==='company-candidates'&&<CandidatesScreen navigate={navigate} targetApplicationId={navigationPayload?.notification?.resourceId} initialJobId={navigationPayload?.jobId}/>} {activeRoute==='company-interviews'&&<LiveCompanyInterviews navigate={navigate}/>} {activeRoute==='company-internships'&&<InternshipPlanWorkspace role="company" targetPlacementId={navigationPayload?.notification?.payload?.placementId}/>} {activeRoute==='company-notifications'&&<CompanyNotifications navigate={navigate}/>}
+  return <WorkspaceShell role="company" route={activeRoute} navigate={go} title={title} description={description} actions={action} user={user} onLogout={onLogout}>
+    {activeRoute==='company-dashboard'&&<CompanyDashboard navigate={navigate} onCreateJob={() => openEditor()} />} {activeRoute==='company-profile'&&<CompanyProfileManagement/>} {activeRoute==='company-jobs'&&<JobPostsScreen navigate={go} onEdit={openEditor} targetJobId={savedPost?.id || navigationPayload?.notification?.resourceId} notice={savedPost?.message}/>} {activeRoute==='company-candidates'&&<CandidatesScreen navigate={navigate} targetApplicationId={navigationPayload?.notification?.resourceId} initialJobId={navigationPayload?.jobId}/>} {activeRoute==='company-interviews'&&<CompanyInterviewsScreen navigate={navigate}/>} {activeRoute==='company-internships'&&<InternshipPlanWorkspace role="company" targetPlacementId={navigationPayload?.notification?.payload?.placementId}/>} {activeRoute==='company-notifications'&&<CompanyNotifications navigate={navigate}/>}
   </WorkspaceShell>;
-}
-
-function LiveCompanyInterviews({ navigate }) {
-  const { authorizedRequest } = useAuth();
-  const [interviews, setInterviews] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [refreshKey, setRefreshKey] = useState(0);
-
-  useEffect(() => {
-    let ignore = false;
-    setLoading(true);
-    setError("");
-    authorizedRequest("/companies/me/interviews?page=1&pageSize=100&scope=all")
-      .then(response => { if (!ignore) setInterviews(response.data); })
-      .catch(requestError => { if (!ignore) setError(getApiError(requestError)); })
-      .finally(() => { if (!ignore) setLoading(false); });
-    return () => { ignore = true; };
-  }, [authorizedRequest, refreshKey]);
-
-  const upcoming = interviews.filter(isUpcomingInterview);
-  const awaitingResults = interviews.filter(interview => (
-    interview.applicationStatus === "INTERVIEW_INVITED"
-    && !interview.recruitmentResult
-    && interview.status !== "CANCELLED"
-    && new Date(interview.scheduledAt).getTime() < Date.now()
-  ));
-
-  if (loading) return <div className="portal-loading" role="status"><CircleNotch className="spin" />Đang tải lịch phỏng vấn...</div>;
-  return <><div className="portal-toolbar"><span className="panel-count">{interviews.length} lịch phỏng vấn</span><button className="secondary-button" onClick={() => setRefreshKey(value => value + 1)}><ListBullets />Làm mới</button></div>{error && <p className="review-error" role="alert"><Warning />{error}</p>}<div className="portal-two-column wide-left"><Panel title={`Lịch sắp tới (${upcoming.length})`}><div className="interview-agenda">{upcoming.length === 0 ? <EmptyHint icon={CalendarBlank} title="Chưa có lịch sắp tới" text="Mở bảng ứng viên để tạo lịch từ hồ sơ đang sàng lọc." /> : upcoming.map(interview => { const timing = interviewTiming(interview.scheduledAt); const status = interviewStatusCopy[interview.status] || [interview.status, "neutral"]; return <article key={interview.id}><div className="agenda-date"><strong>{timing.day}</strong><small>{timing.month}</small></div><time>{timing.time}</time><div><strong>{interview.student.fullName}</strong><small>{interview.job.title} · {interviewPlace(interview)}</small></div><Status tone={status[1]}>{status[0]}</Status><button className="agenda-action" aria-label={`Mở hồ sơ ${interview.student.fullName}`} onClick={() => navigate("company-candidates", { notification: { resourceId: interview.applicationId } })}><ArrowRight /></button></article>; })}</div></Panel><div><Panel title={`Kết quả cần cập nhật (${awaitingResults.length})`}><div className="result-list">{awaitingResults.length === 0 ? <EmptyHint icon={CheckCircle} title="Không có kết quả tồn" text="Các buổi đã qua cần xử lý sẽ xuất hiện tại đây." /> : awaitingResults.map(interview => <div key={interview.id}><span className="candidate-initials">{userInitials(interview.student.fullName)}</span><div><strong>{interview.student.fullName}</strong><small>{interview.job.title} · {interviewTiming(interview.scheduledAt).date}</small></div><button className="secondary-button small" onClick={() => navigate("company-candidates", { notification: { resourceId: interview.applicationId } })}>Cập nhật</button></div>)}</div></Panel><button className="primary-button full" onClick={() => navigate("company-candidates")}><Users />Tạo lịch từ hồ sơ ứng viên</button></div></div></>;
 }
 
 function CompanyNotifications({ navigate }){
