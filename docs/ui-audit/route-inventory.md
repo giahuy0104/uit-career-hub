@@ -50,7 +50,7 @@ Quy ước:
 | Duyệt tin tuyển dụng | Live | `/uit/jobs/**` | Approve/revision/reject theo action endpoint. |
 | Xác minh tài liệu | Live | `/uit/student-documents/**` | Danh sách, tải PDF private và review. |
 | Duyệt hồ sơ sinh viên | Live | `/uit/applications/**` | Supplement/reject/forward và tải snapshot tài liệu. |
-| Theo dõi kết quả | Live | placement queue, confirm placement, `GET/POST /uit/placements/**` | Bảo toàn transaction nhiều đơn; theo dõi `HIRED → STARTED → COMPLETED`, actor history và đối chiếu phiếu Company/Student. |
+| Kết quả tuyển dụng | Live | placement queue, confirm placement, `GET/POST /uit/placements/**` | Bảo toàn transaction nhiều đơn; theo dõi `HIRED → STARTED → COMPLETED`, actor history và đối chiếu phiếu Company/Student. |
 | Nhắc việc & tác vụ | Ẩn khỏi portal | Chưa có API quản trị | Không còn xuất hiện trong điều hướng bảo vệ; chỉ mở lại khi có API và dữ liệu vận hành thật. |
 | Thông báo | Live | `/notifications/**` | Dùng inbox chung theo ownership. |
 | Báo cáo tuyển dụng | Live | `GET /uit/reports/applications`, `POST /uit/reports/applications/exports` | Lọc dữ liệu thật theo kỳ/khoa/ngành/doanh nghiệp/trạng thái và xuất CSV/XLSX có audit. |

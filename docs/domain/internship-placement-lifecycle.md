@@ -55,7 +55,7 @@ Khi placement ở `COMPLETED`, mỗi bên được gửi tối đa một phiếu
 - `POST /api/v1/uit/placements/{placementId}/complete`: `STARTED → COMPLETED`.
 - `GET/POST /api/v1/applications/{applicationId}/internship-evaluations`: Student xem/gửi phiếu thuộc chính mình.
 - `GET/POST /api/v1/companies/me/applications/{applicationId}/internship-evaluations`: Company xem/gửi phiếu thuộc đúng doanh nghiệp.
-- Portal UIT **Theo dõi kết quả** dùng các API trên và không hiển thị CTA ngoài `availableActions` từ backend.
+- Portal UIT **Kết quả tuyển dụng** dùng các API trên và không hiển thị CTA ngoài `availableActions` từ backend.
 - Portal UIT hiển thị cả hai phiếu trong placement; portal Student và Company chỉ mở form khi backend trả `canSubmit=true`.
 - API và UI lập/duyệt kế hoạch dùng nhóm `/student/internships`, `/company/internships` và
   `/uit/internship-supervision`; mọi CTA lấy từ `availableActions` do backend tính theo actor và trạng thái.

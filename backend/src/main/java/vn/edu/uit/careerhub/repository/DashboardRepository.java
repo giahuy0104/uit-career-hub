@@ -23,11 +23,18 @@ public class DashboardRepository {
                 (SELECT count(*) FROM applications WHERE status IN ('FORWARDED_TO_COMPANY','COMPANY_REVIEWING','INTERVIEW_INVITED')) AS awaiting_company,
                 (SELECT count(*) FROM applications WHERE status='HIRED' AND placement_confirmed_at >= date_trunc('month',now())) AS hires_month,
                 (SELECT count(*) FROM applications WHERE status='UIT_REVIEWING' AND last_transition_at < now()-interval '24 hours') AS overdue_apps,
-                (SELECT round(max(extract(epoch FROM (now()-last_transition_at)))/3600) FROM applications WHERE status='UIT_REVIEWING') AS oldest_app,
+                (SELECT floor(max(extract(epoch FROM (now()-last_transition_at)))/3600) FROM applications WHERE status='UIT_REVIEWING') AS oldest_app,
                 (SELECT count(*) FROM job_posts WHERE status='PENDING_UIT_REVIEW' AND submitted_at < now()-interval '24 hours') AS overdue_jobs,
                 (SELECT count(DISTINCT company_id) FROM job_posts WHERE status='PENDING_UIT_REVIEW') AS job_companies,
                 (SELECT count(*) FROM applications WHERE status='ACCEPTED_PENDING_UIT_CONFIRMATION') AS placements,
-                (SELECT round(max(extract(epoch FROM (now()-last_transition_at)))/3600) FROM applications WHERE status='ACCEPTED_PENDING_UIT_CONFIRMATION') AS oldest_placement,
+                (SELECT floor(max(extract(epoch FROM (now()-last_transition_at)))/3600) FROM applications WHERE status='ACCEPTED_PENDING_UIT_CONFIRMATION') AS oldest_placement,
+                (SELECT count(*) FROM applications WHERE status='ACCEPTED_PENDING_UIT_CONFIRMATION' AND last_transition_at < now()-interval '24 hours') AS overdue_placements,
+                (SELECT count(*) FROM student_documents WHERE verification_status='PENDING') AS documents,
+                (SELECT count(*) FROM student_documents WHERE verification_status='PENDING' AND created_at < now()-interval '24 hours') AS overdue_documents,
+                (SELECT floor(max(extract(epoch FROM (now()-created_at)))/3600) FROM student_documents WHERE verification_status='PENDING') AS oldest_document,
+                (SELECT count(*) FROM internship_plans WHERE status='PENDING_UIT_REVIEW') AS plans,
+                (SELECT count(*) FROM internship_plans WHERE status='PENDING_UIT_REVIEW' AND COALESCE(company_reviewed_at,updated_at) < now()-interval '24 hours') AS overdue_plans,
+                (SELECT floor(max(extract(epoch FROM (now()-COALESCE(company_reviewed_at,updated_at))))/3600) FROM internship_plans WHERE status='PENDING_UIT_REVIEW') AS oldest_plan,
                 ((SELECT count(*) FROM application_status_history WHERE actor_type='UIT_ADMIN' AND created_at>=date_trunc('day',now()))
                  +(SELECT count(*) FROM job_post_status_history WHERE actor_type='UIT_ADMIN' AND created_at>=date_trunc('day',now()))) AS completed,
                 ((SELECT count(*) FROM applications WHERE submitted_at>=date_trunc('day',now()))
@@ -55,7 +62,9 @@ public class DashboardRepository {
               'queues',jsonb_build_object(
                 'uitApplications',jsonb_build_object('total',pending_apps,'overdue',overdue_apps,'oldestWaitingHours',oldest_app),
                 'jobReviews',jsonb_build_object('total',pending_jobs,'overdue',overdue_jobs,'companyCount',job_companies),
-                'placementConfirmations',jsonb_build_object('total',placements,'oldestWaitingHours',oldest_placement)),
+                'placementConfirmations',jsonb_build_object('total',placements,'overdue',overdue_placements,'oldestWaitingHours',oldest_placement),
+                'documentReviews',jsonb_build_object('total',documents,'overdue',overdue_documents,'oldestWaitingHours',oldest_document),
+                'internshipPlans',jsonb_build_object('total',plans,'overdue',overdue_plans,'oldestWaitingHours',oldest_plan)),
               'handledToday',jsonb_build_object('completed',completed,'incoming',incoming,'completionRate',
                 CASE WHEN completed+pending_jobs+pending_apps+placements=0 THEN 100
                      ELSE round(completed*100.0/(completed+pending_jobs+pending_apps+placements)) END),

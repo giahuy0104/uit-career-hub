@@ -45,10 +45,11 @@ import { CompanyProfileScreen } from "./company/CompanyProfileScreen.jsx";
 import { JobPostEditor } from "./company/JobPostEditor.jsx";
 import { JobPostsScreen } from "./company/JobPostsScreen.jsx";
 import { AdminPlacementLifecycle } from "./placements/AdminPlacementLifecycle.jsx";
+import { UitDashboard } from "./uit/UitDashboard.jsx";
 import { AdminTaxonomyManagement } from "./taxonomy/TaxonomyManagement.jsx";
 import { ProfileScreen } from "./student/ProfileScreen.jsx";
 import { Dialog, DialogActions } from "./student/Dialog.jsx";
-import { LiveAdminDashboard, LiveStudentDashboard } from "./dashboard/LiveDashboards.jsx";
+import { LiveStudentDashboard } from "./dashboard/LiveDashboards.jsx";
 import { CompanyDashboard } from "./company/CompanyDashboard.jsx";
 import {
   EmptyHint,
@@ -130,14 +131,14 @@ export function AdminPortal({ route, navigate, navigationPayload, user, onLogout
   const [modal, setModal] = useState(null);
   const [companiesVersion, setCompaniesVersion] = useState(0);
   const titles = {
-    "admin-dashboard": ["Tổng quan vận hành", "Theo dõi khối lượng xử lý, hạn cam kết và hoạt động tuyển dụng toàn trường."],
+    "admin-dashboard": ["Tổng quan vận hành", ""],
     "admin-companies": ["Doanh nghiệp đối tác", "Tạo hồ sơ, cấp tài khoản và quản lý trạng thái hợp tác với UIT."],
     "admin-taxonomy": ["Danh mục ngành nghề & kỹ năng", "Chuẩn hóa dữ liệu dùng cho tin tuyển dụng và giữ nguyên liên kết với dữ liệu lịch sử."],
     "admin-reports": ["Báo cáo tuyển dụng", "Lọc, đối chiếu và xuất dữ liệu hồ sơ theo khoa, ngành, doanh nghiệp và kỳ tuyển dụng."],
     "admin-jobs": ["Duyệt tin tuyển dụng", "Kiểm tra nội dung, nhóm ngành, yêu cầu và thời hạn trước khi công khai."],
     "admin-documents": ["Xác minh tài liệu sinh viên", "Kiểm tra tài liệu PDF mới tải lên trước khi sinh viên dùng trong hồ sơ ứng tuyển."],
     "admin-applications": ["Duyệt hồ sơ sinh viên", "Xác minh điều kiện và tài liệu trước khi chuyển hồ sơ đến doanh nghiệp."],
-    "admin-placements": ["Theo dõi kết quả tuyển dụng", "Theo dõi từ phỏng vấn đến nhận việc, thực tập và hoàn thành."],
+    "admin-placements": ["Kết quả tuyển dụng", "Theo dõi từ phỏng vấn đến nhận việc, thực tập và hoàn thành."],
     "admin-internships": ["Quản lý thực tập", "Phê duyệt kế hoạch, theo dõi nhật ký hằng tuần và phát hiện trường hợp quá hạn."],
     "admin-ai": ["Trợ lý AI", "Bật/tắt trợ lý AI và theo dõi số lượt dùng, độ trễ của các chức năng góp ý và tóm tắt."],
     "admin-notifications": ["Thông báo", "Các yêu cầu mới và thay đổi trạng thái cần bộ phận UIT theo dõi."],
@@ -146,7 +147,7 @@ export function AdminPortal({ route, navigate, navigationPayload, user, onLogout
   const [title, description] = titles[activeRoute];
   const action = activeRoute === "admin-companies" ? <button className="primary-button" onClick={() => setModal("company")}><UserPlus size={18} />Thêm doanh nghiệp</button> : null;
   return <WorkspaceShell role="admin" route={activeRoute} navigate={navigate} title={title} description={description} actions={action} user={user} onLogout={onLogout}>
-    {activeRoute === "admin-dashboard" && <LiveAdminDashboard navigate={navigate} />}
+    {activeRoute === "admin-dashboard" && <UitDashboard navigate={navigate} />}
     {activeRoute === "admin-companies" && <AdminCompanyManagement refreshKey={companiesVersion} onCreate={() => setModal("company")} />}
     {activeRoute === "admin-taxonomy" && <AdminTaxonomyManagement />}
     {activeRoute === "admin-reports" && <AdminReports />}

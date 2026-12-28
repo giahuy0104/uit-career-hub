@@ -11,14 +11,14 @@ test("admin navigation exposes only API-backed screens", () => {
 
   assert.deepEqual(keys, [
     "admin-dashboard",
+    "admin-applications",
+    "admin-jobs",
+    "admin-documents",
+    "admin-placements",
+    "admin-internships",
     "admin-companies",
     "admin-taxonomy",
     "admin-reports",
-    "admin-jobs",
-    "admin-documents",
-    "admin-applications",
-    "admin-placements",
-    "admin-internships",
     "admin-ai",
     "admin-notifications",
   ]);

@@ -51,7 +51,7 @@ Thực hiện phần này trước luồng bảo vệ chính hoặc dùng làm p
 2. Chọn **Đạt & offer**, nhập ngày bắt đầu và chọn một PDF nhỏ hơn 10 MB.
 3. Sau khi gửi, mở lại chi tiết ứng viên và chọn **Mở PDF offer**.
 4. Đăng nhập sinh viên `21520881`, mở đơn vừa nhận, mở PDF rồi chọn nhận offer.
-5. Đăng nhập UIT Admin, vào **Theo dõi kết quả**, mở cùng PDF để đối chiếu trước khi xác nhận nơi thực tập.
+5. Đăng nhập UIT Admin, vào **Kết quả tuyển dụng**, mở cùng PDF để đối chiếu trước khi xác nhận nơi thực tập.
 
 Kết quả mong đợi: cả ba vai trò đều nhận URL tải xuống ngắn hạn; client không nhìn thấy storage key hoặc khóa R2. Nếu upload bị trình duyệt chặn nhưng API vẫn hoạt động, kiểm tra CORS bucket có đúng domain frontend hiện tại hay không.
 
@@ -104,7 +104,7 @@ Kết quả mong đợi trong cùng một transaction:
 
 ### 5:00–5:45 — Theo dõi vòng đời thực tập
 
-1. Ngay trong **Theo dõi kết quả**, mở phần **Vòng đời thực tập** và chọn placement vừa tạo.
+1. Ngay trong **Kết quả tuyển dụng**, mở phần **Vòng đời thực tập** và chọn placement vừa tạo.
 2. Chỉ ra ba mốc `HIRED → STARTED → COMPLETED`, version và actor history.
 3. Trong dữ liệu demo chuyên dụng, ghi nhận bắt đầu rồi hoàn thành; giải thích ngày hiệu lực không được ở tương lai,
    không được bỏ bước và retry cùng command không tạo lịch sử trùng.

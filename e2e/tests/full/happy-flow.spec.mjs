@@ -35,7 +35,7 @@ test("@full happy flow ba vai trò đến placement", async ({ page }) => {
   await test.step("UIT duyệt tin", async () => {
     await logout(page);
     await login(page, accounts.admin);
-    await expect(page.getByRole("heading", { name: "Tổng quan vận hành", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^(\d+ việc |UIT đã xử lý hết việc)/, level: 1 })).toBeVisible();
     await openPortalSection(page, "Duyệt tin tuyển dụng", "Duyệt tin tuyển dụng");
 
     await page.locator(".review-list").getByRole("button").filter({ hasText: jobTitle }).click();
@@ -124,7 +124,7 @@ test("@full happy flow ba vai trò đến placement", async ({ page }) => {
   await test.step("UIT xác nhận placement", async () => {
     await logout(page);
     await login(page, accounts.admin);
-    await openPortalSection(page, "Theo dõi kết quả", "Theo dõi kết quả tuyển dụng");
+    await openPortalSection(page, "Kết quả tuyển dụng", "Kết quả tuyển dụng");
     await page.locator(".application-review-list").getByRole("button").filter({ hasText: jobTitle }).click();
     await page.getByRole("button", { name: "Xác nhận nơi thực tập", exact: true }).click();
     const dialog = getDialog(page, "Xác nhận nơi thực tập");
@@ -199,7 +199,7 @@ test("@full happy flow ba vai trò đến placement", async ({ page }) => {
   await test.step("UIT đối chiếu đủ hai phiếu", async () => {
     await logout(page);
     await login(page, accounts.admin);
-    await openPortalSection(page, "Theo dõi kết quả", "Theo dõi kết quả tuyển dụng");
+    await openPortalSection(page, "Kết quả tuyển dụng", "Kết quả tuyển dụng");
     const placementRow = page.locator(".placement-lifecycle-list").getByRole("button").filter({ hasText: jobTitle });
     await placementRow.click();
     await expect(page.getByTestId("admin-evaluation-company")).toContainText("5/5");

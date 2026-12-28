@@ -1,0 +1,55 @@
+/* UIT "Tổng quan". Header, panels and metrics come from dashboard/student-dashboard.css. */
+.uit-overview .student-metrics dd + dd { margin-top: 4px; color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.45; }
+.uit-overview .empty-hint > svg { display: none; }
+.uit-overview .portal-panel > .empty-hint { border-top: 1px solid var(--line); }
+.uit-overview__columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+
+.uit-queue, .uit-funnel, .uit-companies { margin: 0; padding: 0; list-style: none; }
+.uit-queue li, .uit-companies li { border-top: 1px solid var(--line); }
+.uit-queue button { width: 100%; padding: 14px 24px; display: flex; align-items: center; gap: 16px; border: 0; background: transparent; color: #14233b; text-align: left; }
+.uit-queue button:hover { background: #f8fafc; }
+.uit-queue button:focus-visible { outline-offset: -3px; }
+.uit-queue button > svg { flex: none; color: var(--muted); }
+.uit-queue__icon { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; background: var(--blue-50); color: var(--navy); }
+.uit-queue__name { flex: 1; min-width: 0; }
+:is(.uit-queue__name, .uit-companies div) > * { display: block; overflow-wrap: anywhere; }
+:is(.uit-queue, .uit-companies) strong { font-size: 15px; line-height: 1.45; }
+:is(.uit-queue, .uit-companies) small { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.uit-queue__tag { flex: 0 0 110px; }
+.uit-queue__tag b { padding: 4px 10px; display: inline-block; border-radius: 6px; background: #edf1f5; color: #4a596e; font-size: 13px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.uit-queue__tag b.success { background: #e6f4ec; color: #14663f; }
+:is(.uit-queue__tag b, .uit-queue__icon).late { background: #fff3de; color: #8a4b00; }
+.uit-queue .uit-queue__total { flex: none; min-width: 48px; font-size: 24px; line-height: 1.2; text-align: right; font-variant-numeric: tabular-nums; }
+.uit-queue .uit-queue__total.none { color: var(--muted); }
+
+.uit-funnel { padding: 0 24px 14px; }
+.uit-funnel li { padding: 9px 0; }
+.uit-funnel li > span { display: flex; justify-content: space-between; gap: 12px; color: #3c4b61; font-size: 14px; line-height: 1.5; }
+.uit-funnel b { color: #14233b; font-weight: 600; font-variant-numeric: tabular-nums; }
+.uit-funnel li > i { height: 8px; margin-top: 6px; display: block; border-radius: 4px; background: #e3e9f0; overflow: hidden; }
+.uit-funnel li > i > i { height: 100%; display: block; border-radius: inherit; background: var(--navy); }
+.uit-funnel li.closed > i > i { background: #8493a6; }
+
+.uit-companies li { padding: 12px 24px; display: flex; align-items: center; gap: 14px; }
+.uit-companies li > div { flex: 1; min-width: 0; }
+.uit-companies li > b { flex: none; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 1160px) {
+  .uit-overview__columns { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 620px) {
+  .uit-overview .student-metrics { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+  .uit-overview .student-metrics > div { display: flex; flex-direction: column; justify-content: space-between; margin: -1px 0 0 -1px; padding: 14px 16px; border: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); text-align: left; }
+  .uit-overview .student-metrics dd { margin: 2px 0 0; }
+  .uit-overview .student-metrics dd + dd { display: none; }
+  .uit-overview__columns { gap: 16px; }
+  .uit-queue button { padding-inline: 16px; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: start; gap: 8px 12px; }
+  .uit-queue__tag { grid-column: 2; grid-row: 2; }
+  .uit-queue__icon { grid-row: 1 / span 2; }
+  .uit-queue .uit-queue__total { font-size: 22px; }
+  .uit-queue button > svg { display: none; }
+  .uit-funnel { padding-inline: 16px; }
+  .uit-companies li { padding-inline: 16px; }
+}
+.role-admin .workspace-identity small { white-space: normal; }
