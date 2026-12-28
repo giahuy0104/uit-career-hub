@@ -258,8 +258,9 @@ public class AiAssistantService {
     public Map<String, Object> settings(List<Map<String, Object>> features) {
         Map<String, Object> result = new LinkedHashMap<>(repository.settings());
         result.put("features", features);
-        result.put("configured", properties.configured());
+        result.put("configured", properties.generationConfigured());
         result.put("model", client.model());
+        result.put("fallbackModel", properties.fallback().configured() ? properties.fallback().model() : null);
         result.put("dailyLimitPerUser", properties.dailyLimitPerUser());
         result.put("usageWindowDays", USAGE_WINDOW_DAYS);
         result.put("usage", repository.usage(USAGE_WINDOW_DAYS));
@@ -275,7 +276,7 @@ public class AiAssistantService {
     private AiSuggestion run(AuthPrincipal principal, AiFeature feature, UUID targetId, AiPrompt prompt,
             Function<Map<String, Object>, Map<String, Object>> normalize) {
         String model = client.model();
-        if (!properties.configured()) {
+        if (!properties.generationConfigured()) {
             log(principal, feature, targetId, AiCallStatus.NOT_CONFIGURED, model, null, null, null);
             return unavailable(feature, AiCallStatus.NOT_CONFIGURED.name(), "Hệ thống chưa cấu hình AI nên chưa có gợi ý.");
         }
@@ -336,9 +337,10 @@ public class AiAssistantService {
                     "AI trả về kết quả không đúng định dạng nên chưa có gợi ý. Vui lòng thử lại.");
         }
         int latency = elapsedMs(started);
-        AiCachedSuggestion saved = repository.saveSuggestion(feature, targetId, hash, model, result);
-        log(principal, feature, targetId, AiCallStatus.SUCCESS, model, latency, completion, null);
-        return new AiSuggestion(true, feature.name(), AiCallStatus.SUCCESS.name(), null, result, model,
+        String answeredBy = completion.model() != null ? completion.model() : model;
+        AiCachedSuggestion saved = repository.saveSuggestion(feature, targetId, hash, answeredBy, result);
+        log(principal, feature, targetId, AiCallStatus.SUCCESS, answeredBy, latency, completion, null);
+        return new AiSuggestion(true, feature.name(), AiCallStatus.SUCCESS.name(), null, result, answeredBy,
                 saved.createdAt().toString(), saved.id());
     }
 

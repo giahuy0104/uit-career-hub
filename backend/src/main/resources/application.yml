@@ -69,3 +69,9 @@ app:
     base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
     timeout-seconds: ${AI_TIMEOUT_SECONDS:30}
     daily-limit-per-user: ${AI_DAILY_LIMIT_PER_USER:30}
+    # Optional OpenAI-compatible provider used when Gemini is rate limited or down (text generation only).
+    # Default endpoint is Groq; OpenRouter (https://openrouter.ai/api/v1) or Cerebras (https://api.cerebras.ai/v1) also work.
+    fallback:
+      api-key: ${AI_FALLBACK_API_KEY:}
+      model: ${AI_FALLBACK_MODEL:openai/gpt-oss-120b}
+      base-url: ${AI_FALLBACK_BASE_URL:https://api.groq.com/openai/v1}
