@@ -44,6 +44,8 @@ function ApplicationDetail({ item: application, openDialog }) {
 }
 
 const copy = {
+  filterLabel: "Lọc theo doanh nghiệp",
+  filterAll: "Tất cả doanh nghiệp",
   unit: "hồ sơ",
   search: "Tìm hồ sơ",
   placeholder: "Tìm tên, MSSV hoặc vị trí",
@@ -53,7 +55,7 @@ const copy = {
 };
 const dialogs = { forward: ForwardDialog, supplement: SupplementDialog, reject: RejectApplicationDialog };
 const sinceOf = (application) => application.lastTransitionAt;
-const companyOf = (application) => application.job.company;
+const filterOf = (application) => application.job.company;
 const rowOf = (application) => ({
   mark: userInitials(application.student.fullName),
   title: application.student.fullName,
@@ -63,5 +65,5 @@ const rowOf = (application) => ({
 
 export function ApplicationReviewScreen({ navigate, targetApplicationId = null }) {
   return <ReviewQueue endpoint="/uit/applications/review-queue" targetId={targetApplicationId} navigate={navigate} copy={copy}
-    filter={filterReviews} sinceOf={sinceOf} companyOf={companyOf} rowOf={rowOf} Detail={ApplicationDetail} dialogs={dialogs} />;
+    filter={filterReviews} sinceOf={sinceOf} filterOf={filterOf} rowOf={rowOf} Detail={ApplicationDetail} dialogs={dialogs} />;
 }

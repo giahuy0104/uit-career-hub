@@ -10,9 +10,9 @@ export function reviewTiming(since, now = Date.now()) {
   return { label: waited < DAY / 24 ? "Vừa gửi đến" : waitingTime(since, now).label, late: waited > DAY };
 }
 
-export function groupReviews(items, sinceOf, now = Date.now()) {
+export function groupReviews(items, sinceOf, now = Date.now(), newLabel = "Mới gửi đến") {
   const oldestFirst = items.slice().sort((left, right) => time(sinceOf(left)) - time(sinceOf(right)));
-  return [["late", "Chờ quá 24 giờ", true], ["new", "Mới gửi đến", false]]
+  return [["late", "Chờ quá 24 giờ", true], ["new", newLabel, false]]
     .map(([key, label, late]) => ({ key, label, items: oldestFirst.filter((item) => reviewTiming(sinceOf(item), now).late === late) }))
     .filter((group) => group.items.length);
 }

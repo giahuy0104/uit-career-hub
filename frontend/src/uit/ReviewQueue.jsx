@@ -3,6 +3,7 @@ import { ArrowLeft, CheckCircle, CircleNotch, MagnifyingGlass, Warning } from "@
 
 import { useAuth } from "../auth/AuthContext.jsx";
 import { resolveVisibleSelection } from "../student/list-state.js";
+import { loadAllPages } from "../shared/load-all-pages.js";
 import { groupReviews, reviewTiming } from "./application-review-view.js";
 import "../student/jobs.css";
 import "../student/applications.css";
@@ -12,15 +13,16 @@ import "./application-review.css";
 
 /**
  * A queue UIT works through: waiting items by age on the left, the chosen one on the right, one dialog per decision.
+ * `filterOf` gives the { id, name } the select filters by; `groupsOf` replaces the grouping by age.
  * A decided item leaves the list. `Detail` gets { item, openDialog }; each dialog gets { item, onClose, onDone }.
  */
-export function ReviewQueue({ endpoint, targetId = null, navigate, copy, filter, sinceOf, companyOf, rowOf, Detail, dialogs }) {
+export function ReviewQueue({ endpoint, targetId = null, navigate, copy, filter, sinceOf, filterOf, rowOf, groupsOf = (list) => groupReviews(list, sinceOf), Detail, dialogs }) {
   const { authorizedRequest } = useAuth();
   const [items, setItems] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
   const [detailOpen, setDetailOpen] = useState(false); // only matters on narrow screens
   const [query, setQuery] = useState("");
-  const [companyId, setCompanyId] = useState("");
+  const [filterId, setFilterId] = useState("");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [reloadVersion, setReloadVersion] = useState(0);
@@ -31,7 +33,7 @@ export function ReviewQueue({ endpoint, targetId = null, navigate, copy, filter,
   useEffect(() => {
     let active = true;
     setLoading(true);
-    authorizedRequest(`${endpoint}?page=1&pageSize=100`).then(({ data }) => {
+    loadAllPages(authorizedRequest, endpoint).then((data) => {
       if (!active) return;
       setItems(data);
       setLoadError("");
@@ -50,8 +52,8 @@ export function ReviewQueue({ endpoint, targetId = null, navigate, copy, filter,
     return () => clearTimeout(timer);
   }, [message]);
 
-  const companies = useMemo(() => [...new Map(items.map((item) => [companyOf(item).id, companyOf(item).name]))].sort((left, right) => left[1].localeCompare(right[1], "vi")), [items, companyOf]);
-  const groups = groupReviews(filter(items, query, companyId), sinceOf);
+  const options = useMemo(() => [...new Map(items.map((item) => [filterOf(item).id, filterOf(item).name]))].sort((left, right) => left[1].localeCompare(right[1], "vi")), [items, filterOf]);
+  const groups = groupsOf(filter(items, query, filterId));
   const selected = resolveVisibleSelection(groups.flatMap((group) => group.items), selectedId);
 
   const closeDialog = (failed) => {
@@ -75,15 +77,15 @@ export function ReviewQueue({ endpoint, targetId = null, navigate, copy, filter,
           : <>
             <div className="jobs-search" role="search">
               <label><MagnifyingGlass size={20} /><input type="search" aria-label={copy.search} value={query} onChange={(event) => setQuery(event.target.value)} placeholder={copy.placeholder} /></label>
-              <select aria-label="Lọc theo doanh nghiệp" value={companyId} onChange={(event) => setCompanyId(event.target.value)}><option value="">Tất cả doanh nghiệp</option>{companies.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select>
+              <select aria-label={copy.filterLabel} value={filterId} onChange={(event) => setFilterId(event.target.value)}><option value="">{copy.filterAll}</option>{options.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select>
             </div>
-            {!selected ? <div className="jobs-card empty-state"><strong>Không có {copy.unit} khớp bộ lọc</strong><span>Đổi từ khóa hoặc doanh nghiệp để xem các {copy.unit} khác.</span><button type="button" className="secondary-button" onClick={() => { setQuery(""); setCompanyId(""); }}>Xóa bộ lọc</button></div>
+            {!selected ? <div className="jobs-card empty-state"><strong>Không có {copy.unit} khớp bộ lọc</strong><span>Đổi từ khóa hoặc bộ lọc để xem các {copy.unit} khác.</span><button type="button" className="secondary-button" onClick={() => { setQuery(""); setFilterId(""); }}>Xóa bộ lọc</button></div>
               : <div className="jobs-columns">
                 <div className="jobs-column">{groups.map((group) => <section className="jobs-card" key={group.key} aria-label={group.label}>
                   <header><h2>{group.label}</h2><span>{group.items.length} {copy.unit}</span></header>
                   <ul>{group.items.map((item) => {
-                    const timing = reviewTiming(sinceOf(item));
                     const row = rowOf(item);
+                    const timing = row.note ? { label: row.note } : reviewTiming(sinceOf(item));
                     const active = item.id === selected.id;
                     return <li key={item.id}><button type="button" className={`job-row application-row ${active ? "selected" : ""}`} aria-pressed={active} onClick={() => { setSelectedId(item.id); setDetailOpen(true); }}>
                       <span className={`candidate-mark ${copy.squareMark ? "square" : ""}`} aria-hidden="true">{row.mark}</span>

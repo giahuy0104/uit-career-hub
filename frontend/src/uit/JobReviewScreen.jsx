@@ -37,6 +37,8 @@ function JobDetail({ item: job, openDialog }) {
 }
 
 const copy = {
+  filterLabel: "Lọc theo doanh nghiệp",
+  filterAll: "Tất cả doanh nghiệp",
   unit: "tin",
   squareMark: true,
   search: "Tìm tin tuyển dụng",
@@ -47,7 +49,7 @@ const copy = {
 };
 const dialogs = { approve: ApproveJobDialog, revise: ReviseJobDialog, reject: RejectJobDialog };
 const sinceOf = (job) => job.submittedAt;
-const companyOf = (job) => job.company;
+const filterOf = (job) => job.company;
 const rowOf = (job) => ({
   mark: companyInitials(job.company.name),
   title: job.title,
@@ -57,5 +59,5 @@ const rowOf = (job) => ({
 
 export function JobReviewScreen({ navigate, targetJobId = null }) {
   return <ReviewQueue endpoint="/uit/jobs/review-queue" targetId={targetJobId} navigate={navigate} copy={copy}
-    filter={filterJobReviews} sinceOf={sinceOf} companyOf={companyOf} rowOf={rowOf} Detail={JobDetail} dialogs={dialogs} />;
+    filter={filterJobReviews} sinceOf={sinceOf} filterOf={filterOf} rowOf={rowOf} Detail={JobDetail} dialogs={dialogs} />;
 }
