@@ -38,12 +38,12 @@ test("@full happy flow ba vai trò đến placement", async ({ page }) => {
     await expect(page.getByRole("heading", { name: /^(\d+ việc |UIT đã xử lý hết việc)/, level: 1 })).toBeVisible();
     await openPortalSection(page, "Duyệt tin tuyển dụng", "Duyệt tin tuyển dụng");
 
-    await page.locator(".review-list").getByRole("button").filter({ hasText: jobTitle }).click();
-    page.once("dialog", (dialog) => dialog.accept());
+    await page.locator(".application-row").filter({ hasText: jobTitle }).click();
+    await page.getByRole("button", { name: "Duyệt và đăng tin" }).click();
     const approveResponse = waitForApi(page, "POST", "/approve");
-    await page.getByRole("button", { name: "Phê duyệt & công khai" }).click();
+    await getDialog(page, "Duyệt và đăng tin?").getByRole("button", { name: "Duyệt và đăng tin" }).click();
     expect((await approveResponse).status()).toBe(200);
-    await expect(page.getByText("Tin đã được phê duyệt và công khai.")).toBeVisible();
+    await expect(page.getByText("Đã duyệt và đăng tin.")).toBeVisible();
   });
 
   await test.step("Student ứng tuyển hai bước", async () => {

@@ -5,6 +5,7 @@ import { describeReviewEvent, filterReviews, forwardReadiness, groupReviews, rev
 
 const now = Date.parse("2026-12-28T10:00:00+07:00");
 const ago = (hours) => new Date(now - hours * 3600000).toISOString();
+const sinceOf = (item) => item.lastTransitionAt;
 const application = (id, hours, extra = {}) => ({
   id, lastTransitionAt: ago(hours), timeline: [{ fromStatus: null, toStatus: "UIT_REVIEWING" }],
   documents: [{ documentType: "CV" }],
@@ -13,16 +14,16 @@ const application = (id, hours, extra = {}) => ({
 });
 
 test("waiting time turns late after 24 hours, like the overview", () => {
-  assert.deepEqual(reviewTiming(application("a", 0.5), now), { label: "Vừa gửi đến", late: false });
-  assert.deepEqual(reviewTiming(application("a", 24), now), { label: "Chờ 24 giờ", late: false });
-  assert.deepEqual(reviewTiming(application("a", 24.1), now), { label: "Chờ 24 giờ", late: true });
-  assert.equal(reviewTiming(application("a", 72), now).label, "Chờ 3 ngày");
+  assert.deepEqual(reviewTiming(ago(0.5), now), { label: "Vừa gửi đến", late: false });
+  assert.deepEqual(reviewTiming(ago(24), now), { label: "Chờ 24 giờ", late: false });
+  assert.deepEqual(reviewTiming(ago(24.1), now), { label: "Chờ 24 giờ", late: true });
+  assert.equal(reviewTiming(ago(72), now).label, "Chờ 3 ngày");
 });
 
 test("late applications come first, longest wait on top, empty groups are left out", () => {
-  const groups = groupReviews([application("new", 2), application("late", 30), application("oldest", 80)], now);
+  const groups = groupReviews([application("new", 2), application("late", 30), application("oldest", 80)], sinceOf, now);
   assert.deepEqual(groups.map(({ key, items }) => [key, items.map(({ id }) => id)]), [["late", ["oldest", "late"]], ["new", ["new"]]]);
-  assert.deepEqual(groupReviews([application("new", 2)], now).map(({ key }) => key), ["new"]);
+  assert.deepEqual(groupReviews([application("new", 2)], sinceOf, now).map(({ key }) => key), ["new"]);
 });
 
 test("search covers name, code and job; company filter is separate", () => {
