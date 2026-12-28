@@ -1,18 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  ArrowRight,
   Buildings,
   CalendarCheck,
   CheckCircle,
-  ClipboardText,
   CircleNotch,
-  DownloadSimple,
-  FileText,
   GraduationCap,
   Info,
-  ListBullets,
-  MagnifyingGlass,
-  SealCheck,
   ShieldCheck,
   UserCheck,
   UserPlus,
@@ -35,7 +28,7 @@ import { AiSettingsPanel } from "./internships/AiAssistant.jsx";
 import { CandidatesScreen } from "./company/CandidatesScreen.jsx";
 import { JobReviewScreen } from "./uit/JobReviewScreen.jsx";
 import { ApplicationReviewScreen } from "./uit/ApplicationReviewScreen.jsx";
-import { DocumentCheckAssist } from "./uit/DocumentCheckAssist.jsx";
+import { DocumentReviewScreen } from "./uit/DocumentReviewScreen.jsx";
 import { CompanyInternshipsScreen } from "./company/CompanyInternshipsScreen.jsx";
 import { CompanyInterviewsScreen } from "./company/CompanyInterviewsScreen.jsx";
 import { CompanyProfileScreen } from "./company/CompanyProfileScreen.jsx";
@@ -69,14 +62,6 @@ function formatSubmitted(value) {
   return new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short" }).format(new Date(value));
 }
 
-function formatBytes(value) {
-  const bytes = Number(value);
-  if (!Number.isFinite(bytes) || bytes < 0) return "—";
-  if (bytes < 1024) return `${bytes} byte`;
-  if (bytes < 1024 * 1024) return `${Math.ceil(bytes / 1024)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
 function getApiError(error) {
   return error?.message || "Không thể kết nối đến hệ thống. Vui lòng thử lại.";
 }
@@ -103,19 +88,6 @@ export function StudentExtraScreen({ route, navigate, navigationPayload, user, o
   );
 }
 
-const profileDocumentCopy = {
-  CV: "CV ứng tuyển",
-  TRANSCRIPT: "Bảng điểm có xác nhận",
-  STUDENT_CONFIRMATION: "Giấy xác nhận sinh viên",
-  OTHER: "Tài liệu khác",
-};
-
-const documentVerificationCopy = {
-  VERIFIED: ["Đã xác minh", "success"],
-  PENDING: ["Chờ xác minh", "warning"],
-  REJECTED: ["Bị từ chối", "urgent"],
-};
-
 export function AdminPortal({ route, navigate, navigationPayload, user, onLogout }) {
   const [modal, setModal] = useState(null);
   const [companiesVersion, setCompaniesVersion] = useState(0);
@@ -125,7 +97,7 @@ export function AdminPortal({ route, navigate, navigationPayload, user, onLogout
     "admin-taxonomy": ["Danh mục ngành nghề & kỹ năng", "Chuẩn hóa dữ liệu dùng cho tin tuyển dụng và giữ nguyên liên kết với dữ liệu lịch sử."],
     "admin-reports": ["Báo cáo tuyển dụng", "Lọc, đối chiếu và xuất dữ liệu hồ sơ theo khoa, ngành, doanh nghiệp và kỳ tuyển dụng."],
     "admin-jobs": ["Duyệt tin tuyển dụng", "Kiểm tra nội dung trước khi sinh viên nhìn thấy tin."],
-    "admin-documents": ["Xác minh tài liệu sinh viên", "Kiểm tra tài liệu PDF mới tải lên trước khi sinh viên dùng trong hồ sơ ứng tuyển."],
+    "admin-documents": ["Xác minh tài liệu", "Sinh viên chỉ nộp đơn được bằng tài liệu đã xác minh."],
     "admin-applications": ["Duyệt hồ sơ sinh viên", "Kiểm tra hồ sơ trước khi chuyển đến doanh nghiệp."],
     "admin-placements": ["Kết quả tuyển dụng", "Theo dõi từ phỏng vấn đến nhận việc, thực tập và hoàn thành."],
     "admin-internships": ["Quản lý thực tập", "Phê duyệt kế hoạch, theo dõi nhật ký hằng tuần và phát hiện trường hợp quá hạn."],
@@ -141,7 +113,7 @@ export function AdminPortal({ route, navigate, navigationPayload, user, onLogout
     {activeRoute === "admin-taxonomy" && <AdminTaxonomyManagement />}
     {activeRoute === "admin-reports" && <AdminReports />}
     {activeRoute === "admin-jobs" && <JobReviewScreen navigate={navigate} targetJobId={navigationPayload?.notification?.resourceId} />}
-    {activeRoute === "admin-documents" && <AdminStudentDocumentReview targetDocumentId={navigationPayload?.notification?.resourceId} />}
+    {activeRoute === "admin-documents" && <DocumentReviewScreen navigate={navigate} targetDocumentId={navigationPayload?.notification?.resourceId} />}
     {activeRoute === "admin-applications" && <ApplicationReviewScreen navigate={navigate} targetApplicationId={navigationPayload?.notification?.resourceId} />}
     {activeRoute === "admin-placements" && <><AdminPlacements targetApplicationId={navigationPayload?.notification?.resourceId} /><AdminPlacementLifecycle /></>}
     {activeRoute === "admin-internships" && <InternshipPlanWorkspace role="admin" targetPlacementId={navigationPayload?.notification?.payload?.placementId} />}
@@ -149,105 +121,6 @@ export function AdminPortal({ route, navigate, navigationPayload, user, onLogout
     {activeRoute === "admin-notifications" && <NotificationInbox role="admin" onOpen={(notification, destination) => navigate(destination, { notification })} />}
     {modal === "company" && <CompanyCreatePartnerModal close={() => setModal(null)} onComplete={() => setCompaniesVersion(value => value + 1)} />}
   </WorkspaceShell>;
-}
-
-function StudentDocumentReviewModal({ document, decision, busy, error, onClose, onSubmit }) {
-  const [note, setNote] = useState("");
-  const isReject = decision === "REJECT";
-  const canSubmit = !isReject || note.trim().length >= 5;
-  return <div className="modal-backdrop" onMouseDown={onClose}><div className="modal portal-modal student-document-review-modal" role="dialog" aria-modal="true" onMouseDown={event => event.stopPropagation()}><button className="modal-close" aria-label="Đóng" onClick={onClose} disabled={busy}><X /></button><span className={`modal-icon ${isReject ? "danger" : ""}`}>{isReject ? <Warning /> : <SealCheck />}</span><h2>{isReject ? "Từ chối tài liệu?" : "Xác minh tài liệu?"}</h2><p>{isReject ? <>Lý do sẽ được gửi đến <strong>{document.student.fullName}</strong> và lưu trong nhật ký hệ thống.</> : <>Xác nhận <strong>{document.fileName}</strong> hợp lệ để sinh viên có thể dùng khi ứng tuyển.</>}</p><div className="modal-form"><label><span>{isReject ? "Lý do từ chối *" : "Ghi chú nội bộ (không bắt buộc)"}</span><textarea autoFocus value={note} onChange={event => setNote(event.target.value)} maxLength={2000} placeholder={isReject ? "Ví dụ: Tệp bị mờ, thiếu trang hoặc thông tin không khớp..." : "Ví dụ: Đã đối chiếu thông tin trên tài liệu..."} /></label></div>{error && <p className="form-error" role="alert"><Warning />{error}</p>}<div className="modal-actions"><button className="secondary-button" onClick={onClose} disabled={busy}>Hủy</button><button className={`primary-button ${isReject ? "danger-fill" : ""}`} disabled={busy || !canSubmit} onClick={() => onSubmit(note.trim())}>{busy ? <><CircleNotch className="spin" />Đang xử lý</> : isReject ? "Xác nhận từ chối" : <><SealCheck />Xác minh tài liệu</>}</button></div></div></div>;
-}
-
-function AdminStudentDocumentReview({ targetDocumentId = null }) {
-  const { authorizedRequest } = useAuth();
-  const [documents, setDocuments] = useState([]);
-  const [meta, setMeta] = useState({ totalItems: 0 });
-  const [status, setStatus] = useState("PENDING");
-  const [query, setQuery] = useState("");
-  const [appliedQuery, setAppliedQuery] = useState("");
-  const [selectedId, setSelectedId] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [busyAction, setBusyAction] = useState("");
-  const [decision, setDecision] = useState(null);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
-  const selected = documents.find(document => document.id === selectedId) || documents[0] || null;
-
-  const loadDocuments = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const search = appliedQuery ? `&query=${encodeURIComponent(appliedQuery)}` : "";
-      const response = await authorizedRequest(`/uit/student-documents?status=${status}&page=1&pageSize=100${search}`);
-      setDocuments(response.data);
-      setMeta(response.meta);
-      setSelectedId(current => response.data.some(document => document.id === targetDocumentId)
-        ? targetDocumentId
-        : response.data.some(document => document.id === current) ? current : response.data[0]?.id ?? null);
-    } catch (requestError) {
-      setError(getApiError(requestError));
-    } finally {
-      setLoading(false);
-    }
-  }, [appliedQuery, authorizedRequest, status, targetDocumentId]);
-
-  useEffect(() => { void loadDocuments(); }, [loadDocuments]);
-
-  const applySearch = event => {
-    event.preventDefault();
-    const nextQuery = query.trim();
-    if (nextQuery === appliedQuery) void loadDocuments();
-    else setAppliedQuery(nextQuery);
-  };
-
-  const downloadDocument = async document => {
-    setBusyAction(`download:${document.id}`);
-    setError("");
-    try {
-      const response = await authorizedRequest(`/uit/student-documents/${document.id}/download`, { method: "POST" });
-      window.location.assign(response.data.downloadUrl);
-    } catch (requestError) {
-      setError(getApiError(requestError));
-    } finally {
-      setBusyAction("");
-    }
-  };
-
-  const submitDecision = async note => {
-    if (!selected || !decision || busyAction) return;
-    setBusyAction(`review:${selected.id}`);
-    setError("");
-    try {
-      const response = await authorizedRequest(`/uit/student-documents/${selected.id}/review`, {
-        method: "POST",
-        body: JSON.stringify({ decision, ...(note ? { note } : {}) }),
-      });
-      setDocuments(current => status === "PENDING"
-        ? current.filter(document => document.id !== selected.id)
-        : current.map(document => document.id === selected.id ? response.data : document));
-      setMeta(current => status === "PENDING"
-        ? { ...current, totalItems: Math.max(0, current.totalItems - 1) }
-        : current);
-      setDecision(null);
-      setMessage(decision === "VERIFY"
-        ? "Tài liệu đã được xác minh. Sinh viên đã nhận thông báo."
-        : "Tài liệu đã bị từ chối và lý do đã được gửi cho sinh viên.");
-      window.setTimeout(() => setMessage(""), 3500);
-    } catch (requestError) {
-      setError(getApiError(requestError));
-    } finally {
-      setBusyAction("");
-    }
-  };
-
-  const filters = [
-    ["PENDING", "Chờ xác minh"],
-    ["VERIFIED", "Đã xác minh"],
-    ["REJECTED", "Đã từ chối"],
-  ];
-  const statusCopy = documentVerificationCopy[status] || [status, "neutral"];
-
-  return <>{message && <div className="toast" role="status"><CheckCircle weight="fill" />{message}</div>}<Panel title="Bộ lọc tài liệu" action={<span className="panel-count">{meta.totalItems} tài liệu</span>}><div className="document-review-toolbar"><form className="portal-search" onSubmit={applySearch}><MagnifyingGlass size={18} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Tên sinh viên, MSSV hoặc tên tệp..." /><button type="submit" aria-label="Tìm kiếm"><ArrowRight /></button></form><div className="document-status-filters" role="group" aria-label="Lọc trạng thái tài liệu">{filters.map(([value, label]) => <button key={value} aria-pressed={status === value} className={status === value ? "active" : ""} onClick={() => { setStatus(value); setSelectedId(null); }}>{label}</button>)}</div><button className="secondary-button small" onClick={() => void loadDocuments()}><ListBullets />Làm mới</button></div></Panel>{loading ? <Panel title="Hàng đợi xác minh"><div className="portal-loading" role="status"><CircleNotch className="spin" />Đang tải tài liệu...</div></Panel> : error && !selected ? <Panel title="Hàng đợi xác minh"><div className="portal-error" role="alert"><Warning />{error}<button className="secondary-button small" onClick={() => void loadDocuments()}>Thử lại</button></div></Panel> : !selected ? <Panel title="Hàng đợi xác minh" action={<Status tone={statusCopy[1]}>0 tài liệu</Status>}><EmptyHint icon={ClipboardText} title={status === "PENDING" ? "Đã xử lý hết hàng đợi" : "Không có tài liệu trong bộ lọc"} text={appliedQuery ? "Thử từ khóa khác hoặc xóa bộ lọc tìm kiếm." : "Tài liệu phù hợp sẽ xuất hiện tại đây."} /></Panel> : <div className="review-workspace document-review-workspace"><Panel title="Danh sách tài liệu" action={<Status tone={statusCopy[1]}>{documents.length} hiển thị</Status>} className="review-list-panel"><div className="review-list application-review-list document-review-list">{documents.map(document => { const verification = documentVerificationCopy[document.verificationStatus] || [document.verificationStatus, "neutral"]; return <button key={document.id} className={selected.id === document.id ? "selected" : ""} onClick={() => { setSelectedId(document.id); setError(""); }}><div className="candidate-initials">{userInitials(document.student.fullName)}</div><div><strong>{document.student.fullName}</strong><small>{document.student.studentCode} · {profileDocumentCopy[document.documentType] || document.documentType}</small><p>{document.fileName} · {formatSubmitted(document.createdAt)}</p></div><Status tone={verification[1]}>{verification[0]}</Status></button>; })}</div></Panel><Panel title="Chi tiết tài liệu" action={<Status tone={(documentVerificationCopy[selected.verificationStatus] || ["", "neutral"])[1]}>{(documentVerificationCopy[selected.verificationStatus] || [selected.verificationStatus])[0]}</Status>} className="review-detail-panel"><div className="student-review-heading"><div className="large-avatar small">{userInitials(selected.student.fullName)}</div><div><h2>{selected.student.fullName}</h2><p>MSSV {selected.student.studentCode} · {selected.student.faculty}</p><span>{selected.student.major} · {selected.student.email}</span></div><span className="version-label">Phiên bản {selected.version}</span></div><section className="document-inspection-card"><FileText /><div><small>{profileDocumentCopy[selected.documentType] || selected.documentType}</small><strong>{selected.fileName}</strong><span>PDF · {formatBytes(selected.fileSizeBytes)} · Tải lên {formatSubmitted(selected.createdAt)}</span></div><button className="secondary-button" disabled={Boolean(busyAction)} onClick={() => void downloadDocument(selected)}>{busyAction === `download:${selected.id}` ? <CircleNotch className="spin" /> : <DownloadSimple />}Mở bản PDF</button></section><DocumentCheckAssist key={`${selected.id}:${selected.version}`} documentId={selected.id} />{error && <p className="review-error" role="alert"><Warning />{error}</p>}{selected.verificationStatus === "PENDING" ? <div className="review-actions"><button className="secondary-button danger" disabled={Boolean(busyAction)} onClick={() => { setError(""); setDecision("REJECT"); }}>Từ chối</button><button className="primary-button" disabled={Boolean(busyAction)} onClick={() => { setError(""); setDecision("VERIFY"); }}><SealCheck />Xác minh hợp lệ</button></div> : <div className="document-review-complete"><ShieldCheck /><span><strong>Quyết định đã hoàn tất</strong><small>Không thể đổi sang trạng thái khác. Chi tiết người xử lý và ghi chú được lưu trong nhật ký hệ thống.</small></span></div>}</Panel></div>}{decision && selected && <StudentDocumentReviewModal document={selected} decision={decision} busy={busyAction === `review:${selected.id}`} error={error} onClose={() => { if (!busyAction) { setDecision(null); setError(""); } }} onSubmit={note => void submitDecision(note)} />}</>;
 }
 
 function PlacementConfirmationModal({ application, busy, error, close, submit }) {

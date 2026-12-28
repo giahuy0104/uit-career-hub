@@ -1,5 +1,8 @@
 /* UIT review queues (ReviewQueue.jsx). Layout, rows and detail panel come from the company candidates.css. */
 .application-review .candidate-next > div { flex-basis: 100%; }
+.review-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.review-tabs .secondary-button { min-height: 44px; }
+.review-tabs .secondary-button[aria-pressed="true"] { border-color: var(--navy); background: var(--blue-50); color: var(--navy); }
 .application-review .candidate-mark.square { border-radius: 10px; }
 .application-review .application-tag.bad { background: #fdecea; color: #b42318; }
 
@@ -41,5 +44,5 @@
 .application-review .student-dialog [aria-invalid="true"] { border-color: #b42318; }
 
 @media (max-width: 620px) {
-  .application-review .candidate-facts > div:nth-child(5) { grid-column: 1 / -1; }
+  .application-review .candidate-facts > div:is(:nth-child(5), .wide) { grid-column: 1 / -1; }
 }

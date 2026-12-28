@@ -111,12 +111,14 @@ public class StudentDocumentService {
         var current = repository.studentDocumentForReview(documentId, true).orElseThrow(this::documentNotFound);
         String to = "VERIFY".equals(input.decision()) ? "VERIFIED" : "REJECTED";
         String from = current.get("verificationStatus").toString();
+        String fileName = current.get("fileName").toString();
         if (from.equals(to)) return sanitizedDocument(current);
         if (!"PENDING".equals(from)) throw new AppException(ErrorType.CONFLICT, "STUDENT_DOCUMENT_REVIEW_CONFLICT", "Tài liệu đã được xử lý.");
         repository.updateVerificationStatus(documentId, to);
         UUID studentUser = UUID.fromString(current.get("studentUserId").toString());
         notifications.notifyUser(studentUser, "VERIFIED".equals(to) ? "STUDENT_DOCUMENT_VERIFIED" : "STUDENT_DOCUMENT_REJECTED",
-                "VERIFIED".equals(to) ? "Tài liệu đã được UIT xác minh" : "Tài liệu chưa được chấp nhận", current.get("fileName").toString(), "STUDENT_DOCUMENT", documentId, "/profile", "student-document:" + documentId + ":" + to);
+                "VERIFIED".equals(to) ? "Tài liệu đã được UIT xác minh" : "Tài liệu chưa được chấp nhận",
+                "VERIFIED".equals(to) ? fileName : fileName + ". Lý do: " + input.note().strip(), "STUDENT_DOCUMENT", documentId, "/profile", "student-document:" + documentId + ":" + to);
         audit.record(principal.userId(), "VERIFIED".equals(to) ? "STUDENT_DOCUMENT_VERIFIED_BY_UIT" : "STUDENT_DOCUMENT_REJECTED_BY_UIT", "STUDENT_DOCUMENT", documentId, Map.of("fromStatus", from, "toStatus", to), request);
         return sanitizedDocument(repository.studentDocumentForReview(documentId, false).orElseThrow());
     }

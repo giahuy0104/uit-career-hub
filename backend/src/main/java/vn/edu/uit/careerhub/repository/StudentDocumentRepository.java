@@ -72,7 +72,7 @@ public class StudentDocumentRepository {
           FROM student_documents sd JOIN student_profiles sp ON sp.id=sd.student_profile_id JOIN users u ON u.id=sp.user_id
           WHERE sd.verification_status=:status AND (:query::text IS NULL OR sp.full_name ILIKE '%'||:query||'%'
             OR sp.student_code ILIKE '%'||:query||'%' OR sd.file_name ILIKE '%'||:query||'%')
-          ORDER BY sd.created_at,sd.id LIMIT :limit OFFSET :offset
+          ORDER BY CASE WHEN sd.verification_status='PENDING' THEN sd.created_at END,sd.created_at DESC,sd.id LIMIT :limit OFFSET :offset
           """).param("status",status).param("query",search,java.sql.Types.VARCHAR).param("limit",pageSize).param("offset",(page-1)*pageSize)
                 .query(String.class).list().stream().map(json::object).toList();
         return new PageResult(items,total);
