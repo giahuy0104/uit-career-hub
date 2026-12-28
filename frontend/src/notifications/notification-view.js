@@ -30,7 +30,7 @@ export function needsAttention(type = "") {
   return /REJECT|FAILED|DECLINED|REVISION|SUPPLEMENT|REMINDER/.test(type);
 }
 
-/** Icon key for the student list. */
+/** Icon key for the student and company list. */
 export function studentIcon({ type = "", resourceType }) {
   if (needsAttention(type)) return "attention";
   if (/INTERVIEW/.test(type)) return "interview";

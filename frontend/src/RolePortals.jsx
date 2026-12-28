@@ -108,7 +108,7 @@ export function StudentExtraScreen({ route, navigate, navigationPayload, user, o
       {route === "profile" && <ProfileScreen />}
       {route === "interviews" && <InterviewsScreen navigate={navigate} />}
       {route === "internships" && <InternshipScreen notification={navigationPayload?.notification} navigate={navigate} />}
-      {route === "notifications" && <NotificationsScreen navigate={navigate} />}
+      {route === "notifications" && <NotificationsScreen role="student" navigate={navigate} />}
     </WorkspaceShell>
   );
 }
@@ -798,7 +798,7 @@ export function CompanyPortal({ route, navigate, navigationPayload, user, onLogo
     "company-candidates": ["Ứng viên", "Hồ sơ UIT đã kiểm tra và chuyển đến bạn."],
     "company-interviews": ["Lịch phỏng vấn", "Xem lịch hẹn, ghi kết quả và mời ứng viên tiếp theo."],
     "company-internships": ["Sinh viên thực tập", "Xác nhận kế hoạch và nhật ký hằng tuần của sinh viên."],
-    "company-notifications": ["Thông báo", "Các cập nhật từ UIT, ứng viên và hệ thống."],
+    "company-notifications": ["Thông báo", "Cập nhật từ UIT và sinh viên về tin tuyển dụng, ứng viên và thực tập."],
   };
   const activeRoute = titles[route] ? route : 'company-dashboard';
   const [title,description]=titles[activeRoute];
@@ -812,11 +812,7 @@ export function CompanyPortal({ route, navigate, navigationPayload, user, onLogo
   </WorkspaceShell>;
   const action = activeRoute === "company-jobs" ? <button type="button" className="primary-button" onClick={() => openEditor()}>Tạo tin tuyển dụng</button> : null;
   return <WorkspaceShell role="company" route={activeRoute} navigate={go} title={title} description={description} actions={action} user={user} onLogout={onLogout}>
-    {activeRoute==='company-dashboard'&&<CompanyDashboard navigate={navigate} onCreateJob={() => openEditor()} />} {activeRoute==='company-profile'&&<CompanyProfileScreen dirtyRef={dirtyRef} />} {activeRoute==='company-jobs'&&<JobPostsScreen navigate={go} onEdit={openEditor} targetJobId={savedPost?.id || navigationPayload?.notification?.resourceId} notice={savedPost?.message}/>} {activeRoute==='company-candidates'&&<CandidatesScreen navigate={navigate} targetApplicationId={navigationPayload?.notification?.resourceId} initialJobId={navigationPayload?.jobId}/>} {activeRoute==='company-interviews'&&<CompanyInterviewsScreen navigate={navigate}/>} {activeRoute==='company-internships'&&<CompanyInternshipsScreen navigate={navigate} notification={navigationPayload?.notification}/>} {activeRoute==='company-notifications'&&<CompanyNotifications navigate={navigate}/>}
+    {activeRoute==='company-dashboard'&&<CompanyDashboard navigate={navigate} onCreateJob={() => openEditor()} />} {activeRoute==='company-profile'&&<CompanyProfileScreen dirtyRef={dirtyRef} />} {activeRoute==='company-jobs'&&<JobPostsScreen navigate={go} onEdit={openEditor} targetJobId={savedPost?.id || navigationPayload?.notification?.resourceId} notice={savedPost?.message}/>} {activeRoute==='company-candidates'&&<CandidatesScreen navigate={navigate} targetApplicationId={navigationPayload?.notification?.resourceId} initialJobId={navigationPayload?.jobId}/>} {activeRoute==='company-interviews'&&<CompanyInterviewsScreen navigate={navigate}/>} {activeRoute==='company-internships'&&<CompanyInternshipsScreen navigate={navigate} notification={navigationPayload?.notification}/>} {activeRoute==='company-notifications'&&<NotificationsScreen role="company" navigate={go}/>}
     {leaveDialog}
   </WorkspaceShell>;
-}
-
-function CompanyNotifications({ navigate }){
-  return <NotificationInbox role="company" onOpen={(notification, destination) => navigate(destination, { notification })} />;
 }
