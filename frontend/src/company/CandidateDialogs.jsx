@@ -10,7 +10,7 @@ import { RejectionNote } from "./RejectionNote.jsx";
 const minimumNote = 5; // the API rejects a shorter reason
 
 /** Runs one command on the application and keeps the dialog open when it fails. */
-function useCommand() {
+export function useCommand() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const run = async (task) => {

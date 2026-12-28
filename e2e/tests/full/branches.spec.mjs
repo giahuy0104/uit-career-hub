@@ -9,7 +9,7 @@ const backendJob = "Thực tập sinh Backend";
 const dataJob = "Thực tập sinh Data Engineer";
 
 async function selectAdminApplication(page, jobTitle) {
-  const item = page.locator(".application-review-list").getByRole("button").filter({ hasText: jobTitle });
+  const item = page.locator(".application-row").filter({ hasText: jobTitle });
   await expect(item).toHaveCount(1);
   await item.click();
 }
@@ -47,8 +47,8 @@ test("@full Student nộp hồ sơ bổ sung theo yêu cầu UIT", async ({ page
   await openPortalSection(page, "Duyệt hồ sơ sinh viên", "Duyệt hồ sơ sinh viên");
   await selectAdminApplication(page, frontendJob);
   await page.getByRole("button", { name: "Yêu cầu bổ sung" }).click();
-  const requestDialog = getDialog(page, "Yêu cầu sinh viên bổ sung");
-  await requestDialog.getByLabel("Lý do chi tiết *").fill(note);
+  const requestDialog = getDialog(page, "Yêu cầu bổ sung");
+  await requestDialog.getByLabel("Nội dung gửi sinh viên").fill(note);
   const requestResponse = waitForApi(page, "POST", "/request-supplement");
   await requestDialog.getByRole("button", { name: "Gửi yêu cầu" }).click();
   expect((await requestResponse).status()).toBe(200);
@@ -72,10 +72,10 @@ test("@full UIT từ chối hồ sơ không đủ điều kiện", async ({ page
   await openPortalSection(page, "Duyệt hồ sơ sinh viên", "Duyệt hồ sơ sinh viên");
   await selectAdminApplication(page, frontendJob);
   await page.getByRole("button", { name: "Từ chối", exact: true }).click();
-  const dialog = getDialog(page, "Từ chối hồ sơ ứng tuyển");
-  await dialog.getByLabel("Lý do chi tiết *").fill("Hồ sơ chưa đáp ứng điều kiện tham gia đợt tuyển dụng này.");
+  const dialog = getDialog(page, "Từ chối hồ sơ?");
+  await dialog.getByLabel("Lý do gửi sinh viên").fill("Hồ sơ chưa đáp ứng điều kiện tham gia đợt tuyển dụng này.");
   const rejectResponse = waitForApi(page, "POST", "/reject");
-  await dialog.getByRole("button", { name: "Xác nhận từ chối" }).click();
+  await dialog.getByRole("button", { name: "Từ chối hồ sơ" }).click();
   expect((await rejectResponse).status()).toBe(200);
 
   await logout(page);

@@ -21,7 +21,7 @@ function StatusTag({ status, className = "" }) {
 }
 
 /** A private file: the API hands out a short-lived link for each click. */
-function FileRow({ name, detail, path }) {
+export function FileRow({ name, detail, path }) {
   const { authorizedRequest } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

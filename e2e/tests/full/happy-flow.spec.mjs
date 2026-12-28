@@ -71,13 +71,13 @@ test("@full happy flow ba vai trò đến placement", async ({ page }) => {
     await logout(page);
     await login(page, accounts.admin);
     await openPortalSection(page, "Duyệt hồ sơ sinh viên", "Duyệt hồ sơ sinh viên");
-    await page.locator(".application-review-list").getByRole("button").filter({ hasText: jobTitle }).click();
-    await page.getByRole("button", { name: "Duyệt & chuyển doanh nghiệp" }).click();
-    const dialog = getDialog(page, "Chuyển hồ sơ đến doanh nghiệp?");
+    await page.locator(".application-row").filter({ hasText: jobTitle }).click();
+    await page.getByRole("button", { name: "Duyệt và chuyển" }).click();
+    const dialog = getDialog(page, "Chuyển đến doanh nghiệp?");
     const forwardResponse = waitForApi(page, "POST", "/forward");
-    await dialog.getByRole("button", { name: "Xác nhận chuyển" }).click();
+    await dialog.getByRole("button", { name: "Duyệt và chuyển" }).click();
     expect((await forwardResponse).status()).toBe(200);
-    await expect(page.getByText("Hồ sơ đã được chuyển đến đúng doanh nghiệp.")).toBeVisible();
+    await expect(page.getByText("Đã chuyển hồ sơ đến doanh nghiệp.")).toBeVisible();
   });
 
   await test.step("Company sàng lọc, đặt lịch và gửi offer", async () => {
