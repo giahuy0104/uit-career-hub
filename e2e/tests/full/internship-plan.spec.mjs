@@ -34,13 +34,13 @@ test("@full kế hoạch thực tập qua đủ ba vai trò và hai vòng chỉn
     await openPortalSection(page, "Sinh viên thực tập", "Sinh viên thực tập");
     await page.getByRole("button", { name: "Yêu cầu sửa" }).click();
 
-    const dialog = getDialog(page, "Yêu cầu chỉnh sửa kế hoạch");
-    await dialog.getByLabel("Nhóm lý do *").selectOption("LEARNING_OUTCOMES_NEED_DETAIL");
-    await dialog.getByLabel("Góp ý chi tiết *").fill("Vui lòng bổ sung sản phẩm bàn giao dự kiến cho từng nhóm công việc.");
+    const dialog = getDialog(page, "Yêu cầu sửa kế hoạch");
+    await dialog.getByLabel("Nhóm lý do").selectOption("LEARNING_OUTCOMES_NEED_DETAIL");
+    await dialog.getByLabel("Góp ý").fill("Vui lòng bổ sung sản phẩm bàn giao dự kiến cho từng nhóm công việc.");
     const revisionResponse = waitForApi(page, "POST", "/plan/request-revision");
     await dialog.getByRole("button", { name: "Gửi yêu cầu" }).click();
     expect((await revisionResponse).status()).toBe(200);
-    await expect(page.locator(".internship-detail-panel")).toContainText("Doanh nghiệp yêu cầu sửa");
+    await expect(page.locator(".internship-panel")).toContainText("Bạn đã yêu cầu sửa kế hoạch");
   });
 
   await test.step("Sinh viên sửa, nộp lại và doanh nghiệp xác nhận", async () => {
@@ -60,12 +60,12 @@ test("@full kế hoạch thực tập qua đủ ba vai trò và hai vòng chỉn
     await logout(page);
     await login(page, accounts.company);
     await openPortalSection(page, "Sinh viên thực tập", "Sinh viên thực tập");
-    await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
-    const dialog = getDialog(page, "Xác nhận kế hoạch");
+    await page.getByRole("button", { name: "Xác nhận kế hoạch" }).click();
+    const dialog = getDialog(page, "Xác nhận kế hoạch?");
     response = waitForApi(page, "POST", "/plan/confirm");
-    await dialog.getByRole("button", { name: "Xác nhận kế hoạch" }).click();
+    await dialog.getByRole("button", { name: "Xác nhận" }).click();
     expect((await response).status()).toBe(200);
-    await expect(page.locator(".internship-detail-panel")).toContainText("Chờ UIT duyệt");
+    await expect(page.getByRole("tab", { name: "Kế hoạch" })).toContainText("Chờ UIT duyệt");
   });
 
   await test.step("UIT yêu cầu sửa, sinh viên nộp thẳng lại UIT", async () => {

@@ -66,7 +66,8 @@ public class InternshipPlanRepository {
             LEFT JOIN uit_staff hus ON hus.user_id=hu.id
             WHERE h.plan_id=p.id
           ),'[]'::jsonb)
-        ) END
+        ) END,
+        'logsAwaitingCompany',(SELECT count(*) FROM internship_weekly_logs l WHERE l.placement_id=ip.id AND l.status='SUBMITTED')
       ))::text data
       """;
 

@@ -46,15 +46,16 @@ test("@full nhật ký thực tập tuần qua đủ ba vai trò", async ({ page
     await logout(page);
     await login(page, accounts.company);
     await openPortalSection(page, "Sinh viên thực tập", "Sinh viên thực tập");
-    await openWeek(page, 2);
+    await expect(page.getByRole("region", { name: "Cần bạn xác nhận" })).toContainText("1 nhật ký");
+    await expect(page.locator(".internship-week")).toContainText("Nộp ngày");
     await page.getByRole("button", { name: "Yêu cầu sửa" }).click();
-    const dialog = getDialog(page, "Yêu cầu chỉnh sửa nhật ký");
-    await dialog.getByLabel("Nhóm lý do *").selectOption("OUTCOME_NEEDS_EVIDENCE");
-    await dialog.getByLabel("Góp ý chi tiết *").fill("Vui lòng bổ sung kết quả kiểm thử và sản phẩm đã bàn giao trong tuần.");
+    const dialog = getDialog(page, "Yêu cầu sửa nhật ký tuần 2");
+    await dialog.getByLabel("Nhóm lý do").selectOption("OUTCOME_NEEDS_EVIDENCE");
+    await dialog.getByLabel("Góp ý").fill("Vui lòng bổ sung kết quả kiểm thử và sản phẩm đã bàn giao trong tuần.");
     const response = waitForApi(page, "POST", "/request-revision");
     await dialog.getByRole("button", { name: "Gửi yêu cầu" }).click();
     expect((await response).status()).toBe(200);
-    await expect(page.locator(".weekly-log-detail")).toContainText("Nội dung cần chỉnh sửa");
+    await expect(page.locator(".internship-week")).toContainText("Nội dung cần chỉnh sửa");
   });
 
   await test.step("Sinh viên sửa và nộp lại", async () => {
@@ -76,13 +77,15 @@ test("@full nhật ký thực tập tuần qua đủ ba vai trò", async ({ page
     await logout(page);
     await login(page, accounts.company);
     await openPortalSection(page, "Sinh viên thực tập", "Sinh viên thực tập");
-    await openWeek(page, 2);
+    await expect(page.getByRole("region", { name: "Cần bạn xác nhận" })).toContainText("1 nhật ký");
+    await expect(page.locator(".internship-week")).toContainText("Nộp ngày");
     await page.getByRole("button", { name: "Xác nhận nhật ký" }).click();
-    let dialog = getDialog(page, "Xác nhận nhật ký tuần");
+    let dialog = getDialog(page, "Xác nhận nhật ký tuần 2?");
     let response = waitForApi(page, "POST", "/confirm");
-    await dialog.getByRole("button", { name: "Xác nhận nhật ký" }).click();
+    await dialog.getByRole("button", { name: "Xác nhận" }).click();
     expect((await response).status()).toBe(200);
-    await expect(page.locator(".weekly-log-detail")).toContainText("Đã xác nhận");
+    await expect(page.locator(".internship-weeks-list")).toContainText("Đã xác nhận");
+    await expect(page.getByRole("region", { name: "Cần bạn xác nhận" })).toHaveCount(0);
 
     await logout(page);
     await login(page, accounts.admin);
