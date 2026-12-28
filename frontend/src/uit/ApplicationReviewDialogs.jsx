@@ -9,22 +9,22 @@ import { dueAtOf, noteError, supplementErrors } from "./application-review-view.
 
 const command = (body) => ({ method: "POST", headers: { "Idempotency-Key": crypto.randomUUID() }, ...(body ? { body: JSON.stringify(body) } : {}) });
 
-/** Sends one decision on `path` and keeps the dialog open when it fails. */
+/** Sends one decision on `path` and keeps the dialog open when it fails. `text` may be a function of the answer. */
 export function useDecision(path, id, onDone) {
   const { authorizedRequest } = useAuth();
   const { busy, error, run } = useCommand();
   const send = (decision, body, text) => run(async () => {
-    await authorizedRequest(`${path}/${id}/${decision}`, command(body));
-    onDone(id, text);
+    const { data } = await authorizedRequest(`${path}/${id}/${decision}`, command(body));
+    onDone(id, typeof text === "function" ? text(data) : text);
   });
   return { busy, error, send };
 }
 
-const FieldNote = ({ id, children }) => children ? <em className="review-field-error" id={id} role="alert">{children}</em> : null;
+export const FieldNote = ({ id, children }) => children ? <em className="review-field-error" id={id} role="alert">{children}</em> : null;
 
-export function NoteField({ label, value, error, onChange, placeholder }) {
+export function NoteField({ label, value, error, onChange, placeholder, rows = 4, maxLength = 2000 }) {
   return <label><span>{label}</span>
-    <textarea rows={4} value={value} maxLength={2000} placeholder={placeholder} aria-invalid={Boolean(error)} aria-describedby={error ? "review-note-error" : undefined} onChange={(event) => onChange(event.target.value)} />
+    <textarea rows={rows} value={value} maxLength={maxLength} placeholder={placeholder} aria-invalid={Boolean(error)} aria-describedby={error ? "review-note-error" : undefined} onChange={(event) => onChange(event.target.value)} />
     <FieldNote id="review-note-error">{error}</FieldNote>
   </label>;
 }

@@ -14,9 +14,9 @@ import "./application-review.css";
 /**
  * A queue UIT works through: waiting items by age on the left, the chosen one on the right, one dialog per decision.
  * `filterOf` gives the { id, name } the select filters by; `groupsOf` replaces the grouping by age.
- * A decided item leaves the list. `Detail` gets { item, openDialog }; each dialog gets { item, onClose, onDone }.
+ * A decided item leaves the list, then `onDecided` runs. `Detail` gets { item, openDialog }; each dialog gets { item, onClose, onDone }.
  */
-export function ReviewQueue({ endpoint, targetId = null, navigate, copy, filter, sinceOf, filterOf, rowOf, groupsOf = (list) => groupReviews(list, sinceOf), Detail, dialogs }) {
+export function ReviewQueue({ endpoint, targetId = null, navigate, copy, filter, sinceOf, filterOf, rowOf, groupsOf = (list) => groupReviews(list, sinceOf), Detail, dialogs, onDecided }) {
   const { authorizedRequest } = useAuth();
   const [items, setItems] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
@@ -66,6 +66,7 @@ export function ReviewQueue({ endpoint, targetId = null, navigate, copy, filter,
     setDetailOpen(false);
     setDialog("");
     setMessage(text);
+    onDecided?.();
   };
   const ActiveDialog = dialogs[dialog];
 
@@ -85,7 +86,7 @@ export function ReviewQueue({ endpoint, targetId = null, navigate, copy, filter,
                   <header><h2>{group.label}</h2><span>{group.items.length} {copy.unit}</span></header>
                   <ul>{group.items.map((item) => {
                     const row = rowOf(item);
-                    const timing = row.note ? { label: row.note } : reviewTiming(sinceOf(item));
+                    const timing = row.timing || (row.note ? { label: row.note } : reviewTiming(sinceOf(item)));
                     const active = item.id === selected.id;
                     return <li key={item.id}><button type="button" className={`job-row application-row ${active ? "selected" : ""}`} aria-pressed={active} onClick={() => { setSelectedId(item.id); setDetailOpen(true); }}>
                       <span className={`candidate-mark ${copy.squareMark ? "square" : ""}`} aria-hidden="true">{row.mark}</span>
