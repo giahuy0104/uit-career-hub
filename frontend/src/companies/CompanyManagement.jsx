@@ -4,12 +4,10 @@ import {
   CheckCircle,
   CircleNotch,
   Copy,
-  DotsThree,
   Eye,
   MagnifyingGlass,
   PencilSimple,
   Plus,
-  SealCheck,
   UserPlus,
   Warning,
   X,
@@ -278,36 +276,4 @@ function CompanyDetailModal({ companyId, close, onChanged }) {
       {activation && <ActivationLink {...activation} />}{error && <p className="form-error" role="alert"><Warning />{error}</p>}
     </>}
   </div></div>;
-}
-
-export function CompanyProfileManagement() {
-  const { authorizedRequest } = useAuth();
-  const [company, setCompany] = useState(null);
-  const [form, setForm] = useState({ name: "", industry: "", companySize: "", description: "", website: "", address: "" });
-  const [editing, setEditing] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const applyCompany = (value) => {
-    setCompany(value);
-    setForm(Object.fromEntries(Object.keys(form).map((key) => [key, value[key] || ""])));
-  };
-  const load = async () => {
-    setLoading(true); setError("");
-    try { applyCompany((await authorizedRequest("/companies/me/profile")).data); }
-    catch (requestError) { setError(apiError(requestError)); }
-    finally { setLoading(false); }
-  };
-  useEffect(() => { void load(); }, [authorizedRequest]);
-  const save = async () => {
-    setBusy(true); setError("");
-    try {
-      const response = await authorizedRequest("/companies/me/profile", { method: "PATCH", body: JSON.stringify({ name: form.name.trim(), industry: nullable(form.industry), companySize: nullable(form.companySize), description: nullable(form.description), website: nullable(form.website), address: nullable(form.address), expectedVersion: company.version }) });
-      applyCompany(response.data); setEditing(false);
-    } catch (requestError) { setError(apiError(requestError)); }
-    finally { setBusy(false); }
-  };
-  if (loading) return <Panel title="Hồ sơ doanh nghiệp"><Loading /></Panel>;
-  if (!company) return <Panel title="Hồ sơ doanh nghiệp"><ErrorBox message={error} retry={load} /></Panel>;
-  return <div className="company-profile-layout"><Panel title="Hồ sơ hiển thị" action={<button className="secondary-button small" disabled={busy || company.partnerStatus !== "ACTIVE"} onClick={() => editing ? save() : setEditing(true)}>{busy ? <CircleNotch className="spin" /> : <PencilSimple />}{editing ? "Lưu thay đổi" : "Chỉnh sửa"}</button>}><div className="company-cover"><div className="company-logo large">{initials(company.name)}</div><div><h2>{company.name}</h2><p><SealCheck weight="fill" />Đối tác UIT đã xác thực · {company.code}</p></div></div><div className="company-profile-fields">{Object.entries({ name: "Tên doanh nghiệp", website: "Website", industry: "Lĩnh vực", companySize: "Quy mô", address: "Địa chỉ" }).map(([field, label]) => <label className={field === "address" ? "full" : ""} key={field}><span>{label}</span><input disabled={!editing} value={form[field]} onChange={(event) => setForm((current) => ({ ...current, [field]: event.target.value }))} /></label>)}<label className="full"><span>Giới thiệu</span><textarea disabled={!editing} value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} /></label></div>{error && <p className="form-error" role="alert"><Warning />{error}</p>}</Panel><div><Panel title="Trạng thái hợp tác"><div className="partnership-state"><CheckCircle size={36} /><Status value={company.partnerStatus} /><p>Hồ sơ phiên bản {company.version}</p><small>Cập nhật lần cuối: {formatDate(company.updatedAt)}</small></div></Panel><Panel title="Tài khoản tuyển dụng"><div className="recruiter-list">{company.recruiters.map((user) => <div key={user.userId}><span>{initials(user.fullName)}</span><div><strong>{user.fullName}</strong><small>{user.email} · {user.title || "Nhà tuyển dụng"}</small></div><Status value={user.status} /></div>)}</div></Panel></div></div>;
 }

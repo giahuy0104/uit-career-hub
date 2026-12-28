@@ -1,0 +1,45 @@
+/* Company "Hồ sơ doanh nghiệp". Cards come from jobs.css, tags from applications.css, fields from form-field.css. */
+.profile-body { padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; border-top: 1px solid var(--line); }
+.profile-body h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.4; }
+.profile-missing { margin: 0; padding: 14px 16px; border: 1px solid #f0d5a8; border-radius: 10px; background: #fffaf1; color: #8a4b00; font-size: 14px; font-weight: 600; line-height: 1.55; }
+.profile-none { color: #8a4b00; font-weight: 500; }
+.profile-name { display: flex; align-items: center; gap: 14px; }
+.profile-name .candidate-mark { width: 56px; height: 56px; font-size: 16px; }
+.profile-name > div { min-width: 0; }
+.profile-name h3 { font-size: 20px; line-height: 1.35; overflow-wrap: anywhere; }
+.profile-name p { margin: 2px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.profile-about p { margin: 6px 0 0; color: #3c4b61; font-size: 15px; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
+.profile-facts { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; }
+.profile-facts.one { grid-template-columns: minmax(0, 1fr); }
+.profile-facts dt { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.profile-facts dd { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
+.profile-facts a { margin: -11px 0; padding: 11px 0; display: inline-flex; align-items: center; gap: 6px; color: var(--navy); font-weight: 600; text-decoration: underline; }
+.profile-facts a svg { flex: none; }
+.profile-note { margin: 0; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; line-height: 1.55; }
+
+.profile-recruiter { padding: 16px 24px; display: flex; align-items: flex-start; gap: 12px; }
+.profile-recruiter > div { flex: 1; min-width: 0; }
+.profile-recruiter :is(strong, small) { display: block; line-height: 1.5; overflow-wrap: anywhere; }
+.profile-recruiter strong { font-size: 15px; }
+.profile-recruiter small { color: var(--muted); font-size: 14px; }
+.profile-recruiter > div > div { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+
+.profile-form { gap: 16px; }
+.profile-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.profile-form footer { margin-top: 4px; padding-top: 20px; display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--line); }
+.company-profile .jobs-card > header > .application-tag { margin: 0; font-size: 13px; line-height: 1.4; }
+.company-profile .secondary-button { padding: 0 16px; border-color: #b9c5d4; }
+.profile-form .primary-button { padding: 0 20px; }
+.profile-form .student-alert .link-button { min-height: 32px; margin-left: 8px; color: inherit; text-decoration: underline; }
+
+@media (min-width: 1161px) {
+  .company-profile .jobs-columns { grid-template-columns: minmax(0, 1fr) 360px; }
+}
+
+@media (max-width: 620px) {
+  .company-profile .jobs-columns { gap: 16px; }
+  .profile-body { padding: 16px; }
+  .profile-recruiter { padding: 16px; }
+  .profile-facts, .profile-pair { grid-template-columns: minmax(0, 1fr); }
+  .profile-form footer button { flex: 1; }
+}
