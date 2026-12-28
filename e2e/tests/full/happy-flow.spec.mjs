@@ -125,35 +125,38 @@ test("@full happy flow ba vai trò đến placement", async ({ page }) => {
     await logout(page);
     await login(page, accounts.admin);
     await openPortalSection(page, "Kết quả tuyển dụng", "Kết quả tuyển dụng");
-    await page.locator(".application-review-list").getByRole("button").filter({ hasText: jobTitle }).click();
+    await page.locator(".jobs-column").getByRole("button").filter({ hasText: jobTitle }).click();
     await page.getByRole("button", { name: "Xác nhận nơi thực tập", exact: true }).click();
-    const dialog = getDialog(page, "Xác nhận nơi thực tập");
+    const dialog = getDialog(page, "Xác nhận nơi thực tập?");
     const placementResponse = waitForApi(page, "POST", "/confirm-placement");
-    await dialog.getByRole("button", { name: "Xác nhận & đóng đơn khác" }).click();
+    await dialog.getByRole("button", { name: "Xác nhận", exact: true }).click();
     expect((await placementResponse).status()).toBe(200);
-    await expect(page.locator(".toast").filter({ hasText: /Đã xác nhận .* nhận việc/ })).toBeVisible();
+    await expect(page.locator(".toast").filter({ hasText: /Đã xác nhận nơi thực tập của .+/ })).toBeVisible();
   });
 
   await test.step("UIT theo dõi kỳ thực tập đến hoàn thành", async () => {
-    await expect(page.getByRole("heading", { name: "Vòng đời thực tập", level: 2 })).toBeVisible();
-    const placementRow = page.locator(".placement-lifecycle-list").getByRole("button").filter({ hasText: jobTitle });
-    await expect(placementRow).toBeVisible();
-    await placementRow.click();
+    const detail = page.locator(".job-detail");
+    const openStage = async (name) => {
+      await page.getByRole("group", { name: "Giai đoạn" }).getByRole("button", { name }).click();
+      await page.locator(".jobs-column").getByRole("button").filter({ hasText: jobTitle }).click();
+    };
+    await openStage(/^Chờ bắt đầu/);
 
     await page.getByRole("button", { name: "Ghi nhận bắt đầu", exact: true }).click();
     let dialog = getDialog(page, "Ghi nhận bắt đầu thực tập");
     const startResponse = waitForApi(page, "POST", "/uit/placements/");
-    await dialog.getByRole("button", { name: "Xác nhận bắt đầu" }).click();
+    await dialog.getByRole("button", { name: "Ghi nhận", exact: true }).click();
     expect((await startResponse).url()).toMatch(/\/start$/);
-    await expect(page.getByTestId("placement-lifecycle-detail")).toContainText("Đang thực tập");
+    await openStage(/^Đang thực tập/);
+    await expect(detail).toContainText("Sinh viên đang thực tập");
 
     await page.getByRole("button", { name: "Ghi nhận hoàn thành", exact: true }).click();
-    dialog = getDialog(page, "Xác nhận hoàn thành thực tập");
+    dialog = getDialog(page, "Ghi nhận hoàn thành");
     const completeResponse = waitForApi(page, "POST", "/uit/placements/");
-    await dialog.getByRole("button", { name: "Xác nhận hoàn thành" }).click();
+    await dialog.getByRole("button", { name: "Ghi nhận", exact: true }).click();
     expect((await completeResponse).url()).toMatch(/\/complete$/);
-    await expect(page.getByTestId("placement-lifecycle-detail")).toContainText("Đã hoàn thành");
-    await expect(page.getByText("Kỳ thực tập đã hoàn tất")).toBeVisible();
+    await openStage("Đã hoàn thành");
+    await expect(detail).toContainText("Còn chờ phiếu đánh giá của doanh nghiệp và sinh viên.");
   });
 
   await test.step("Company gửi đánh giá kỳ thực tập", async () => {
@@ -200,8 +203,8 @@ test("@full happy flow ba vai trò đến placement", async ({ page }) => {
     await logout(page);
     await login(page, accounts.admin);
     await openPortalSection(page, "Kết quả tuyển dụng", "Kết quả tuyển dụng");
-    const placementRow = page.locator(".placement-lifecycle-list").getByRole("button").filter({ hasText: jobTitle });
-    await placementRow.click();
+    await page.getByRole("group", { name: "Giai đoạn" }).getByRole("button", { name: "Đã hoàn thành" }).click();
+    await page.locator(".jobs-column").getByRole("button").filter({ hasText: jobTitle }).click();
     await expect(page.getByTestId("admin-evaluation-company")).toContainText("5/5");
     await expect(page.getByTestId("admin-evaluation-student")).toContainText("4/5");
   });

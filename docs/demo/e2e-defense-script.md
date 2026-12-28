@@ -104,8 +104,8 @@ Kết quả mong đợi trong cùng một transaction:
 
 ### 5:00–5:45 — Theo dõi vòng đời thực tập
 
-1. Ngay trong **Kết quả tuyển dụng**, mở phần **Vòng đời thực tập** và chọn placement vừa tạo.
-2. Chỉ ra ba mốc `HIRED → STARTED → COMPLETED`, version và actor history.
+1. Ngay trong **Kết quả tuyển dụng**, mở mục **Chờ bắt đầu** và chọn sinh viên vừa xác nhận.
+2. Chỉ ra ba mốc `HIRED → STARTED → COMPLETED` qua các mục **Chờ bắt đầu**, **Đang thực tập**, **Đã hoàn thành** và phần **Lịch sử**.
 3. Trong dữ liệu demo chuyên dụng, ghi nhận bắt đầu rồi hoàn thành; giải thích ngày hiệu lực không được ở tương lai,
    không được bỏ bước và retry cùng command không tạo lịch sử trùng.
 
