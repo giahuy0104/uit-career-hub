@@ -19,6 +19,12 @@ export function formatDate(value) {
   return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(value));
 }
 
+/** "01/12 – 07/12/2026"; the first year only shows when it differs. */
+export function formatPeriod(start, end) {
+  const from = formatDate(start);
+  return `${start.slice(0, 4) === end.slice(0, 4) ? from.slice(0, 5) : from} – ${formatDate(end)}`;
+}
+
 export function formatBytes(value) {
   if (value < 1024 * 1024) return `${Math.max(1, Math.round(value / 1024))} KB`;
   return `${(value / 1024 / 1024).toFixed(1)} MB`;

@@ -5,7 +5,7 @@ import { useAuth } from "../auth/AuthContext.jsx";
 import { AiLogFeedback } from "../internships/AiLogFeedback.jsx";
 import { Facts, Field, focusField, History, SaveError, Tag } from "./InternshipParts.jsx";
 import { daysOverdue, logTag, missingFields, requiredLogFields } from "./internship-view.js";
-import { formatDate } from "./labels.js";
+import { formatDate, formatPeriod } from "./labels.js";
 
 const historyLabels = {
   SUBMIT: "Bạn đã nộp nhật ký",
@@ -20,10 +20,6 @@ const fields = [
   { name: "nextPlan", label: "Kế hoạch tuần sau", hint: "Những việc bạn định làm ở tuần tiếp theo.", maxLength: 4000 },
 ];
 /** "01/12 – 07/12/2026", or both years when the week crosses one. */
-function formatPeriod(start, end) {
-  const from = formatDate(start);
-  return `${start.slice(0, 4) === end.slice(0, 4) ? from.slice(0, 5) : from} – ${formatDate(end)}`;
-}
 const toForm = (log) => Object.fromEntries(fields.map(({ name }) => [name, log[name] || ""]));
 
 function WeekDetail({ log, endpoint, draft, onDraft, onView, onReload }) {
