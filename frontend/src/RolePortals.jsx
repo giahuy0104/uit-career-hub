@@ -5,7 +5,6 @@ import { CompaniesScreen } from "./student/CompaniesScreen.jsx";
 import { InternshipScreen } from "./student/InternshipScreen.jsx";
 import { InterviewsScreen } from "./student/InterviewsScreen.jsx";
 import { NotificationsScreen } from "./student/NotificationsScreen.jsx";
-import { AiSettingsPanel } from "./internships/AiAssistant.jsx";
 import { CandidatesScreen } from "./company/CandidatesScreen.jsx";
 import { JobReviewScreen } from "./uit/JobReviewScreen.jsx";
 import { ApplicationReviewScreen } from "./uit/ApplicationReviewScreen.jsx";
@@ -17,6 +16,7 @@ import { JobPostEditor } from "./company/JobPostEditor.jsx";
 import { JobPostsScreen } from "./company/JobPostsScreen.jsx";
 import { PartnerCompaniesScreen } from "./uit/PartnerCompaniesScreen.jsx";
 import { PlacementScreen } from "./uit/PlacementScreen.jsx";
+import { AiSettingsScreen } from "./uit/AiSettingsScreen.jsx";
 import { ReportsScreen } from "./uit/ReportsScreen.jsx";
 import { TaxonomyScreen } from "./uit/TaxonomyScreen.jsx";
 import { taxonomyKinds } from "./uit/taxonomy-view.js";
@@ -64,7 +64,7 @@ export function AdminPortal({ route, navigate, navigationPayload, user, onLogout
     "admin-applications": ["Duyệt hồ sơ sinh viên", "Kiểm tra hồ sơ trước khi chuyển đến doanh nghiệp."],
     "admin-placements": ["Kết quả tuyển dụng", "Xác nhận nơi thực tập và theo dõi đến khi hoàn thành."],
     "admin-internships": ["Quản lý thực tập", "Duyệt kế hoạch và theo dõi nhật ký hằng tuần của sinh viên."],
-    "admin-ai": ["Trợ lý AI", "Bật/tắt trợ lý AI và theo dõi số lượt dùng, độ trễ của các chức năng góp ý và tóm tắt."],
+    "admin-ai": ["Trợ lý AI", "Bật tắt từng chức năng AI và xem mọi người đang dùng ra sao."],
     "admin-notifications": ["Thông báo", "Các yêu cầu mới và thay đổi trạng thái cần bộ phận UIT theo dõi."],
   };
   const activeRoute = titles[route] ? route : "admin-dashboard";
@@ -82,7 +82,7 @@ export function AdminPortal({ route, navigate, navigationPayload, user, onLogout
     {activeRoute === "admin-applications" && <ApplicationReviewScreen navigate={navigate} targetApplicationId={navigationPayload?.notification?.resourceId} />}
     {activeRoute === "admin-placements" && <PlacementScreen navigate={navigate} targetApplicationId={navigationPayload?.notification?.resourceId} />}
     {activeRoute === "admin-internships" && <UitInternshipsScreen navigate={navigate} notification={navigationPayload?.notification} />}
-    {activeRoute === "admin-ai" && <AiSettingsPanel />}
+    {activeRoute === "admin-ai" && <AiSettingsScreen />}
     {activeRoute === "admin-notifications" && <NotificationInbox role="admin" onOpen={(notification, destination) => navigate(destination, { notification })} />}
   </WorkspaceShell>;
 }
