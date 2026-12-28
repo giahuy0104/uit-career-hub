@@ -1,0 +1,27 @@
+/* UIT "Duyệt hồ sơ sinh viên". Layout, rows and detail panel come from the company candidates.css. */
+.application-review .candidate-next > div { flex-basis: 100%; }
+.application-review .application-tag.bad { background: #fdecea; color: #b42318; }
+
+.job-detail .review-assist > p { margin: 10px 0 0; color: #3c4b61; font-size: 14px; line-height: 1.55; }
+.job-detail .review-assist > .review-assist__privacy { color: var(--muted); }
+.job-detail .review-assist > p + .review-assist__privacy { margin-top: 4px; }
+.job-detail .review-assist > .review-assist__note { margin: 0; padding: 12px 14px; display: flex; align-items: center; gap: 10px; border-radius: 10px; background: #edf1f5; }
+.job-detail .review-assist > .review-assist__note.good { background: #e6f4ec; color: #14663f; font-weight: 600; }
+.review-assist__note svg { flex: none; }
+.review-assist__checks { margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; list-style: none; }
+.review-assist__checks li { padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.review-assist__checks li + li { border-top: 1px solid var(--line); }
+.review-assist__checks li > span { flex: 0 0 108px; }
+.job-detail .review-assist__checks p { flex: 1 1 170px; min-width: 0; margin: 0; color: #14233b; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.review-assist .ai-feedback { margin-top: 10px; }
+
+.review-types { min-width: 0; margin: 0; padding: 0; border: 0; }
+.review-types legend { padding: 0; font-size: 14px; font-weight: 600; line-height: 1.5; }
+.review-types label { min-height: 44px; display: flex; align-items: center; gap: 10px; font-size: 15px; cursor: pointer; }
+.review-types input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--navy); }
+.review-field-error { display: block; margin-top: 6px; color: #b42318; font-size: 14px; font-style: normal; line-height: 1.5; }
+.application-review .student-dialog [aria-invalid="true"] { border-color: #b42318; }
+
+@media (max-width: 620px) {
+  .application-review .candidate-facts > div:nth-child(5) { grid-column: 1 / -1; }
+}
