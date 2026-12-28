@@ -21,9 +21,10 @@ function NotificationRow({ notification, withDate, onOpen }) {
   </button></li>;
 }
 
-export function NotificationsScreen({ navigate }) {
+/** The inbox of students and companies; `role` decides where a notification leads. */
+export function NotificationsScreen({ role, navigate }) {
   const { items, meta, page, setPage, unreadOnly, showUnreadOnly, unreadCount, loading, busy, error, load, openNotification, markAllRead } =
-    useNotificationInbox("student", (notification, destination) => navigate(destination, { notification }));
+    useNotificationInbox(role, (notification, destination) => navigate(destination, { notification }));
 
   return <div className="jobs-screen notices">
     <div className="notices__bar">
@@ -41,7 +42,7 @@ export function NotificationsScreen({ navigate }) {
       </section>)
       : loading
         ? <div className="portal-loading" role="status"><CircleNotch className="spin" size={22} />Đang tải thông báo...</div>
-        : !error && <div className="jobs-card empty-state"><strong>{unreadOnly ? "Bạn đã đọc hết thông báo" : "Bạn chưa có thông báo"}</strong><span>Có cập nhật mới từ UIT hoặc doanh nghiệp thì sẽ hiện ở đây.</span>{unreadOnly && <button type="button" className="secondary-button" onClick={() => showUnreadOnly(false)}>Xem tất cả</button>}</div>}
+        : !error && <div className="jobs-card empty-state"><strong>{unreadOnly ? "Bạn đã đọc hết thông báo" : "Bạn chưa có thông báo"}</strong><span>Có cập nhật mới từ UIT hoặc {role === "company" ? "sinh viên" : "doanh nghiệp"} thì sẽ hiện ở đây.</span>{unreadOnly && <button type="button" className="secondary-button" onClick={() => showUnreadOnly(false)}>Xem tất cả</button>}</div>}
     {meta.totalPages > 1 && <nav className="notices__pages" aria-label="Trang thông báo">
       <button type="button" className="secondary-button" disabled={page <= 1 || loading} onClick={() => setPage(page - 1)}>Mới hơn</button>
       <span>Trang {page}/{meta.totalPages}</span>

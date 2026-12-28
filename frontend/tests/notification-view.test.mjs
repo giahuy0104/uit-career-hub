@@ -27,3 +27,12 @@ test("student notifications open the matching screen", () => {
   assert.equal(route({ type: "OFFER_AVAILABLE", resourceType: "APPLICATION", deepLink: "/applications/1" }), "applications");
   assert.equal(route({ type: "STUDENT_DOCUMENT_REJECTED", resourceType: "STUDENT_DOCUMENT", deepLink: "/profile" }), "profile");
 });
+
+test("company notifications open the matching screen with the right icon", () => {
+  const check = (notification, route, icon) => assert.deepEqual([notificationRoute("company", notification), studentIcon(notification)], [route, icon]);
+  check({ type: "APPLICATION_RECEIVED", resourceType: "APPLICATION", deepLink: "/company/candidates/1" }, "company-candidates", "application");
+  check({ type: "JOB_REVISION_REQUIRED", resourceType: "JOB_POST", deepLink: "/company/jobs/1" }, "company-jobs", "attention");
+  check({ type: "JOB_APPROVED", resourceType: "JOB_POST", deepLink: "/company/jobs/1" }, "company-jobs", "job");
+  check({ type: "INTERNSHIP_WEEKLY_LOG_SUBMITTED", resourceType: "INTERNSHIP_WEEKLY_LOG", deepLink: "/company/internships/1" }, "company-internships", "internship");
+  check({ type: "OFFER_ACCEPTED", resourceType: "APPLICATION", deepLink: "/company/candidates/1" }, "company-candidates", "job");
+});

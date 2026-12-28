@@ -1,4 +1,4 @@
-/* Login and student registration, shared by the three roles. */
+/* Login, student registration and company account activation. */
 .auth-screen, .session-loading { --navy: #123e7c; --line: #dfe5ec; --muted: #56657a; color: #14233b; font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif; }
 .auth-screen { min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: #fff; }
 .auth-screen :is(button, input):focus-visible { outline: 3px solid #6d9be0; outline-offset: 2px; }
@@ -21,6 +21,8 @@
 .auth-field > label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; line-height: 1.5; }
 .auth-field input { box-sizing: border-box; width: 100%; height: 48px; padding: 0 14px; border: 1px solid #b9c5d4; border-radius: 8px; background: #fff; color: inherit; font-family: inherit; font-size: 16px; }
 .auth-field small { display: block; margin-top: 6px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.auth-field input[aria-invalid="true"] { border-color: #b42318; }
+.auth-field small.auth-invalid { color: #b42318; font-size: 14px; }
 .auth-password { position: relative; }
 .auth-password input { padding-right: 50px; }
 .auth-password button { position: absolute; top: 2px; right: 2px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--muted); }
@@ -30,6 +32,9 @@
 .auth-submit { min-height: 48px; padding: 0 24px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 10px; background: var(--navy); color: #fff; font-size: 15px; font-weight: 600; }
 .auth-submit:hover { background: #0e3265; }
 .auth-submit:disabled { opacity: .7; cursor: progress; }
+
+.auth-note { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; text-align: center; }
+.auth-done { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: #e6f4ec; color: #14663f; }
 
 .auth-foot { padding-top: 12px; border-top: 1px solid var(--line); text-align: center; }
 .auth-foot p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; color: #3c4b61; font-size: 14px; line-height: 1.6; }
