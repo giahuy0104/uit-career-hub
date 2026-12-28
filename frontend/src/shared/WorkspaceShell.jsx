@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Bell,
-  Info,
   List,
   MagnifyingGlass,
   SignOut,
@@ -111,18 +110,10 @@ export function WorkspaceShell({ role, route, navigate, children, title, descrip
   );
 }
 
-export function MetricCard({ label, value, helper, Icon, tone = "blue" }) {
-  return <article className={`metric-card ${tone}`}><span className="metric-icon"><Icon size={22} weight="duotone" /></span><div><small>{label}</small><strong>{value}</strong><p>{helper}</p></div></article>;
-}
-
 export function Status({ children, tone = "neutral" }) {
   return <span className={`portal-status ${tone}`}>{children}</span>;
 }
 
 export function Panel({ title, action, children, className = "" }) {
   return <section className={`portal-panel ${className}`}><header><h2>{title}</h2>{action}</header>{children}</section>;
-}
-
-export function EmptyHint({ icon: Icon = Info, title, text }) {
-  return <div className="empty-hint"><Icon size={30} /><strong>{title}</strong><p>{text}</p></div>;
 }
