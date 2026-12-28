@@ -18,9 +18,10 @@ import { JobPostEditor } from "./company/JobPostEditor.jsx";
 import { JobPostsScreen } from "./company/JobPostsScreen.jsx";
 import { PartnerCompaniesScreen } from "./uit/PartnerCompaniesScreen.jsx";
 import { PlacementScreen } from "./uit/PlacementScreen.jsx";
+import { TaxonomyScreen } from "./uit/TaxonomyScreen.jsx";
+import { taxonomyKinds } from "./uit/taxonomy-view.js";
 import { UitInternshipsScreen } from "./uit/UitInternshipsScreen.jsx";
 import { UitDashboard } from "./uit/UitDashboard.jsx";
-import { AdminTaxonomyManagement } from "./taxonomy/TaxonomyManagement.jsx";
 import { ProfileScreen } from "./student/ProfileScreen.jsx";
 import { Dialog, DialogActions } from "./student/Dialog.jsx";
 import { LiveStudentDashboard } from "./dashboard/LiveDashboards.jsx";
@@ -50,11 +51,12 @@ export function StudentExtraScreen({ route, navigate, navigationPayload, user, o
 }
 
 export function AdminPortal({ route, navigate, navigationPayload, user, onLogout }) {
-  const [creatingCompany, setCreatingCompany] = useState(false);
+  const [creating, setCreating] = useState(false); // the form behind the page header's button
+  const [taxonomyKind, setTaxonomyKind] = useState("categories");
   const titles = {
     "admin-dashboard": ["Tổng quan vận hành", ""],
     "admin-companies": ["Doanh nghiệp đối tác", "Quản lý hồ sơ đối tác và tài khoản tuyển dụng."],
-    "admin-taxonomy": ["Danh mục ngành nghề & kỹ năng", "Chuẩn hóa dữ liệu dùng cho tin tuyển dụng và giữ nguyên liên kết với dữ liệu lịch sử."],
+    "admin-taxonomy": ["Danh mục & kỹ năng", "Nhóm ngành và kỹ năng dùng chung cho tin tuyển dụng và hồ sơ sinh viên."],
     "admin-reports": ["Báo cáo tuyển dụng", "Lọc, đối chiếu và xuất dữ liệu hồ sơ theo khoa, ngành, doanh nghiệp và kỳ tuyển dụng."],
     "admin-jobs": ["Duyệt tin tuyển dụng", "Kiểm tra nội dung trước khi sinh viên nhìn thấy tin."],
     "admin-documents": ["Xác minh tài liệu", "Sinh viên chỉ nộp đơn được bằng tài liệu đã xác minh."],
@@ -66,11 +68,13 @@ export function AdminPortal({ route, navigate, navigationPayload, user, onLogout
   };
   const activeRoute = titles[route] ? route : "admin-dashboard";
   const [title, description] = titles[activeRoute];
-  const action = activeRoute === "admin-companies" ? <button type="button" className="primary-button" onClick={() => setCreatingCompany(true)}><Plus size={18} />Thêm doanh nghiệp</button> : null;
+  const adds = { "admin-companies": "doanh nghiệp", "admin-taxonomy": taxonomyKinds[taxonomyKind].noun }[activeRoute];
+  const action = adds ? <button type="button" className="primary-button" onClick={() => setCreating(true)}><Plus size={18} />Thêm {adds}</button> : null;
+  const form = { creating, onCreate: () => setCreating(true), onCreateClosed: () => setCreating(false) };
   return <WorkspaceShell role="admin" route={activeRoute} navigate={navigate} title={title} description={description} actions={action} user={user} onLogout={onLogout}>
     {activeRoute === "admin-dashboard" && <UitDashboard navigate={navigate} />}
-    {activeRoute === "admin-companies" && <PartnerCompaniesScreen creating={creatingCompany} onCreate={() => setCreatingCompany(true)} onCreateClosed={() => setCreatingCompany(false)} />}
-    {activeRoute === "admin-taxonomy" && <AdminTaxonomyManagement />}
+    {activeRoute === "admin-companies" && <PartnerCompaniesScreen {...form} />}
+    {activeRoute === "admin-taxonomy" && <TaxonomyScreen kind={taxonomyKind} onKind={setTaxonomyKind} {...form} />}
     {activeRoute === "admin-reports" && <AdminReports />}
     {activeRoute === "admin-jobs" && <JobReviewScreen navigate={navigate} targetJobId={navigationPayload?.notification?.resourceId} />}
     {activeRoute === "admin-documents" && <DocumentReviewScreen navigate={navigate} targetDocumentId={navigationPayload?.notification?.resourceId} />}
