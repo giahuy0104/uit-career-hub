@@ -1,37 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { CheckCircle } from "@phosphor-icons/react";
 
 import { useAuth } from "../auth/AuthContext.jsx";
 import { formatInterviewTime as formatDateTime } from "../company/candidate-view.js";
 import { FormField } from "../company/FormField.jsx";
 import { Dialog, DialogActions, DialogError } from "../student/Dialog.jsx";
+import { FormDialog, StaleActions, post, useSend } from "./FormDialog.jsx";
 import { companyErrors, companyForm, companyPayload, emptyRecruiter, recruiterErrors, recruiterPayload, takenField } from "./partner-company-view.js";
 
 const endpoint = "/uit/companies";
-const post = (body) => ({ method: "POST", body: body && JSON.stringify(body) });
-
-/** Sends one change. Someone else's change or a changed state can only be fixed with fresh data, so that offers a reload. */
-function useSend(onDone) {
-  const { authorizedRequest } = useAuth();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
-  const send = async (path, options) => {
-    setBusy(true);
-    setError(null);
-    try {
-      onDone((await authorizedRequest(path, options)).data);
-    } catch (requestError) {
-      setError(requestError);
-      setBusy(false);
-    }
-  };
-  const taken = takenField(error?.code);
-  return { busy, send, error, taken, stale: error?.status === 409 && !taken };
-}
-
-function StaleActions({ onReload }) {
-  return <DialogActions cancel="Đóng" confirm="Tải lại" onCancel={onReload} onConfirm={onReload} />;
-}
 
 const labels = {
   name: ["Tên hiển thị", 180],
@@ -55,39 +32,6 @@ function Field({ name, form, errors, hint, type = "text", busy, onChange }) {
   </FormField>;
 }
 
-/** A dialog with fields: checks them on submit, and asks before throwing typed text away. */
-function FormDialog({ title, initial, check, confirm, sending, onClose, onReload, onSubmit, children }) {
-  const { busy, error, taken, stale } = sending;
-  const [form, setForm] = useState(initial);
-  const [checked, setChecked] = useState(false);
-  const [leaving, setLeaving] = useState(false);
-  const [edited, setEdited] = useState(false); // since the last answer: its "already used" note no longer applies
-  const body = useRef(null);
-  const errors = checked ? check(form) : {};
-  if (taken && !edited) errors[taken] = error.message;
-  const focusFirst = () => requestAnimationFrame(() => body.current?.querySelector('[aria-invalid="true"]')?.focus());
-  useEffect(() => { if (taken) focusFirst(); }, [error]);
-
-  const change = (name, value) => { setForm((current) => ({ ...current, [name]: value })); setEdited(true); setLeaving(false); };
-  const close = () => JSON.stringify(form) === JSON.stringify(initial) ? onClose() : setLeaving(true);
-  const submit = () => {
-    setChecked(true);
-    if (Object.keys(check(form)).length) return focusFirst();
-    setEdited(false);
-    onSubmit(form);
-  };
-  return <Dialog title={title} busy={busy} onClose={stale ? onReload : close}>
-    <form className="partner-form" ref={body} noValidate onSubmit={(event) => { event.preventDefault(); if (!busy) submit(); }}>
-      {children({ form, errors, busy, onChange: change })}
-      <button type="submit" hidden disabled={busy} />
-    </form>
-    <DialogError>{!taken && error?.message}</DialogError>
-    {stale ? <StaleActions onReload={onReload} />
-      : leaving ? <><p role="alert">Bỏ những gì bạn vừa nhập?</p><DialogActions cancel="Viết tiếp" confirm="Bỏ nội dung" danger onCancel={() => setLeaving(false)} onConfirm={onClose} /></>
-        : <DialogActions busy={busy} cancel="Hủy" confirm={confirm} onCancel={close} onConfirm={submit} />}
-  </Dialog>;
-}
-
 function CompanyFields({ field }) {
   return <>
     <Field name="name" {...field} /><Field name="code" {...field} hint="Chữ in hoa, số, gạch ngang." />
@@ -99,9 +43,9 @@ function CompanyFields({ field }) {
 
 const newCompany = { ...companyForm(), ...emptyRecruiter };
 export function CreateCompanyDialog({ onClose, onReload, onDone }) {
-  const sending = useSend(onDone);
+  const sending = useSend(onDone, takenField);
   const create = ({ fullName, title, email, ...company }) => sending.send(endpoint, post({ ...companyPayload(company), primaryRecruiter: recruiterPayload({ fullName, title, email }) }));
-  return <FormDialog title="Thêm doanh nghiệp" initial={newCompany} check={(form) => ({ ...companyErrors(form), ...recruiterErrors(form) })} confirm="Tạo doanh nghiệp" sending={sending} onClose={onClose} onReload={onReload} onSubmit={create}>
+  return <FormDialog className="partner-form" title="Thêm doanh nghiệp" initial={newCompany} check={(form) => ({ ...companyErrors(form), ...recruiterErrors(form) })} confirm="Tạo doanh nghiệp" sending={sending} onClose={onClose} onReload={onReload} onSubmit={create}>
     {(field) => <>
       <div className="wide"><h3>Hồ sơ doanh nghiệp</h3><p>Doanh nghiệp tự bổ sung các mục còn lại sau khi đăng nhập.</p></div>
       <CompanyFields field={field} />
@@ -113,9 +57,9 @@ export function CreateCompanyDialog({ onClose, onReload, onDone }) {
 }
 
 export function EditCompanyDialog({ company, onClose, onReload, onDone }) {
-  const sending = useSend((data) => onDone(data, "Đã lưu thông tin doanh nghiệp."));
+  const sending = useSend((data) => onDone(data, "Đã lưu thông tin doanh nghiệp."), takenField);
   const [initial] = useState(() => companyForm(company));
-  return <FormDialog title="Sửa thông tin" initial={initial} check={companyErrors} confirm="Lưu thay đổi" sending={sending} onClose={onClose} onReload={onReload}
+  return <FormDialog className="partner-form" title="Sửa thông tin" initial={initial} check={companyErrors} confirm="Lưu thay đổi" sending={sending} onClose={onClose} onReload={onReload}
     onSubmit={(form) => sending.send(`${endpoint}/${company.id}`, { method: "PATCH", body: JSON.stringify({ ...companyPayload(form), expectedVersion: company.version }) })}>
     {(field) => <>
       <CompanyFields field={field} />
@@ -125,8 +69,8 @@ export function EditCompanyDialog({ company, onClose, onReload, onDone }) {
 }
 
 export function AddRecruiterDialog({ company, onClose, onReload, onDone }) {
-  const sending = useSend(({ company: next, activation, userId }) => onDone(next, "", { activation, person: next.recruiters.find((user) => user.userId === userId)?.fullName, title: "Đã tạo tài khoản" }));
-  return <FormDialog title="Thêm tài khoản" initial={emptyRecruiter} check={recruiterErrors} confirm="Tạo tài khoản" sending={sending} onClose={onClose} onReload={onReload}
+  const sending = useSend(({ company: next, activation, userId }) => onDone(next, "", { activation, person: next.recruiters.find((user) => user.userId === userId)?.fullName, title: "Đã tạo tài khoản" }), takenField);
+  return <FormDialog className="partner-form" title="Thêm tài khoản" initial={emptyRecruiter} check={recruiterErrors} confirm="Tạo tài khoản" sending={sending} onClose={onClose} onReload={onReload}
     onSubmit={(form) => sending.send(`${endpoint}/${company.id}/recruiters`, post(recruiterPayload(form)))}>
     {(field) => <>
       <p className="wide">Tài khoản tuyển dụng mới của <strong>{company.name}</strong>. Bạn sẽ nhận link kích hoạt để gửi cho người này.</p>

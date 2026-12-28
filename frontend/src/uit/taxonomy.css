@@ -1,0 +1,33 @@
+/* UIT "Danh mục & kỹ năng". Tabs, search and cards come from the student styles. */
+.taxonomy .secondary-button.danger { border-color: #b9c5d4; background: #fff; color: #b42318; }
+.taxonomy-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.taxonomy-columns { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 24px; }
+.taxonomy-columns.skills { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+.taxonomy-list { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.taxonomy-list li { padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.taxonomy-list li > div:first-child { flex: 1 1 260px; min-width: 0; }
+.taxonomy-list li > div:last-child { display: flex; flex-wrap: wrap; gap: 10px; }
+.taxonomy-list li :is(strong, span, small) { display: block; line-height: 1.5; overflow-wrap: anywhere; }
+.taxonomy-list li strong { font-size: 15px; font-weight: 600; }
+.taxonomy-list li span { color: #3c4b61; font-size: 14px; }
+.taxonomy-list li small { color: var(--muted); font-size: 13px; }
+
+.taxonomy-duplicates { padding: 20px; }
+.taxonomy-duplicates > p { margin: 4px 0 14px; color: #3c4b61; font-size: 14px; line-height: 1.55; }
+.jobs-card.taxonomy-duplicates > ul > li { padding: 16px 0; }
+.taxonomy-duplicates > ul { border-bottom: 1px solid var(--line); }
+.taxonomy-duplicates > ul + * { margin-top: 16px; }
+.taxonomy-duplicates li p { margin: 8px 0 12px; font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
+.taxonomy-duplicates li p strong { font-weight: 600; }
+.taxonomy-duplicates li p span { color: var(--muted); }
+.taxonomy-duplicates .secondary-button { max-width: 100%; height: auto; min-height: 44px; padding-block: 10px; gap: 8px; white-space: normal; overflow-wrap: anywhere; }
+
+@media (max-width: 1160px) {
+  .taxonomy-columns.skills { grid-template-columns: minmax(0, 1fr); }
+  .taxonomy-duplicates { order: -1; } /* below a long list nobody would find it */
+}
+
+@media (max-width: 620px) {
+  .taxonomy-list li { padding: 16px; }
+  .taxonomy-duplicates { padding: 16px; }
+}

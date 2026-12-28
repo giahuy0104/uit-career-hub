@@ -1,0 +1,4 @@
+/* Dialogs with fields on the UIT screens (FormDialog.jsx). */
+.uit-form { display: grid; gap: 16px; }
+.jobs-screen .student-dialog .post-field small { color: #b42318; font-size: 14px; }
+.jobs-screen .student-dialog .post-field p { margin-top: 6px; color: var(--muted); font-size: 13px; }

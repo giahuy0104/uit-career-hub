@@ -4,57 +4,56 @@ import { getDialog, openPortalSection, waitForApi } from "../../support/ui.mjs";
 
 test("@full UIT quản trị vòng đời nhóm ngành và tạo kỹ năng thật", async ({ page }) => {
   const suffix = Date.now().toString().slice(-8);
-  const categoryCode = `AI_ENGINEERING_${suffix}`;
+  const categoryCode = `KY_THUAT_AI_${suffix}`;
   const categoryName = `Kỹ thuật AI ${suffix}`;
   const renamedCategory = `Kỹ thuật AI ứng dụng ${suffix}`;
-  const skillSlug = `prompt-engineering-${suffix}`;
   const skillName = `Prompt Engineering ${suffix}`;
 
   await login(page, accounts.admin);
-  await openPortalSection(page, "Danh mục & kỹ năng", "Danh mục ngành nghề & kỹ năng");
-  await expect(page.getByTestId("taxonomy-categories-table")).toBeVisible();
+  await openPortalSection(page, "Danh mục & kỹ năng", "Danh mục & kỹ năng");
+  const active = page.getByRole("region", { name: "Đang dùng" });
+  const inactive = page.getByRole("region", { name: "Ngừng dùng" });
+  await expect(active).toBeVisible();
 
-  await page.getByRole("button", { name: "Thêm mới" }).click();
+  await page.getByRole("button", { name: "Thêm nhóm ngành" }).click();
   const createCategory = getDialog(page, "Thêm nhóm ngành");
-  await createCategory.getByLabel(/^Mã nhóm ngành/).fill(categoryCode);
-  await createCategory.getByLabel(/^Tên hiển thị/).fill(categoryName);
+  await createCategory.getByLabel("Tên hiển thị").fill(categoryName);
+  await expect(createCategory.getByLabel("Mã nhóm ngành")).toHaveValue(categoryCode);
   const createCategoryResponse = waitForApi(page, "POST", "/uit/taxonomy/categories");
-  await createCategory.getByRole("button", { name: "Tạo mới" }).click();
+  await createCategory.getByRole("button", { name: "Thêm nhóm ngành" }).click();
   expect((await createCategoryResponse).status()).toBe(201);
-  const categoryRow = page.locator(".taxonomy-row").filter({ hasText: categoryCode });
-  await expect(categoryRow).toContainText(categoryName);
-  await expect(categoryRow).toContainText("Đang hoạt động");
+  await expect(active.getByRole("listitem").filter({ hasText: categoryCode })).toContainText(categoryName);
 
-  await categoryRow.getByRole("button", { name: `Đổi tên ${categoryName}` }).click();
+  await page.getByRole("button", { name: `Đổi tên ${categoryName}` }).click();
   const editCategory = getDialog(page, "Đổi tên nhóm ngành");
-  await editCategory.getByLabel(/^Tên hiển thị/).fill(renamedCategory);
-  const updateCategoryResponse = waitForApi(page, "PATCH", `/uit/taxonomy/categories/`);
-  await editCategory.getByRole("button", { name: "Lưu thay đổi" }).click();
+  await editCategory.getByLabel("Tên hiển thị").fill(renamedCategory);
+  const updateCategoryResponse = waitForApi(page, "PATCH", "/uit/taxonomy/categories/");
+  await editCategory.getByRole("button", { name: "Lưu tên mới" }).click();
   expect((await updateCategoryResponse).status()).toBe(200);
-  await expect(categoryRow).toContainText(renamedCategory);
+  await expect(active.getByRole("listitem").filter({ hasText: categoryCode })).toContainText(renamedCategory);
 
-  await categoryRow.getByRole("button", { name: `Ngừng hoạt động ${renamedCategory}` }).click();
-  const archiveCategory = getDialog(page, `Ngừng hoạt động “${renamedCategory}”?`);
+  await page.getByRole("button", { name: `Ngừng dùng ${renamedCategory}` }).click();
+  const archiveCategory = getDialog(page, `Ngừng dùng ${renamedCategory}?`);
+  await archiveCategory.getByLabel("Lý do").fill("Không còn phù hợp với danh mục.");
   const archiveCategoryResponse = waitForApi(page, "POST", "/archive");
-  await archiveCategory.getByRole("button", { name: "Ngừng hoạt động" }).click();
+  await archiveCategory.getByRole("button", { name: "Ngừng dùng" }).click();
   expect((await archiveCategoryResponse).status()).toBe(200);
-  await expect(categoryRow).toContainText("Ngừng hoạt động");
+  await expect(inactive).toContainText(categoryCode);
 
-  await categoryRow.getByRole("button", { name: `Kích hoạt lại ${renamedCategory}` }).click();
-  const reactivateCategory = getDialog(page, `Kích hoạt lại “${renamedCategory}”?`);
+  await page.getByRole("button", { name: `Dùng lại ${renamedCategory}` }).click();
+  const reactivateCategory = getDialog(page, `Dùng lại ${renamedCategory}?`);
+  await reactivateCategory.getByLabel("Lý do").fill("Cần dùng cho kỳ mới.");
   const reactivateCategoryResponse = waitForApi(page, "POST", "/reactivate");
-  await reactivateCategory.getByRole("button", { name: "Kích hoạt lại" }).click();
+  await reactivateCategory.getByRole("button", { name: "Dùng lại" }).click();
   expect((await reactivateCategoryResponse).status()).toBe(200);
-  await expect(categoryRow).toContainText("Đang hoạt động");
+  await expect(active).toContainText(categoryCode);
 
-  await page.getByRole("tab", { name: "Kỹ năng" }).click();
-  await expect(page.getByTestId("taxonomy-skills-table")).toBeVisible();
-  await page.getByRole("button", { name: "Thêm mới" }).click();
+  await page.getByRole("tab", { name: /^Kỹ năng/ }).click();
+  await page.getByRole("button", { name: "Thêm kỹ năng" }).click();
   const createSkill = getDialog(page, "Thêm kỹ năng");
-  await createSkill.getByLabel(/^Slug kỹ năng/).fill(skillSlug);
-  await createSkill.getByLabel(/^Tên hiển thị/).fill(skillName);
+  await createSkill.getByLabel("Tên hiển thị").fill(skillName);
   const createSkillResponse = waitForApi(page, "POST", "/uit/taxonomy/skills");
-  await createSkill.getByRole("button", { name: "Tạo mới" }).click();
+  await createSkill.getByRole("button", { name: "Thêm kỹ năng" }).click();
   expect((await createSkillResponse).status()).toBe(201);
-  await expect(page.locator(".taxonomy-row").filter({ hasText: skillSlug })).toContainText(skillName);
+  await expect(active.getByRole("listitem").filter({ hasText: `prompt-engineering-${suffix}` })).toContainText(skillName);
 });
