@@ -2,10 +2,14 @@ import { accounts, login, logout } from "../../support/auth.mjs";
 import { expect, test } from "../../support/test.mjs";
 import { getDialog, openPortalSection, openStudentInternships, waitForApi } from "../../support/ui.mjs";
 
+/** The screen may open the week on its own, so click only when it is closed. */
 async function openWeek(page, weekNumber) {
-  const week = page.locator(".weekly-log-list button").filter({ hasText: `Tuần ${weekNumber}` });
-  await expect(week).toBeVisible();
-  await week.click();
+  await page.getByRole("tab", { name: "Nhật ký tuần" }).click();
+  const week = page.locator(".internship-weeks-list > ul > li").filter({ has: page.locator("h4", { hasText: `Tuần ${weekNumber}` }) });
+  const toggle = week.locator("h4 button");
+  await expect(toggle).toBeVisible();
+  if (await toggle.getAttribute("aria-expanded") !== "true") await toggle.click();
+  return week;
 }
 
 async function openStudentWeek(page, weekNumber) {
@@ -14,13 +18,14 @@ async function openStudentWeek(page, weekNumber) {
 }
 
 test("@full nhật ký thực tập tuần qua đủ ba vai trò", async ({ page }) => {
-  await test.step("UIT thấy hàng đợi quá hạn và số liệu toàn trường", async () => {
+  await test.step("UIT thấy nhật ký quá hạn", async () => {
     await login(page, accounts.admin);
     await openPortalSection(page, "Quản lý thực tập", "Quản lý thực tập");
-    await expect(page.locator(".weekly-global-summary")).toContainText("1 nhật ký quá hạn cần theo dõi");
-    await openWeek(page, 2);
-    await expect(page.locator(".weekly-log-detail")).toContainText("Quá hạn");
-    await expect(page.locator(".weekly-log-detail")).not.toContainText("Xác nhận nhật ký");
+    const watch = page.getByRole("region", { name: "Cần theo dõi" });
+    await expect(watch).toContainText("1 nhật ký quá hạn");
+    const week = await openWeek(page, 2);
+    await expect(week).toContainText("Quá hạn");
+    await expect(week.getByRole("button", { name: "Xác nhận nhật ký" })).toHaveCount(0);
   });
 
   await test.step("Sinh viên cập nhật và nộp nhật ký quá hạn", async () => {
@@ -90,9 +95,9 @@ test("@full nhật ký thực tập tuần qua đủ ba vai trò", async ({ page
     await logout(page);
     await login(page, accounts.admin);
     await openPortalSection(page, "Quản lý thực tập", "Quản lý thực tập");
-    await openWeek(page, 2);
-    await expect(page.locator(".weekly-log-detail")).toContainText("Đã xác nhận");
-    await expect(page.locator(".weekly-log-history li")).toHaveCount(4);
-    await expect(page.locator(".weekly-global-summary")).toContainText("0 nhật ký quá hạn cần theo dõi");
+    const week = await openWeek(page, 2);
+    await expect(week).toContainText("Đã xác nhận");
+    await expect(week.locator(".application-history li")).toHaveCount(4);
+    await expect(page.locator(".jobs-column")).not.toContainText("quá hạn");
   });
 });

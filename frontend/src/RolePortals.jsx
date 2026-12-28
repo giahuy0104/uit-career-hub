@@ -5,7 +5,6 @@ import {
   CompanyCreatePartnerModal,
 } from "./companies/CompanyManagement.jsx";
 import { NotificationInbox } from "./notifications/NotificationInbox.jsx";
-import { InternshipPlanWorkspace } from "./internships/InternshipPlanWorkspace.jsx";
 import { CompaniesScreen } from "./student/CompaniesScreen.jsx";
 import { InternshipScreen } from "./student/InternshipScreen.jsx";
 import { InterviewsScreen } from "./student/InterviewsScreen.jsx";
@@ -22,6 +21,7 @@ import { CompanyProfileScreen } from "./company/CompanyProfileScreen.jsx";
 import { JobPostEditor } from "./company/JobPostEditor.jsx";
 import { JobPostsScreen } from "./company/JobPostsScreen.jsx";
 import { PlacementScreen } from "./uit/PlacementScreen.jsx";
+import { UitInternshipsScreen } from "./uit/UitInternshipsScreen.jsx";
 import { UitDashboard } from "./uit/UitDashboard.jsx";
 import { AdminTaxonomyManagement } from "./taxonomy/TaxonomyManagement.jsx";
 import { ProfileScreen } from "./student/ProfileScreen.jsx";
@@ -64,7 +64,7 @@ export function AdminPortal({ route, navigate, navigationPayload, user, onLogout
     "admin-documents": ["Xác minh tài liệu", "Sinh viên chỉ nộp đơn được bằng tài liệu đã xác minh."],
     "admin-applications": ["Duyệt hồ sơ sinh viên", "Kiểm tra hồ sơ trước khi chuyển đến doanh nghiệp."],
     "admin-placements": ["Kết quả tuyển dụng", "Xác nhận nơi thực tập và theo dõi đến khi hoàn thành."],
-    "admin-internships": ["Quản lý thực tập", "Phê duyệt kế hoạch, theo dõi nhật ký hằng tuần và phát hiện trường hợp quá hạn."],
+    "admin-internships": ["Quản lý thực tập", "Duyệt kế hoạch và theo dõi nhật ký hằng tuần của sinh viên."],
     "admin-ai": ["Trợ lý AI", "Bật/tắt trợ lý AI và theo dõi số lượt dùng, độ trễ của các chức năng góp ý và tóm tắt."],
     "admin-notifications": ["Thông báo", "Các yêu cầu mới và thay đổi trạng thái cần bộ phận UIT theo dõi."],
   };
@@ -80,7 +80,7 @@ export function AdminPortal({ route, navigate, navigationPayload, user, onLogout
     {activeRoute === "admin-documents" && <DocumentReviewScreen navigate={navigate} targetDocumentId={navigationPayload?.notification?.resourceId} />}
     {activeRoute === "admin-applications" && <ApplicationReviewScreen navigate={navigate} targetApplicationId={navigationPayload?.notification?.resourceId} />}
     {activeRoute === "admin-placements" && <PlacementScreen navigate={navigate} targetApplicationId={navigationPayload?.notification?.resourceId} />}
-    {activeRoute === "admin-internships" && <InternshipPlanWorkspace role="admin" targetPlacementId={navigationPayload?.notification?.payload?.placementId} />}
+    {activeRoute === "admin-internships" && <UitInternshipsScreen navigate={navigate} notification={navigationPayload?.notification} />}
     {activeRoute === "admin-ai" && <AiSettingsPanel />}
     {activeRoute === "admin-notifications" && <NotificationInbox role="admin" onOpen={(notification, destination) => navigate(destination, { notification })} />}
     {modal === "company" && <CompanyCreatePartnerModal close={() => setModal(null)} onComplete={() => setCompaniesVersion(value => value + 1)} />}

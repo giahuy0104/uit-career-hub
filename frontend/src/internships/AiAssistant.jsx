@@ -166,7 +166,7 @@ export function AiWeeklyLogSummary({ role, placementId, logsKey, onSelectWeek })
 
   return <div className="ai-assist">
     <div className="ai-assist-bar">
-      <span><Sparkle weight="duotone" />Tóm tắt nội dung lần nộp gần nhất của các tuần và đánh dấu tuần cần xem kỹ. Phần sinh viên đang sửa nhưng chưa nộp lại không được tính. AI không duyệt thay bạn.</span>
+      <span><Sparkle weight="duotone" />{role === "admin" ? "AI tóm tắt các tuần và đánh dấu tuần nên xem kỹ." : "Tóm tắt nội dung lần nộp gần nhất của các tuần và đánh dấu tuần cần xem kỹ. Phần sinh viên đang sửa nhưng chưa nộp lại không được tính. AI không duyệt thay bạn."}</span>
       <button type="button" className="secondary-button small ai-trigger" disabled={busy}
         onClick={() => void run(`${roleBase[role]}/${placementId}/weekly-logs/ai-summary`)}>
         {busy ? <><CircleNotch className="spin" />AI đang đọc...</> : <><Lightning />Tóm tắt bằng AI</>}

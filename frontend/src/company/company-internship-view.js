@@ -32,9 +32,9 @@ export function groupInternships(items) {
   ].map((group) => ({ ...group, items: items.filter((item) => stageOf(item) === group.key) })).filter((group) => group.items.length);
 }
 
-export function filterInternships(items, query) {
+export function filterInternships(items, query, companyId = "") {
   const keyword = query.trim().toLocaleLowerCase("vi-VN");
-  return items.filter(({ placement: { student, job } }) => [student.fullName, student.studentCode, job.title].some((text) => text?.toLocaleLowerCase("vi-VN").includes(keyword)));
+  return items.filter(({ placement: { student, job } }) => (!companyId || job.company.id === companyId) && [student.fullName, student.studentCode, job.title].some((text) => text?.toLocaleLowerCase("vi-VN").includes(keyword)));
 }
 
 /** Tags of a student in the list: the open tasks, or one line about where the internship stands. */
