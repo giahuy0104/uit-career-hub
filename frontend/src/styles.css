@@ -179,7 +179,7 @@ button { cursor: pointer; }
 .mini-timeline { padding: 21px; display: grid; gap: 0; }.mini-timeline > div { min-height: 72px; display: flex; gap: 12px; position: relative; }.mini-timeline > div::before { content:""; position:absolute; left:15px; top:32px; bottom:0; width:2px; background:#d5dce6; }.mini-timeline > div:last-child::before { display:none; }.mini-timeline > div > span { width: 32px; height: 32px; flex: 0 0 auto; display: grid; place-items: center; border: 2px solid #c9d2dd; border-radius: 50%; background: white; font-size: 10px; font-weight: 800; z-index:1; }.mini-timeline .done > span { color:white; background:var(--green); border-color:var(--green); }.mini-timeline .current > span { color:var(--blue); border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-50); }.mini-timeline strong,.mini-timeline small { display:block; }.mini-timeline strong { margin-top:2px; font-size:10px; }.mini-timeline small { margin-top:5px; color:var(--muted); font-size:9px; }
 
 .simple-table { overflow-x: auto; }.simple-table > div,.simple-table > button { width:100%; display:grid; align-items:center; gap:12px; min-height:57px; padding:0 16px; border:0; border-top:1px solid var(--line); background:white; text-align:left; font-size:9px; }.simple-table > button:hover { background:#f8fbff; }.simple-table .table-head { min-height:42px; border-top:0; color:#536276; background:#f7f9fb; font-weight:750; }
-.opportunities > div,.opportunities > button { grid-template-columns:1.5fr 1fr .6fr .7fr auto; }.admin-company-table > div,.admin-company-table > button { grid-template-columns:1.55fr 1.1fr .7fr .6fr .9fr .8fr auto; }.placement-table > div,.placement-table > button { grid-template-columns:1.1fr 1.55fr .9fr .8fr .8fr auto; }.scheduler-history > div { grid-template-columns:1.4fr .8fr .6fr .7fr; }.report-table > div { grid-template-columns:1.35fr repeat(5,.75fr); }.account-table > div,.account-table > button { grid-template-columns:1.2fr 1fr 1fr .9fr .7fr auto; }
+.opportunities > div,.opportunities > button { grid-template-columns:1.5fr 1fr .6fr .7fr auto; }.placement-table > div,.placement-table > button { grid-template-columns:1.1fr 1.55fr .9fr .8fr .8fr auto; }.scheduler-history > div { grid-template-columns:1.4fr .8fr .6fr .7fr; }.report-table > div { grid-template-columns:1.35fr repeat(5,.75fr); }.account-table > div,.account-table > button { grid-template-columns:1.2fr 1fr 1fr .9fr .7fr auto; }
 .table-footer { min-height:55px; padding:0 16px; display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--line); color:var(--muted); font-size:9px; }.table-footer div { display:flex; gap:4px; }.table-footer button { min-width:30px; height:28px; border:1px solid var(--line); border-radius:5px; background:white; font-size:9px; }.table-footer button.active { color:white; background:var(--blue); }.table-footer button:disabled { opacity:.45; }
 
 .portal-toolbar { min-height:53px; margin-bottom:14px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }.portal-toolbar.inside { margin:0; padding:10px 16px; border-bottom:1px solid var(--line); }.portal-search { min-width:260px; height:42px; flex:1; max-width:480px; padding:0 13px; display:flex; align-items:center; gap:8px; border:1px solid var(--line-strong); border-radius:7px; color:var(--muted); background:white; }.portal-search input { width:100%; border:0; outline:0; background:transparent; font-size:10px; }
@@ -188,8 +188,6 @@ button { cursor: pointer; }
 .large-avatar { width:76px; height:76px; margin:0 auto 13px; display:grid; place-items:center; border-radius:50%; color:var(--navy); background:#dcecff; font-size:21px; font-weight:850; }.large-avatar.small { width:58px; height:58px; margin:0; font-size:15px; }
 
 .notification-list { display:grid; }.notification-list > button { min-height:86px; padding:14px 17px; display:flex; align-items:center; gap:12px; border:0; border-bottom:1px solid var(--line); background:#f8fbff; text-align:left; }.notification-list > button:last-child { border-bottom:0; }.notification-list > button.read { background:white; }.notification-list > button:hover { background:#f3f8ff; }.notice-symbol { width:42px; height:42px; flex:0 0 auto; display:grid; place-items:center; border-radius:50%; color:var(--blue); background:var(--blue-50); }.notice-symbol.success { color:var(--green); background:var(--green-bg); }.notice-symbol.warning,.notice-symbol.urgent { color:var(--amber); background:var(--amber-bg); }.notification-list button > div { flex:1; }.notification-list strong,.notification-list p,.notification-list small { display:block; }.notification-list strong { font-size:10px; }.notification-list p { margin:5px 0; color:#536276; font-size:9px; }.notification-list small { color:var(--muted); font-size:8px; }.notification-list button > i { width:7px; height:7px; border-radius:50%; background:var(--blue); }
-
-.mini-company-mark { width:31px; height:31px; margin-right:8px; display:inline-grid; place-items:center; border:1px solid var(--line); border-radius:5px; color:var(--blue); background:white; font-size:8px; }
 
 .portal-modal .modal-form { display:grid; gap:12px; margin-top:20px; }.portal-modal .modal-form.two-cols { grid-template-columns:repeat(2,1fr); }.portal-modal .modal-form .full { grid-column:1/-1; }.portal-modal .modal-form label > span { display:block; margin-bottom:6px; font-size:9px; font-weight:700; }.portal-modal .modal-form input,.portal-modal .modal-form select,.portal-modal .modal-form textarea { width:100%; min-height:41px; padding:0 11px; border:1px solid var(--line-strong); border-radius:6px; background:white; }.portal-modal .modal-form textarea { min-height:90px; padding:10px; resize:vertical; }.portal-modal.large { width:min(650px,100%); }.modal-success { text-align:center; }.modal-success > svg { color:var(--green); }.modal-success h2 { margin-top:14px; }
 .form-error,.review-error { margin:12px 0 0; padding:10px 12px; display:flex; align-items:flex-start; gap:8px; border-radius:6px; color:var(--red); background:var(--red-bg); font-size:9px; line-height:1.45; }.form-error svg,.review-error svg { flex:0 0 auto; }.portal-loading,.portal-error { min-height:180px; display:flex; align-items:center; justify-content:center; gap:9px; color:var(--muted); font-size:10px; }.portal-error { color:var(--red); flex-wrap:wrap; }.spin { animation:portal-spin .8s linear infinite; }@keyframes portal-spin { to { transform:rotate(360deg); } }.inline-success { margin:16px; padding:11px; display:flex; align-items:center; justify-content:center; gap:7px; border-radius:6px; color:var(--green); background:var(--green-bg); font-size:9px; }.version-label { color:var(--muted); font-size:9px; }.preserve-lines { margin:0; color:#4d5d71; white-space:pre-line; font-size:9px; line-height:1.65; }.review-error { margin:10px 18px 0; }.candidate-initials { width:38px; height:38px; flex:0 0 auto; display:grid; place-items:center; border-radius:50%; color:var(--navy); background:#dfeeff; font-size:10px; font-weight:850; }
@@ -218,13 +216,6 @@ button { cursor: pointer; }
 }
 
 /* Company partner management */
-.management-select { min-height:38px; padding:0 34px 0 11px; border:1px solid var(--line); border-radius:6px; color:#32445b; background:white; font-size:9px; }
-.company-management-toolbar .primary-button { margin-left:auto; }
-.live-company-table > button > strong { display:flex; align-items:center; gap:9px; }
-.live-company-table > button > strong > span:last-child { min-width:0; display:block; text-align:left; }
-.live-company-table > button > strong small { margin-top:3px; display:block; overflow:hidden; color:var(--muted); font-size:7px; font-weight:500; text-overflow:ellipsis; }
-.management-empty { min-height:220px; display:grid; place-items:center; align-content:center; gap:8px; color:var(--muted); text-align:center; }
-.management-empty strong { color:#31445d; font-size:11px; }.management-empty span { font-size:9px; }
 .sr-only { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }
 .internship-evaluation-panel { margin:18px 0; padding:18px; border:1px solid #cbdcf1; border-radius:9px; background:#f8fbff; }
 .internship-evaluation-panel > header { display:flex; align-items:flex-start; gap:10px; }
@@ -258,28 +249,8 @@ button { cursor: pointer; }
   .internship-rating-grid { grid-template-columns:1fr; }
   .internship-rating-summary { grid-template-columns:repeat(2,1fr); }
 }
-.company-create-modal { width:min(760px,calc(100vw - 30px)); max-height:92vh; overflow:auto; }
-.company-form .form-divider { padding:14px 0 3px; border-top:1px solid var(--line); }
-.company-form .form-divider strong,.company-form .form-divider small { display:block; }
-.company-form .form-divider strong { font-size:10px; }.company-form .form-divider small { margin-top:4px; color:var(--muted); font-size:8px; }
-.company-created-result { padding-top:6px; }.company-created-result > p strong { color:#263b56; }
-.activation-link-box { margin:16px 0; padding:14px; display:grid; gap:9px; border:1px solid #bcd8fb; border-radius:8px; text-align:left; background:#f3f8ff; }
-.activation-link-box strong,.activation-link-box small { display:block; }.activation-link-box strong { font-size:10px; }.activation-link-box small { margin-top:4px; color:#5b6b80; font-size:8px; line-height:1.5; }
-.activation-link-box code { padding:9px; overflow:auto; border-radius:5px; color:#164f91; background:white; font-size:8px; white-space:nowrap; }.activation-link-box .primary-button { justify-self:end; }
-.company-detail-modal { width:min(980px,calc(100vw - 28px)); max-height:93vh; overflow:auto; }
-.company-detail-heading { padding:0 0 16px; display:flex; align-items:center; gap:13px; border-bottom:1px solid var(--line); }.company-detail-heading h2 { margin:6px 0 3px; font-size:17px; }.company-detail-heading p { margin:0; color:var(--muted); font-size:8px; }
-.company-detail-columns { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(230px,.65fr); border-bottom:1px solid var(--line); }.company-detail-columns > section { padding:18px 20px 18px 0; border-right:1px solid var(--line); }.company-detail-columns > aside { padding:18px 0 18px 20px; }.company-detail-columns h3,.recruiter-management h3 { margin:0 0 12px; font-size:11px; }.company-detail-columns aside > p { color:var(--muted); font-size:8px; line-height:1.55; }
-.company-form.compact { margin:0; }.company-form.compact label span { font-size:8px; }.company-form.compact input { min-height:35px; }.company-form.compact textarea { min-height:70px; }
-.management-save { margin-top:12px; }.management-reason { width:100%; min-height:75px; margin:9px 0; padding:9px; border:1px solid var(--line); border-radius:6px; font-size:9px; resize:vertical; }
-.company-stats { margin-top:15px; display:grid; grid-template-columns:1fr 1fr; gap:8px; }.company-stats span { padding:11px 6px; display:grid; gap:4px; border-radius:6px; color:var(--muted); background:#f4f7fa; font-size:7px; text-align:center; }.company-stats strong { color:#143a67; font-size:16px; }
-.recruiter-management { padding:18px 0; }.management-recruiters { border:1px solid var(--line); border-radius:7px; }.management-recruiters > div > .status-pill { margin-left:auto; }.management-recruiters em { margin-left:6px; padding:2px 5px; border-radius:4px; color:var(--blue); background:var(--blue-50); font-size:7px; font-style:normal; }.recruiter-actions { display:flex; gap:4px; }.recruiter-actions button { width:29px; height:29px; display:grid; place-items:center; border:1px solid var(--line); border-radius:5px; color:#52627a; background:white; }.recruiter-actions button:hover { color:var(--blue); border-color:#9fc5f2; }
-.add-recruiter-row { margin-top:10px; display:grid; grid-template-columns:1fr 1.35fr 1fr auto; gap:7px; }.add-recruiter-row input { min-width:0; height:36px; padding:0 9px; border:1px solid var(--line); border-radius:6px; font-size:8px; }
 
 /* One-time company account activation */
-
-@media (max-width: 760px) {
-  .company-management-toolbar .primary-button { width:100%; margin-left:0; }.company-detail-columns { grid-template-columns:1fr; }.company-detail-columns > section { padding-right:0; border-right:0; }.company-detail-columns > aside { padding-left:0; border-top:1px solid var(--line); }.add-recruiter-row { grid-template-columns:1fr; }.company-create-modal .two-cols { grid-template-columns:1fr; }.company-create-modal .full { grid-column:auto; }
-}
 
 /* UIT taxonomy administration */
 .taxonomy-tabs { margin-bottom:14px; display:flex; gap:7px; border-bottom:1px solid var(--line); }
@@ -432,7 +403,6 @@ button { cursor: pointer; }
   .portal-toolbar { height:auto; min-height:0; align-items:stretch; flex-wrap:wrap; }
   .portal-toolbar > * { min-height:44px; }
   .portal-search { min-width:min(100%,240px); height:44px; max-width:none; }
-  .management-select { min-height:44px; }
 
   .metric-grid,.metric-grid.three,.report-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
   .metric-card { min-height:104px; padding:14px; gap:10px; }
@@ -448,7 +418,7 @@ button { cursor: pointer; }
     scrollbar-color:#9fb4cd #edf2f7;
   }
   .simple-table > div:not(.empty-hint),.simple-table > button { min-width:650px; }
-  .admin-company-table > div,.admin-company-table > button,.account-table > div,.account-table > button,.placement-table > div,.placement-table > button { min-width:720px; }
+  .account-table > div,.account-table > button,.placement-table > div,.placement-table > button { min-width:720px; }
   .simple-table::after,.taxonomy-table::after,.report-table::after { content:"Vuốt ngang để xem thêm"; position:sticky; left:12px; width:max-content; display:block; padding:5px 0 7px; color:var(--muted); font-size:8px; font-weight:700; }
 
   .journey { overscroll-behavior-inline:contain; scroll-snap-type:x mandatory; scrollbar-width:thin; }
@@ -477,7 +447,6 @@ button { cursor: pointer; }
   .workspace-page-header .page-actions > button { width:100%; justify-content:center; }
 
   .portal-toolbar > button,.portal-toolbar > .primary-button,.portal-toolbar > .secondary-button { flex:1 1 140px; }
-  .management-select { width:100%; }
 .taxonomy-tabs,.notification-filters { overflow-x:auto; overscroll-behavior-inline:contain; scrollbar-width:none; }
 .taxonomy-tabs::-webkit-scrollbar,.notification-filters::-webkit-scrollbar { display:none; }
 .taxonomy-tabs button,.notification-filters button { flex:0 0 auto; min-height:42px; }
