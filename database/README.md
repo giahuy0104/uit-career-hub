@@ -63,6 +63,8 @@ Migration `0028` làm việc tương tự cho Đợt D (`DUPLICATE_JOBS`, `LOG_F
 
 Migration `0029` làm việc tương tự cho Đợt E (`REPORT_NARRATIVE`, `SKILL_GAP`, `JOB_DRAFT_REVIEW`, `INTERVIEW_QUESTIONS`, `LOG_SIMILARITY`, `SKILL_DUPLICATES`, `REJECTION_NOTE`, `STALLED_APPLICATIONS`).
 
+Migration `0031` thêm `SCHOOL_ASSISTANT` (trợ lý thông tin nhà trường cho doanh nghiệp và cán bộ UIT, chỉ trả lời từ uit.edu.vn).
+
 ## Lệnh
 
 ```powershell

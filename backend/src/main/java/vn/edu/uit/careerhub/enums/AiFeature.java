@@ -49,7 +49,9 @@ public enum AiFeature {
     LOG_SIMILARITY(Kind.RULES),
     SKILL_DUPLICATES(Kind.EMBEDDING),
     REJECTION_NOTE(Kind.LLM),
-    STALLED_APPLICATIONS(Kind.MODEL);
+    STALLED_APPLICATIONS(Kind.MODEL),
+    /** Answers about the school for companies and UIT staff, only from pages of uit.edu.vn; other topics are refused. */
+    SCHOOL_ASSISTANT(Kind.LLM);
 
     /** LLM and EMBEDDING call Gemini and can have a per-user daily limit; MODEL and RULES run only in the backend. */
     public enum Kind { LLM, MODEL, EMBEDDING, RULES }

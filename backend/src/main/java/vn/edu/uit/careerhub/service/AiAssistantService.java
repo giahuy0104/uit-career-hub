@@ -205,6 +205,20 @@ public class AiAssistantService {
     }
 
     /**
+     * SCHOOL_ASSISTANT: answer a question about the school from pages of uit.edu.vn ({title, url, text}). The question is
+     * masked; the model also refuses what is not about the school. Cached per user like the help answers.
+     */
+    AiSuggestion answerSchool(AuthPrincipal principal, String question, List<String[]> pages) {
+        String role = switch (principal.role()) {
+            case STUDENT -> "sinh viên";
+            case COMPANY -> "người của doanh nghiệp đối tác";
+            case UIT_ADMIN -> "cán bộ UIT";
+        };
+        AiPrompt prompt = AiPrompts.schoolAnswer(role, PiiMasker.mask(question, List.of()), pages);
+        return run(principal, AiFeature.SCHOOL_ASSISTANT, principal.userId(), prompt, raw -> AiPrompts.normalizeSchoolAnswer(raw, pages.size()));
+    }
+
+    /**
      * REPORT_NARRATIVE: written reading of the report totals for UIT. Only aggregates are sent (no student names);
      * the target is derived from the filters, so the same view hits the cache.
      */

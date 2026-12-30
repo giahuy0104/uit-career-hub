@@ -33,6 +33,7 @@ export const aiGroups = [
   { key: "shared", label: "Dùng chung", features: {
     WEEKLY_LOG_SUMMARY: ["Tóm tắt nhật ký", "Gom nhật ký các tuần để doanh nghiệp và UIT đọc nhanh."],
     HELP_ASSISTANT: ["Trợ lý hỏi đáp", "Trả lời câu hỏi về cách dùng hệ thống theo tài liệu hướng dẫn."],
+    SCHOOL_ASSISTANT: ["Trợ lý thông tin nhà trường", "Doanh nghiệp và cán bộ UIT hỏi về nhà trường; trả lời từ uit.edu.vn, từ chối chủ đề khác."],
   } },
 ];
 

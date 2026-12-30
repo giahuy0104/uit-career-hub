@@ -11,6 +11,7 @@ import {
 import { useNotifications } from "../notifications/NotificationContext.jsx";
 import { findQuickNavigationTarget, getWorkspaceConfig } from "./workspace-config.js";
 import { HelpAssistant } from "./HelpAssistant.jsx";
+import { SchoolAssistant } from "./SchoolAssistant.jsx";
 
 function Brand({ label }) {
   return <div className="portal-brand"><span>UIT</span><div><strong>Career Hub</strong><small>{label}</small></div></div>;
@@ -106,6 +107,7 @@ export function WorkspaceShell({ role, route, navigate, children, title, descrip
         {!hasOwnHeader && <section className="workspace-page-header"><div>{back && <button type="button" className="link-button page-back" onClick={back.onClick}><ArrowLeft size={18} />{back.label}</button>}<h1>{title}</h1>{description && <p>{description}</p>}</div>{actions && <div className="page-actions">{actions}</div>}</section>}
         <div className="workspace-page">{children}</div>
       </main>
+      {(role === "company" || role === "admin") && <SchoolAssistant role={role} />}
     </div>
   );
 }
